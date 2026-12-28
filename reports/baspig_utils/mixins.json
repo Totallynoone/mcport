@@ -1,0 +1,9 @@
+[
+  {
+    "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/mixin/entity/ServerPlayerEntityMixin.java",
+    "targets": [
+      "net/minecraft/server/level/ServerPlayer"
+    ],
+    "findings": []
+  }
+]

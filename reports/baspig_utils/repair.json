@@ -1,0 +1,4189 @@
+{
+  "mod": "baspig_utils",
+  "rounds": [
+    {
+      "round": 1,
+      "exit": 1,
+      "errors": 840,
+      "fixes": 39,
+      "unresolved": 289,
+      "unresolved_kinds": {
+        "cannot find symbol (method)": 123,
+        "cannot find symbol (class)": 104,
+        "cannot find symbol (variable)": 16,
+        "method does not override or implement a method from a supertype": 9,
+        "package com.fasterxml.jackson.databind does not exist": 4,
+        "package net.minidev.json does not exist": 4,
+        "package net.minidev.json.parser does not exist": 4,
+        "package net.minecraft.util.math.getRandom does not exist": 4,
+        "package com.fasterxml.jackson.core.type does not exist": 2,
+        "package net.fabricmc.fabric.api.itemgroup.v1 does not exist": 2,
+        "package FabricTagProvider does not exist": 2,
+        "no suitable method found for blit((id)->Rend[...]ture),Identifier,int,": 2,
+        "no suitable method found for blit((id)->Rend[...]ture),Identifier,shor": 2,
+        "SoundSource is already defined in this compilation unit": 1,
+        "package net.minecraft.client.gui.screen does not exist": 1,
+        "package DownloadingTerrainScreen does not exist": 1,
+        "package RenderPipeline does not exist": 1,
+        "TrimPattern is already defined in this compilation unit": 1,
+        "package net.minecraft.registry does not exist": 1,
+        "no suitable method found for blit((id)->cust[...]Layer,Identifier,shor": 1,
+        "random has protected access in Level": 1,
+        "no suitable method found for addProvider(ItemTagPro[...]": 1,
+        "no suitable method found for addProvider(BlockTagPr[...]": 1,
+        "method getKey in interface Registry<T> cannot be applied to given type": 1
+      },
+      "sample_fixes": [
+        {
+          "fix": "relocate-import",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/client/render/layers/BPRenderLayers.java",
+          "line": 4,
+          "old": "com.mojang.blaze3d.pipeline.RenderPipeline",
+          "new": "com.mojang.renderpearl.api.pipeline.RenderPipeline"
+        },
+        {
+          "fix": "relocate-import",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/client/render/layers/BPRenderLayers.java",
+          "line": 5,
+          "old": "com.mojang.blaze3d.vertex.VertexFormat",
+          "new": "com.mojang.renderpearl.api.vertex.VertexFormat"
+        },
+        {
+          "fix": "add-import",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/client/render/layers/BPRenderLayers.java",
+          "line": 37,
+          "old": "RenderPipeline",
+          "new": "com.mojang.renderpearl.api.pipeline.RenderPipeline",
+          "shifts_lines": true
+        },
+        {
+          "fix": "add-import",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+          "line": 31,
+          "old": "Entity",
+          "new": "net.minecraft.world.entity.Entity",
+          "shifts_lines": true
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/Baspig_utils.java",
+          "line": 23,
+          "old": "of",
+          "new": "fromNamespaceAndPath",
+          "owner": "net/minecraft/resources/Identifier",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/Baspig_utils.java",
+          "line": 38,
+          "old": "of",
+          "new": "fromNamespaceAndPath",
+          "owner": "net/minecraft/resources/Identifier",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/BaspigsRegistries.java",
+          "line": 14,
+          "old": "of",
+          "new": "fromNamespaceAndPath",
+          "owner": "net/minecraft/resources/Identifier",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/advanced/audio/SoundSourceRun.java",
+          "line": 27,
+          "old": "of",
+          "new": "fromNamespaceAndPath",
+          "owner": "net/minecraft/resources/Identifier",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/client/render/GuiTexture.java",
+          "line": 28,
+          "old": "of",
+          "new": "fromNamespaceAndPath",
+          "owner": "net/minecraft/resources/Identifier",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/client/render/GuiTexture.java",
+          "line": 46,
+          "old": "of",
+          "new": "fromNamespaceAndPath",
+          "owner": "net/minecraft/resources/Identifier",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/client/render/GuiTexture.java",
+          "line": 58,
+          "old": "of",
+          "new": "fromNamespaceAndPath",
+          "owner": "net/minecraft/resources/Identifier",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/client/render/GuiTexture.java",
+          "line": 81,
+          "old": "of",
+          "new": "fromNamespaceAndPath",
+          "owner": "net/minecraft/resources/Identifier",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/client/render/GuiTexture.java",
+          "line": 98,
+          "old": "of",
+          "new": "fromNamespaceAndPath",
+          "owner": "net/minecraft/resources/Identifier",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/BlockEvents.java",
+          "line": 86,
+          "old": "of",
+          "new": "create",
+          "owner": "net/minecraft/resources/ResourceKey",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/BlockEvents.java",
+          "line": 104,
+          "old": "of",
+          "new": "create",
+          "owner": "net/minecraft/resources/ResourceKey",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/BlockEvents.java",
+          "line": 698,
+          "old": "add",
+          "new": "offset",
+          "owner": "net/minecraft/core/BlockPos",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/BlockEvents.java",
+          "line": 699,
+          "old": "add",
+          "new": "offset",
+          "owner": "net/minecraft/core/BlockPos",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/BlockEvents.java",
+          "line": 700,
+          "old": "add",
+          "new": "offset",
+          "owner": "net/minecraft/core/BlockPos",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/BlockEvents.java",
+          "line": 701,
+          "old": "add",
+          "new": "offset",
+          "owner": "net/minecraft/core/BlockPos",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/BlockEvents.java",
+          "line": 702,
+          "old": "add",
+          "new": "offset",
+          "owner": "net/minecraft/core/BlockPos",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/BlockEvents.java",
+          "line": 703,
+          "old": "add",
+          "new": "offset",
+          "owner": "net/minecraft/core/BlockPos",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/BlockEvents.java",
+          "line": 745,
+          "old": "add",
+          "new": "offset",
+          "owner": "net/minecraft/core/BlockPos",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/BlockEvents.java",
+          "line": 746,
+          "old": "add",
+          "new": "offset",
+          "owner": "net/minecraft/core/BlockPos",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/BlockEvents.java",
+          "line": 747,
+          "old": "add",
+          "new": "offset",
+          "owner": "net/minecraft/core/BlockPos",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/BlockEvents.java",
+          "line": 748,
+          "old": "add",
+          "new": "offset",
+          "owner": "net/minecraft/core/BlockPos",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/BlockEvents.java",
+          "line": 749,
+          "old": "add",
+          "new": "offset",
+          "owner": "net/minecraft/core/BlockPos",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/BlockEvents.java",
+          "line": 750,
+          "old": "add",
+          "new": "offset",
+          "owner": "net/minecraft/core/BlockPos",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/ParticleSettings.java",
+          "line": 120,
+          "old": "add",
+          "new": "offset",
+          "owner": "net/minecraft/core/BlockPos",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/GroupTabRegister.java",
+          "line": 39,
+          "old": "of",
+          "new": "fromNamespaceAndPath",
+          "owner": "net/minecraft/resources/Identifier",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/RegistryKeyOf.java",
+          "line": 17,
+          "old": "of",
+          "new": "create",
+          "owner": "net/minecraft/resources/ResourceKey",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/RegistryKeyOf.java",
+          "line": 25,
+          "old": "of",
+          "new": "create",
+          "owner": "net/minecraft/resources/ResourceKey",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/RegistryKeyOf.java",
+          "line": 33,
+          "old": "of",
+          "new": "create",
+          "owner": "net/minecraft/resources/ResourceKey",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/easifier/BPuRegister.java",
+          "line": 20,
+          "old": "of",
+          "new": "fromNamespaceAndPath",
+          "owner": "net/minecraft/resources/Identifier",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/easifier/BPuRegister.java",
+          "line": 83,
+          "old": "of",
+          "new": "fromNamespaceAndPath",
+          "owner": "net/minecraft/resources/Identifier",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/easifier/BpuEntityRegisterInDev.java",
+          "line": 21,
+          "old": "of",
+          "new": "fromNamespaceAndPath",
+          "owner": "net/minecraft/resources/Identifier",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/easifier/BpuEntityRegisterInDev.java",
+          "line": 91,
+          "old": "of",
+          "new": "fromNamespaceAndPath",
+          "owner": "net/minecraft/resources/Identifier",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/easifier/BpuEntityRegisterInDev.java",
+          "line": 117,
+          "old": "of",
+          "new": "fromNamespaceAndPath",
+          "owner": "net/minecraft/resources/Identifier",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ExtraBlockTags.java",
+          "line": 20,
+          "old": "of",
+          "new": "fromNamespaceAndPath",
+          "owner": "net/minecraft/resources/Identifier",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ExtraItemTags.java",
+          "line": 78,
+          "old": "of",
+          "new": "fromNamespaceAndPath",
+          "owner": "net/minecraft/resources/Identifier",
+          "callsites": 1
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "exit": 1,
+      "errors": 730,
+      "fixes": 9,
+      "unresolved": 292,
+      "unresolved_kinds": {
+        "cannot find symbol (method)": 121,
+        "cannot find symbol (class)": 105,
+        "cannot find symbol (variable)": 21,
+        "method does not override or implement a method from a supertype": 9,
+        "package com.fasterxml.jackson.databind does not exist": 4,
+        "package net.minidev.json does not exist": 4,
+        "package net.minidev.json.parser does not exist": 4,
+        "package net.minecraft.util.math.getRandom does not exist": 4,
+        "package com.fasterxml.jackson.core.type does not exist": 2,
+        "package net.fabricmc.fabric.api.itemgroup.v1 does not exist": 2,
+        "package FabricTagProvider does not exist": 2,
+        "no suitable method found for blit((id)->Rend[...]ture),Identifier,int,": 2,
+        "no suitable method found for blit((id)->Rend[...]ture),Identifier,shor": 2,
+        "SoundSource is already defined in this compilation unit": 1,
+        "package net.minecraft.client.gui.screen does not exist": 1,
+        "package DownloadingTerrainScreen does not exist": 1,
+        "TrimPattern is already defined in this compilation unit": 1,
+        "package net.minecraft.registry does not exist": 1,
+        "no suitable method found for blit((id)->cust[...]Layer,Identifier,shor": 1,
+        "random has protected access in Level": 1,
+        "no suitable method found for addProvider(ItemTagPro[...]": 1,
+        "no suitable method found for addProvider(BlockTagPr[...]": 1,
+        "method getKey in interface Registry<T> cannot be applied to given type": 1
+      },
+      "sample_fixes": [
+        {
+          "fix": "add-import",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+          "line": 49,
+          "old": "LivingEntity",
+          "new": "net.minecraft.world.entity.LivingEntity",
+          "shifts_lines": true
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/advanced/audio/SoundSourceRun.java",
+          "line": 27,
+          "old": "of",
+          "new": "createVariableRangeEvent",
+          "owner": "net/minecraft/sounds/SoundEvent",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/client/render/layers/BPRenderLayers.java",
+          "line": 18,
+          "old": "of",
+          "new": "fromNamespaceAndPath",
+          "owner": "net/minecraft/resources/Identifier",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/client/render/layers/BPRenderLayers.java",
+          "line": 19,
+          "old": "of",
+          "new": "fromNamespaceAndPath",
+          "owner": "net/minecraft/resources/Identifier",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/easifier/BPuRegister.java",
+          "line": 20,
+          "old": "of",
+          "new": "create",
+          "owner": "net/minecraft/resources/ResourceKey",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/easifier/BpuEntityRegisterInDev.java",
+          "line": 21,
+          "old": "of",
+          "new": "create",
+          "owner": "net/minecraft/resources/ResourceKey",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/easifier/BpuEntityRegisterInDev.java",
+          "line": 91,
+          "old": "of",
+          "new": "create",
+          "owner": "net/minecraft/resources/ResourceKey",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ExtraBlockTags.java",
+          "line": 20,
+          "old": "of",
+          "new": "create",
+          "owner": "net/minecraft/tags/TagKey",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ExtraItemTags.java",
+          "line": 78,
+          "old": "of",
+          "new": "create",
+          "owner": "net/minecraft/tags/TagKey",
+          "callsites": 1
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "exit": 1,
+      "errors": 706,
+      "fixes": 1,
+      "unresolved": 292,
+      "unresolved_kinds": {
+        "cannot find symbol (method)": 121,
+        "cannot find symbol (class)": 105,
+        "cannot find symbol (variable)": 21,
+        "method does not override or implement a method from a supertype": 9,
+        "package com.fasterxml.jackson.databind does not exist": 4,
+        "package net.minidev.json does not exist": 4,
+        "package net.minidev.json.parser does not exist": 4,
+        "package net.minecraft.util.math.getRandom does not exist": 4,
+        "package com.fasterxml.jackson.core.type does not exist": 2,
+        "package net.fabricmc.fabric.api.itemgroup.v1 does not exist": 2,
+        "package FabricTagProvider does not exist": 2,
+        "no suitable method found for blit((id)->Rend[...]ture),Identifier,int,": 2,
+        "no suitable method found for blit((id)->Rend[...]ture),Identifier,shor": 2,
+        "SoundSource is already defined in this compilation unit": 1,
+        "package net.minecraft.client.gui.screen does not exist": 1,
+        "package DownloadingTerrainScreen does not exist": 1,
+        "TrimPattern is already defined in this compilation unit": 1,
+        "package net.minecraft.registry does not exist": 1,
+        "no suitable method found for blit((id)->cust[...]Layer,Identifier,shor": 1,
+        "random has protected access in Level": 1,
+        "no suitable method found for addProvider(ItemTagPro[...]": 1,
+        "no suitable method found for addProvider(BlockTagPr[...]": 1,
+        "method getKey in interface Registry<T> cannot be applied to given type": 1
+      },
+      "sample_fixes": [
+        {
+          "fix": "add-import",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+          "line": 54,
+          "old": "EntityType",
+          "new": "net.minecraft.world.entity.EntityType",
+          "shifts_lines": true
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "exit": 1,
+      "errors": 704,
+      "fixes": 3,
+      "unresolved": 349,
+      "unresolved_kinds": {
+        "cannot find symbol (method)": 142,
+        "cannot find symbol (class)": 107,
+        "cannot find symbol (variable)": 37,
+        "method does not override or implement a method from a supertype": 19,
+        "package com.fasterxml.jackson.databind does not exist": 4,
+        "package net.minidev.json does not exist": 4,
+        "package net.minidev.json.parser does not exist": 4,
+        "package net.minecraft.util.math.getRandom does not exist": 4,
+        "random has protected access in Level": 3,
+        "package com.fasterxml.jackson.core.type does not exist": 2,
+        "package net.fabricmc.fabric.api.itemgroup.v1 does not exist": 2,
+        "package FabricTagProvider does not exist": 2,
+        "no suitable method found for blit((id)->Rend[...]ture),Identifier,int,": 2,
+        "no suitable method found for blit((id)->Rend[...]ture),Identifier,shor": 2,
+        "isClientSide has private access in Level": 2,
+        "SoundSource is already defined in this compilation unit": 1,
+        "package net.minecraft.client.gui.screen does not exist": 1,
+        "package DownloadingTerrainScreen does not exist": 1,
+        "package net.minecraft.entity does not exist": 1,
+        "TrimPattern is already defined in this compilation unit": 1,
+        "package net.minecraft.registry does not exist": 1,
+        "no suitable method found for blit((id)->cust[...]Layer,Identifier,shor": 1,
+        "TntEntityPreset is not abstract and does not override abstract method ": 1,
+        "getGravity() in TntEntityPreset cannot override getGravity() in Entity": 1,
+        "no suitable method found for teleportTo(TeleportTransition)": 1
+      },
+      "sample_fixes": [
+        {
+          "fix": "rename-method-arity",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+          "line": 162,
+          "old": "getShort",
+          "new": "getShortOr",
+          "owner": "net/minecraft/nbt/CompoundTag",
+          "callsites": 1,
+          "reason": "arity mismatch resolved via member map"
+        },
+        {
+          "fix": "rename-method-arity",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+          "line": 163,
+          "old": "get",
+          "new": "read",
+          "owner": "net/minecraft/nbt/CompoundTag",
+          "callsites": 1,
+          "reason": "arity mismatch resolved via member map"
+        },
+        {
+          "fix": "rename-method-arity",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+          "line": 164,
+          "old": "getFloat",
+          "new": "getFloatOr",
+          "owner": "net/minecraft/nbt/CompoundTag",
+          "callsites": 1,
+          "reason": "arity mismatch resolved via member map"
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "exit": 1,
+      "errors": 698,
+      "fixes": 0,
+      "unresolved": 349,
+      "unresolved_kinds": {
+        "cannot find symbol (method)": 142,
+        "cannot find symbol (class)": 107,
+        "cannot find symbol (variable)": 37,
+        "method does not override or implement a method from a supertype": 19,
+        "package com.fasterxml.jackson.databind does not exist": 4,
+        "package net.minidev.json does not exist": 4,
+        "package net.minidev.json.parser does not exist": 4,
+        "package net.minecraft.util.math.getRandom does not exist": 4,
+        "random has protected access in Level": 3,
+        "package com.fasterxml.jackson.core.type does not exist": 2,
+        "package net.fabricmc.fabric.api.itemgroup.v1 does not exist": 2,
+        "package FabricTagProvider does not exist": 2,
+        "no suitable method found for blit((id)->Rend[...]ture),Identifier,int,": 2,
+        "no suitable method found for blit((id)->Rend[...]ture),Identifier,shor": 2,
+        "isClientSide has private access in Level": 2,
+        "SoundSource is already defined in this compilation unit": 1,
+        "package net.minecraft.client.gui.screen does not exist": 1,
+        "package DownloadingTerrainScreen does not exist": 1,
+        "package net.minecraft.entity does not exist": 1,
+        "TrimPattern is already defined in this compilation unit": 1,
+        "package net.minecraft.registry does not exist": 1,
+        "no suitable method found for blit((id)->cust[...]Layer,Identifier,shor": 1,
+        "TntEntityPreset is not abstract and does not override abstract method ": 1,
+        "getGravity() in TntEntityPreset cannot override getGravity() in Entity": 1,
+        "no suitable method found for teleportTo(TeleportTransition)": 1
+      },
+      "sample_fixes": []
+    }
+  ],
+  "unresolved": [
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/advanced/audio/SoundSource.java",
+      "line": 4,
+      "msg": "SoundSource is already defined in this compilation unit",
+      "source": "import net.minecraft.sounds.SoundSource;",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/client/ClientInfo.java",
+      "line": 4,
+      "msg": "package net.minecraft.client.gui.screen does not exist",
+      "source": "import net.minecraft.client.gui.screen.DownloadingTerrainScreen;",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/client/ClientInfo.java",
+      "line": 61,
+      "msg": "package DownloadingTerrainScreen does not exist",
+      "source": "public void joinWorld(ClientLevel worldToEnter, DownloadingTerrainScreen.WorldEntryReason worldEntryReason){",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/TntBlockPreset.java",
+      "line": 40,
+      "msg": "cannot find symbol",
+      "source": "public TntBlockPreset(Settings settings, ExtraBlockSettings blockSettings) {",
+      "symkind": "class",
+      "symbol": "Settings",
+      "location": "class TntBlockPreset",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 34,
+      "msg": "cannot find symbol",
+      "source": "public class TntEntityPreset extends Entity implements Ownable {",
+      "symkind": "class",
+      "symbol": "Ownable",
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 55,
+      "msg": "cannot find symbol",
+      "source": "public TntEntityPreset(EntityType<? extends TntEntity> entityType, Level world) {",
+      "symkind": "class",
+      "symbol": "TntEntity",
+      "location": "class TntEntityPreset",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 92,
+      "msg": "cannot find symbol",
+      "source": "protected Entity.MoveEffect getMoveEffect() {",
+      "symkind": "class",
+      "symbol": "MoveEffect",
+      "location": "class Entity",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 6,
+      "msg": "package net.minecraft.entity does not exist",
+      "source": "import net.minecraft.entity.*;",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 3,
+      "msg": "package com.fasterxml.jackson.core.type does not exist",
+      "source": "import com.fasterxml.jackson.core.type.TypeReference;",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 4,
+      "msg": "package com.fasterxml.jackson.databind does not exist",
+      "source": "import com.fasterxml.jackson.databind.ObjectMapper;",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 5,
+      "msg": "package com.fasterxml.jackson.databind does not exist",
+      "source": "import com.fasterxml.jackson.databind.SerializationFeature;",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 6,
+      "msg": "package net.minidev.json does not exist",
+      "source": "import net.minidev.json.JSONArray;",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 7,
+      "msg": "package net.minidev.json does not exist",
+      "source": "import net.minidev.json.JSONObject;",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 8,
+      "msg": "package net.minidev.json.parser does not exist",
+      "source": "import net.minidev.json.parser.JSONParser;",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 9,
+      "msg": "package net.minidev.json.parser does not exist",
+      "source": "import net.minidev.json.parser.ParseException;",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 33,
+      "msg": "cannot find symbol",
+      "source": "private static final SerializationFeature SERIALIZATION_OUTPUT_INDENT = SerializationFeature.INDENT_OUTPUT;",
+      "symkind": "class",
+      "symbol": "SerializationFeature",
+      "location": "class EasyJSON",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 619,
+      "msg": "cannot find symbol",
+      "source": "public synchronized static @NotNull JSONArray writeList(List<Object> values) {",
+      "symkind": "class",
+      "symbol": "JSONArray",
+      "location": "class EasyJSON",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 696,
+      "msg": "cannot find symbol",
+      "source": "public synchronized static JSONArray readList(String path, String file, String... keys) {",
+      "symkind": "class",
+      "symbol": "JSONArray",
+      "location": "class EasyJSON",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 4,
+      "msg": "package com.fasterxml.jackson.core.type does not exist",
+      "source": "import com.fasterxml.jackson.core.type.TypeReference;",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 5,
+      "msg": "package com.fasterxml.jackson.databind does not exist",
+      "source": "import com.fasterxml.jackson.databind.ObjectMapper;",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 6,
+      "msg": "package com.fasterxml.jackson.databind does not exist",
+      "source": "import com.fasterxml.jackson.databind.SerializationFeature;",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 7,
+      "msg": "package net.minidev.json does not exist",
+      "source": "import net.minidev.json.JSONArray;",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 8,
+      "msg": "package net.minidev.json does not exist",
+      "source": "import net.minidev.json.JSONObject;",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 9,
+      "msg": "package net.minidev.json.parser does not exist",
+      "source": "import net.minidev.json.parser.JSONParser;",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 10,
+      "msg": "package net.minidev.json.parser does not exist",
+      "source": "import net.minidev.json.parser.ParseException;",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 39,
+      "msg": "cannot find symbol",
+      "source": "private final SerializationFeature SERIALIZATION_OUTPUT_INDENT = SerializationFeature.INDENT_OUTPUT;",
+      "symkind": "class",
+      "symbol": "SerializationFeature",
+      "location": "class EasyJSONInstance",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 646,
+      "msg": "cannot find symbol",
+      "source": "public synchronized @NotNull JSONArray writeList(List<Object> values) {",
+      "symkind": "class",
+      "symbol": "JSONArray",
+      "location": "class EasyJSONInstance",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 719,
+      "msg": "cannot find symbol",
+      "source": "public synchronized JSONArray readList(String... keys) {",
+      "symkind": "class",
+      "symbol": "JSONArray",
+      "location": "class EasyJSONInstance",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/GroupTabRegister.java",
+      "line": 4,
+      "msg": "package net.fabricmc.fabric.api.itemgroup.v1 does not exist",
+      "source": "import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/GroupTabRegister.java",
+      "line": 5,
+      "msg": "package net.fabricmc.fabric.api.itemgroup.v1 does not exist",
+      "source": "import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/BlockTagProvider.java",
+      "line": 3,
+      "msg": "cannot find symbol",
+      "source": "import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;",
+      "symkind": "class",
+      "symbol": "FabricDataOutput",
+      "location": "package net.fabricmc.fabric.api.datagen.v1",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/BlockTagProvider.java",
+      "line": 4,
+      "msg": "cannot find symbol",
+      "source": "import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;",
+      "symkind": "class",
+      "symbol": "FabricTagProvider",
+      "location": "package net.fabricmc.fabric.api.datagen.v1.provider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/BlockTagProvider.java",
+      "line": 10,
+      "msg": "package FabricTagProvider does not exist",
+      "source": "public class BlockTagProvider extends FabricTagProvider.BlockTagProvider {",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/BlockTagProvider.java",
+      "line": 11,
+      "msg": "cannot find symbol",
+      "source": "public BlockTagProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {",
+      "symkind": "class",
+      "symbol": "FabricDataOutput",
+      "location": "class BlockTagProvider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ItemTagProvider.java",
+      "line": 3,
+      "msg": "cannot find symbol",
+      "source": "import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;",
+      "symkind": "class",
+      "symbol": "FabricDataOutput",
+      "location": "package net.fabricmc.fabric.api.datagen.v1",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ItemTagProvider.java",
+      "line": 4,
+      "msg": "cannot find symbol",
+      "source": "import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;",
+      "symkind": "class",
+      "symbol": "FabricTagProvider",
+      "location": "package net.fabricmc.fabric.api.datagen.v1.provider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ItemTagProvider.java",
+      "line": 10,
+      "msg": "package FabricTagProvider does not exist",
+      "source": "public class ItemTagProvider extends FabricTagProvider.ItemTagProvider{",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ItemTagProvider.java",
+      "line": 11,
+      "msg": "cannot find symbol",
+      "source": "public ItemTagProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> completableFuture) {",
+      "symkind": "class",
+      "symbol": "FabricDataOutput",
+      "location": "class ItemTagProvider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/trimPattern/TrimPattern.java",
+      "line": 40,
+      "msg": "cannot find symbol",
+      "source": "private record ArmorTrimPatternEntry(Identifier id, RegistryKey<TrimPattern> key, Item templateItem) {}",
+      "symkind": "class",
+      "symbol": "RegistryKey",
+      "location": "class ArmorTrimPatternEntry",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/trimPattern/TrimPattern.java",
+      "line": 18,
+      "msg": "cannot find symbol",
+      "source": "public static void registerPatterns(Registerable<TrimPattern> registry){",
+      "symkind": "class",
+      "symbol": "Registerable",
+      "location": "class TrimPattern",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/trimPattern/TrimPattern.java",
+      "line": 6,
+      "msg": "TrimPattern is already defined in this compilation unit",
+      "source": "import net.minecraft.world.item.equipment.trim.TrimPattern;",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/trimPattern/TrimPattern.java",
+      "line": 7,
+      "msg": "package net.minecraft.registry does not exist",
+      "source": "import net.minecraft.registry.*;",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/BaspigsRegistries.java",
+      "line": 19,
+      "msg": "cannot find symbol",
+      "source": "BlockBehaviour.Properties.create().registryKey(tnt),",
+      "symkind": "method",
+      "symbol": "create()",
+      "location": "class Properties",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/advanced/audio/SoundSourceInitRegister.java",
+      "line": 15,
+      "msg": "cannot find symbol",
+      "source": "ServerTickEvents.END_WORLD_TICK.register(serverWorld -> {",
+      "symkind": "variable",
+      "symbol": "END_WORLD_TICK",
+      "location": "class ServerTickEvents",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/advanced/audio/SourceObjectLoader.java",
+      "line": 22,
+      "msg": "cannot find symbol",
+      "source": "ServerTickEvents.START_WORLD_TICK.register(world -> {",
+      "symkind": "variable",
+      "symbol": "START_WORLD_TICK",
+      "location": "class ServerTickEvents",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/client/ClientInfo.java",
+      "line": 33,
+      "msg": "cannot find symbol",
+      "source": "return client.getUser().getUsername();",
+      "symkind": "method",
+      "symbol": "getUsername()",
+      "location": "class User",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/client/ClientInfo.java",
+      "line": 37,
+      "msg": "cannot find symbol",
+      "source": "return client.getUser() != null && client.getUser().getUsername().equals(user);",
+      "symkind": "method",
+      "symbol": "getUsername()",
+      "location": "class User",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/client/ClientInfo.java",
+      "line": 41,
+      "msg": "cannot find symbol",
+      "source": "return Objects.equals(String.valueOf(client.getUser().getUuidOrNull()), uuid);",
+      "symkind": "method",
+      "symbol": "getUuidOrNull()",
+      "location": "class User",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/client/ClientInfo.java",
+      "line": 54,
+      "msg": "cannot find symbol",
+      "source": "client.onDisconnect();",
+      "symkind": "method",
+      "symbol": "onDisconnect()",
+      "location": "variable client of type Minecraft",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/client/ClientInfo.java",
+      "line": 58,
+      "msg": "cannot find symbol",
+      "source": "client.onDisconnect(setScreen != null ? setScreen : new PauseScreen(true));",
+      "symkind": "method",
+      "symbol": "onDisconnect(setScreen [...]true))",
+      "location": "variable client of type Minecraft",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/client/ClientInfo.java",
+      "line": 79,
+      "msg": "cannot find symbol",
+      "source": "return client.getWindow().getBbHeight();",
+      "symkind": "method",
+      "symbol": "getBbHeight()",
+      "location": "class Window",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/client/ClientInfo.java",
+      "line": 83,
+      "msg": "cannot find symbol",
+      "source": "return client.getWindow().getBbWidth();",
+      "symkind": "method",
+      "symbol": "getBbWidth()",
+      "location": "class Window",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/client/ClientInfo.java",
+      "line": 87,
+      "msg": "cannot find symbol",
+      "source": "return client.getWindow().getRefreshRate();",
+      "symkind": "method",
+      "symbol": "getRefreshRate()",
+      "location": "class Window",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/client/render/GuiTexture.java",
+      "line": 32,
+      "msg": "cannot find symbol",
+      "source": "int width = client.getWindow().getScaledWidth();",
+      "symkind": "method",
+      "symbol": "getScaledWidth()",
+      "location": "class Window",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/client/render/GuiTexture.java",
+      "line": 33,
+      "msg": "cannot find symbol",
+      "source": "int height = client.getWindow().getScaledHeight();",
+      "symkind": "method",
+      "symbol": "getScaledHeight()",
+      "location": "class Window",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/client/render/GuiTexture.java",
+      "line": 35,
+      "msg": "no suitable method found for blit((id)->Rend[...]ture),Identifier,int,int,int,int,int,int,int,int)",
+      "source": "context.blit((id) -> RenderType.guiOpaqueTexturedBackground(texture),",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/client/render/GuiTexture.java",
+      "line": 35,
+      "msg": "cannot find symbol",
+      "source": "context.blit((id) -> RenderType.guiOpaqueTexturedBackground(texture),",
+      "symkind": "method",
+      "symbol": "guiOpaqueTexturedBackground(Identifier)",
+      "location": "class RenderType",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/client/render/GuiTexture.java",
+      "line": 47,
+      "msg": "no suitable method found for blit((id)->Rend[...]ture),Identifier,short,short,int,int,short,short,int,int)",
+      "source": "context.blit((id) -> RenderType.guiOpaqueTexturedBackground(texture),",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/client/render/GuiTexture.java",
+      "line": 47,
+      "msg": "cannot find symbol",
+      "source": "context.blit((id) -> RenderType.guiOpaqueTexturedBackground(texture),",
+      "symkind": "method",
+      "symbol": "guiOpaqueTexturedBackground(Identifier)",
+      "location": "class RenderType",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/client/render/GuiTexture.java",
+      "line": 63,
+      "msg": "cannot find symbol",
+      "source": "int width = client.getWindow().getScaledWidth();",
+      "symkind": "method",
+      "symbol": "getScaledWidth()",
+      "location": "class Window",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/client/render/GuiTexture.java",
+      "line": 64,
+      "msg": "cannot find symbol",
+      "source": "int height = client.getWindow().getScaledHeight();",
+      "symkind": "method",
+      "symbol": "getScaledHeight()",
+      "location": "class Window",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/client/render/GuiTexture.java",
+      "line": 66,
+      "msg": "no suitable method found for blit((id)->Rend[...]ture),Identifier,int,int,int,int,int,int,int,int)",
+      "source": "context.blit((id) -> RenderType.guiTextured(texture),",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/client/render/GuiTexture.java",
+      "line": 66,
+      "msg": "cannot find symbol",
+      "source": "context.blit((id) -> RenderType.guiTextured(texture),",
+      "symkind": "method",
+      "symbol": "guiTextured(Identifier)",
+      "location": "class RenderType",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/client/render/GuiTexture.java",
+      "line": 82,
+      "msg": "no suitable method found for blit((id)->Rend[...]ture),Identifier,short,short,int,int,short,short,int,int)",
+      "source": "context.blit((id) -> RenderType.guiTextured(texture),",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/client/render/GuiTexture.java",
+      "line": 82,
+      "msg": "cannot find symbol",
+      "source": "context.blit((id) -> RenderType.guiTextured(texture),",
+      "symkind": "method",
+      "symbol": "guiTextured(Identifier)",
+      "location": "class RenderType",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/client/render/GuiTexture.java",
+      "line": 99,
+      "msg": "no suitable method found for blit((id)->cust[...]Layer,Identifier,short,short,int,int,short,short,int,int)",
+      "source": "context.blit((id) -> customRenderLayer,",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/client/render/GuiTexture.java",
+      "line": 125,
+      "msg": "cannot find symbol",
+      "source": "context.drawString(Minecraft.getInstance().font, text, screenSize.getMin_X(), screenSize.getMin_Y(), color, shadow);",
+      "symkind": "method",
+      "symbol": "drawString(Font,Component,int,int,int,boolean)",
+      "location": "variable context of type GuiGraphicsExtractor",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/client/render/layers/BPRenderLayers.java",
+      "line": 22,
+      "msg": "cannot find symbol",
+      "source": ".withVertexFormat(DefaultVertexFormat.POSITION, VertexFormat.DrawMode.QUADS)",
+      "symkind": "variable",
+      "symbol": "DrawMode",
+      "location": "class VertexFormat",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/client/render/layers/BPRenderLayers.java",
+      "line": 21,
+      "msg": "cannot find symbol",
+      "source": ".withUniform(\"GameTime\", UniformType.FLOAT)",
+      "symkind": "variable",
+      "symbol": "FLOAT",
+      "location": "class UniformType",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/client/render/layers/BPRenderLayers.java",
+      "line": 17,
+      "msg": "cannot find symbol",
+      "source": "private static final RenderPipeline.Snippet RENDERTYPE_BASPIG_UTILS_SNIPPET = RenderPipeline.builder(RenderPipelines.MATRICES_SNIPPET, RenderPipelines.FOG_SNIPPET)",
+      "symkind": "variable",
+      "symbol": "MATRICES_SNIPPET",
+      "location": "class RenderPipelines",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/client/render/layers/BPRenderLayers.java",
+      "line": 17,
+      "msg": "cannot find symbol",
+      "source": "private static final RenderPipeline.Snippet RENDERTYPE_BASPIG_UTILS_SNIPPET = RenderPipeline.builder(RenderPipelines.MATRICES_SNIPPET, RenderPipelines.FOG_SNIPPET)",
+      "symkind": "variable",
+      "symbol": "FOG_SNIPPET",
+      "location": "class RenderPipelines",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/client/render/layers/BPRenderLayers.java",
+      "line": 31,
+      "msg": "cannot find symbol",
+      "source": "RenderType.MultiPhaseParameters.builder()",
+      "symkind": "variable",
+      "symbol": "MultiPhaseParameters",
+      "location": "class RenderType",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/BlockEvents.java",
+      "line": 91,
+      "msg": "cannot find symbol",
+      "source": "new Block(settings.dimension(BlockKey)),",
+      "symkind": "method",
+      "symbol": "dimension(ResourceKey<Block>)",
+      "location": "variable settings of type Properties",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/BlockEvents.java",
+      "line": 125,
+      "msg": "cannot find symbol",
+      "source": "registryKey.getValue());",
+      "symkind": "method",
+      "symbol": "getValue()",
+      "location": "variable registryKey of type ResourceKey<Block>",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/BlockEvents.java",
+      "line": 137,
+      "msg": "cannot find symbol",
+      "source": "registryKey.getValue());",
+      "symkind": "method",
+      "symbol": "getValue()",
+      "location": "variable registryKey of type ResourceKey<Block>",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/BlockEvents.java",
+      "line": 140,
+      "msg": "cannot find symbol",
+      "source": "new TntBlockPreset(settings.dimension(BlockKey), blockSettings),",
+      "symkind": "method",
+      "symbol": "dimension(ResourceKey<Block>)",
+      "location": "variable settings of type Properties",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/BlockEvents.java",
+      "line": 146,
+      "msg": "cannot find symbol",
+      "source": "ResourceKey<Item> itemKey = ResourceKey.of(Registries.ITEM, blockKey.getValue());",
+      "symkind": "method",
+      "symbol": "getValue()",
+      "location": "variable blockKey of type ResourceKey<Block>",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/BlockEvents.java",
+      "line": 150,
+      "msg": "cannot find symbol",
+      "source": "block, new Item.Properties().dimension(itemKey)",
+      "symkind": "method",
+      "symbol": "dimension(ResourceKey<Item>)",
+      "location": "class Properties",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/BlockEvents.java",
+      "line": 173,
+      "msg": "package net.minecraft.util.math.getRandom does not exist",
+      "source": "net.minecraft.util.math.getRandom.Random random = world.getRandom();",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/BlockEvents.java",
+      "line": 202,
+      "msg": "package net.minecraft.util.math.getRandom does not exist",
+      "source": "net.minecraft.util.math.getRandom.Random random = world.getRandom();",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/BlockEvents.java",
+      "line": 329,
+      "msg": "package net.minecraft.util.math.getRandom does not exist",
+      "source": "net.minecraft.util.math.getRandom.Random random = world.getRandom();",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/BlockEvents.java",
+      "line": 492,
+      "msg": "package net.minecraft.util.math.getRandom does not exist",
+      "source": "net.minecraft.util.math.getRandom.Random random = world.getRandom();",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/BlockEvents.java",
+      "line": 1132,
+      "msg": "cannot find symbol",
+      "source": "world.isSkyVisible(pos) == skyVisible &&",
+      "symkind": "method",
+      "symbol": "isSkyVisible(BlockPos)",
+      "location": "variable world of type ServerLevel",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/BlockEvents.java",
+      "line": 1143,
+      "msg": "cannot find symbol",
+      "source": "&& world.isSkyVisible(pos)",
+      "symkind": "method",
+      "symbol": "isSkyVisible(BlockPos)",
+      "location": "variable world of type ServerLevel",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/BlockEvents.java",
+      "line": 1176,
+      "msg": "cannot find symbol",
+      "source": "world.setBlockAndUpdate(pos, Blocks.AIR.getDefaultState());}",
+      "symkind": "method",
+      "symbol": "getDefaultState()",
+      "location": "variable AIR of type Block",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/BlockEvents.java",
+      "line": 1190,
+      "msg": "cannot find symbol",
+      "source": "world.setBlockAndUpdate(pos, Blocks.AIR.getDefaultState());}",
+      "symkind": "method",
+      "symbol": "getDefaultState()",
+      "location": "variable AIR of type Block",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/BlockEvents.java",
+      "line": 1205,
+      "msg": "cannot find symbol",
+      "source": "world.setBlockAndUpdate(new BlockPos((int) x,(int) y,(int) z), Blocks.AIR.getDefaultState());}",
+      "symkind": "method",
+      "symbol": "getDefaultState()",
+      "location": "variable AIR of type Block",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/BlockEvents.java",
+      "line": 1221,
+      "msg": "cannot find symbol",
+      "source": "world.setBlockAndUpdate(new BlockPos((int) x,(int) y,(int) z), Blocks.AIR.getDefaultState());}",
+      "symkind": "method",
+      "symbol": "getDefaultState()",
+      "location": "variable AIR of type Block",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/settings/ExtraBlockSettings.java",
+      "line": 11,
+      "msg": "cannot find symbol",
+      "source": "public static final Codec<ExtraBlockSettings> CODEC = Codec.unit((baspig.apis.utils.events.block.register.settings.ExtraBlockSettings::create));",
+      "symkind": "method",
+      "symbol": "unit(baspig.api[...]reate)",
+      "location": "interface Codec",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/TntBlockPreset.java",
+      "line": 43,
+      "msg": "cannot find symbol",
+      "source": "this.registerDefaultState(this.getDefaultState().with(UNSTABLE, false));",
+      "symkind": "method",
+      "symbol": "getDefaultState()",
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/TntBlockPreset.java",
+      "line": 46,
+      "msg": "method does not override or implement a method from a supertype",
+      "source": "@Override",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/TntBlockPreset.java",
+      "line": 49,
+      "msg": "cannot find symbol",
+      "source": "if (world.isReceivingRedstonePower(pos) && primeTnt(world, pos)) {",
+      "symkind": "method",
+      "symbol": "isReceivingRedstonePower(BlockPos)",
+      "location": "variable world of type Level",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/TntBlockPreset.java",
+      "line": 55,
+      "msg": "method does not override or implement a method from a supertype",
+      "source": "@Override",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/TntBlockPreset.java",
+      "line": 57,
+      "msg": "cannot find symbol",
+      "source": "if (world.isReceivingRedstonePower(pos) && primeTnt(world, pos)) {",
+      "symkind": "method",
+      "symbol": "isReceivingRedstonePower(BlockPos)",
+      "location": "variable world of type Level",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/TntBlockPreset.java",
+      "line": 62,
+      "msg": "method does not override or implement a method from a supertype",
+      "source": "@Override",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/TntBlockPreset.java",
+      "line": 64,
+      "msg": "cannot find symbol",
+      "source": "if (!world.isClientSide() && !player.getAbilities().creativeMode && (Boolean)state.get(UNSTABLE)) {",
+      "symkind": "variable",
+      "symbol": "creativeMode",
+      "location": "class Abilities",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/TntBlockPreset.java",
+      "line": 64,
+      "msg": "cannot find symbol",
+      "source": "if (!world.isClientSide() && !player.getAbilities().creativeMode && (Boolean)state.get(UNSTABLE)) {",
+      "symkind": "method",
+      "symbol": "get(BooleanProperty)",
+      "location": "variable state of type BlockState",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/TntBlockPreset.java",
+      "line": 71,
+      "msg": "method does not override or implement a method from a supertype",
+      "source": "@Override",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/TntBlockPreset.java",
+      "line": 73,
+      "msg": "cannot find symbol",
+      "source": "if (world.getGameRules().getBoolean(GameRules.RULE_TNT_EXPLODES)) {",
+      "symkind": "variable",
+      "symbol": "RULE_TNT_EXPLODES",
+      "location": "class GameRules",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/TntBlockPreset.java",
+      "line": 76,
+      "msg": "random has protected access in Level",
+      "source": "tntEntity.setFuse((short)(world.random.nextInt(i / 4) + i / 8));",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/TntBlockPreset.java",
+      "line": 77,
+      "msg": "cannot find symbol",
+      "source": "world.spawnEntity(tntEntity);",
+      "symkind": "method",
+      "symbol": "spawnEntity(TntEntityPreset)",
+      "location": "variable world of type ServerLevel",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/TntBlockPreset.java",
+      "line": 86,
+      "msg": "cannot find symbol",
+      "source": "if (world instanceof ServerLevel serverWorld && serverWorld.getGameRules().getBoolean(GameRules.RULE_TNT_EXPLODES)) {",
+      "symkind": "variable",
+      "symbol": "RULE_TNT_EXPLODES",
+      "location": "class GameRules",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/TntBlockPreset.java",
+      "line": 88,
+      "msg": "cannot find symbol",
+      "source": "world.spawnEntity(tntEntity);",
+      "symkind": "method",
+      "symbol": "spawnEntity(TntEntityPreset)",
+      "location": "variable world of type Level",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/TntBlockPreset.java",
+      "line": 89,
+      "msg": "cannot find symbol",
+      "source": "world.makeSound(null, tntEntity.getX(), tntEntity.getY(), tntEntity.getZ(), SoundEvents.TNT_PRIMED, SoundSource.BLOCKS, 1.0F, 1.0F);",
+      "symkind": "method",
+      "symbol": "makeSound(<null>,double,double,double,SoundEvent,SoundSource,float,float)",
+      "location": "variable world of type Level",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/TntBlockPreset.java",
+      "line": 97,
+      "msg": "method does not override or implement a method from a supertype",
+      "source": "@Override",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/TntBlockPreset.java",
+      "line": 100,
+      "msg": "cannot find symbol",
+      "source": "return super.onUseWithItem(stack, state, world, pos, player, hand, hit);",
+      "symkind": "method",
+      "symbol": "onUseWithItem(ItemStack,BlockState,Level,BlockPos,Player,InteractionHand,BlockHitResult)",
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/TntBlockPreset.java",
+      "line": 103,
+      "msg": "cannot find symbol",
+      "source": "world.setBlockAndUpdate(pos, Blocks.AIR.getDefaultState(), Block.UPDATE_ALL_IMMEDIATE);",
+      "symkind": "method",
+      "symbol": "getDefaultState()",
+      "location": "variable AIR of type Block",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/TntBlockPreset.java",
+      "line": 106,
+      "msg": "cannot find symbol",
+      "source": "stack.hurtServer(1, player, LivingEntity.getSlotForHand(hand));",
+      "symkind": "method",
+      "symbol": "getSlotForHand(InteractionHand)",
+      "location": "class LivingEntity",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/TntBlockPreset.java",
+      "line": 111,
+      "msg": "cannot find symbol",
+      "source": "player.awardStat(Stats.ITEM_USED.getOrCreateStat(item));",
+      "symkind": "method",
+      "symbol": "getOrCreateStat(Item)",
+      "location": "variable ITEM_USED of type StatType<Item>",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/TntBlockPreset.java",
+      "line": 112,
+      "msg": "cannot find symbol",
+      "source": "} else if (world instanceof ServerLevel serverWorld && !serverWorld.getGameRules().getBoolean(GameRules.RULE_TNT_EXPLODES)) {",
+      "symkind": "variable",
+      "symbol": "RULE_TNT_EXPLODES",
+      "location": "class GameRules",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/TntBlockPreset.java",
+      "line": 113,
+      "msg": "cannot find symbol",
+      "source": "player.displayClientMessage(Component.translatable(\"block.minecraft.tnt.disabled\"), true);",
+      "symkind": "method",
+      "symbol": "displayClientMessage(MutableComponent,boolean)",
+      "location": "variable player of type Player",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/TntBlockPreset.java",
+      "line": 134,
+      "msg": "method does not override or implement a method from a supertype",
+      "source": "@Override",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/TntBlockPreset.java",
+      "line": 139,
+      "msg": "method does not override or implement a method from a supertype",
+      "source": "@Override",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 34,
+      "msg": "TntEntityPreset is not abstract and does not override abstract method addAdditionalSaveData(ValueOutput) in Entity",
+      "source": "public class TntEntityPreset extends Entity implements Ownable {",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 37,
+      "msg": "cannot find symbol",
+      "source": "private static final BlockState DEFAULT_BLOCK_STATE = Blocks.TNT.getDefaultState();",
+      "symkind": "method",
+      "symbol": "getDefaultState()",
+      "location": "variable TNT of type Block",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 39,
+      "msg": "method does not override or implement a method from a supertype",
+      "source": "@Override",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 44,
+      "msg": "method does not override or implement a method from a supertype",
+      "source": "@Override",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 46,
+      "msg": "cannot find symbol",
+      "source": "return blockState.is(Blocks.NETHER_PORTAL) ? Optional.empty() : super.getBlastResistance(explosion, world, pos, blockState, fluidState);",
+      "symkind": "method",
+      "symbol": "getBlastResistance(Explosion,BlockGetter,BlockPos,BlockState,FluidState)",
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 57,
+      "msg": "cannot find symbol",
+      "source": "this.intersectionChecked = true;",
+      "symkind": "variable",
+      "symbol": "intersectionChecked",
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 61,
+      "msg": "cannot find symbol",
+      "source": "this(EntityType.TNT, world);",
+      "symkind": "variable",
+      "symbol": "TNT",
+      "location": "class EntityType",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 62,
+      "msg": "cannot find symbol",
+      "source": "this.setPosition(x, y, z);",
+      "symkind": "method",
+      "symbol": "setPosition(double,double,double)",
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 63,
+      "msg": "random has protected access in Level",
+      "source": "double d = world.random.nextDouble() * (float) (Math.PI * 2);",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 64,
+      "msg": "cannot find symbol",
+      "source": "this.setVelocity(-Math.sin(d) * 0.02, 0.2F, -Math.cos(d) * 0.02);",
+      "symkind": "method",
+      "symbol": "setVelocity(double,float,double)",
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 66,
+      "msg": "cannot find symbol",
+      "source": "this.lastX = x;",
+      "symkind": "variable",
+      "symbol": "lastX",
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 67,
+      "msg": "cannot find symbol",
+      "source": "this.lastY = y;",
+      "symkind": "variable",
+      "symbol": "lastY",
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 68,
+      "msg": "cannot find symbol",
+      "source": "this.lastZ = z;",
+      "symkind": "variable",
+      "symbol": "lastZ",
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 73,
+      "msg": "cannot find symbol",
+      "source": "this(EntityType.TNT, world);",
+      "symkind": "variable",
+      "symbol": "TNT",
+      "location": "class EntityType",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 74,
+      "msg": "cannot find symbol",
+      "source": "this.setPosition(x, y, z);",
+      "symkind": "method",
+      "symbol": "setPosition(double,double,double)",
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 75,
+      "msg": "random has protected access in Level",
+      "source": "double d = world.random.nextDouble() * (float) (Math.PI * 2);",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 76,
+      "msg": "cannot find symbol",
+      "source": "this.setVelocity(-Math.sin(d) * 0.02, 0.2F, -Math.cos(d) * 0.02);",
+      "symkind": "method",
+      "symbol": "setVelocity(double,float,double)",
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 79,
+      "msg": "cannot find symbol",
+      "source": "this.lastX = x;",
+      "symkind": "variable",
+      "symbol": "lastX",
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 80,
+      "msg": "cannot find symbol",
+      "source": "this.lastY = y;",
+      "symkind": "variable",
+      "symbol": "lastY",
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 81,
+      "msg": "cannot find symbol",
+      "source": "this.lastZ = z;",
+      "symkind": "variable",
+      "symbol": "lastZ",
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 85,
+      "msg": "method does not override or implement a method from a supertype",
+      "source": "@Override",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 87,
+      "msg": "cannot find symbol",
+      "source": "builder.add(FUSE, 80);",
+      "symkind": "method",
+      "symbol": "add(EntityDataAccessor<Integer>,int)",
+      "location": "variable builder of type Builder",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 88,
+      "msg": "cannot find symbol",
+      "source": "builder.add(BLOCK_STATE, DEFAULT_BLOCK_STATE);",
+      "symkind": "method",
+      "symbol": "add(EntityDataAccessor<BlockState>,BlockState)",
+      "location": "variable builder of type Builder",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 91,
+      "msg": "method does not override or implement a method from a supertype",
+      "source": "@Override",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 93,
+      "msg": "cannot find symbol",
+      "source": "return Entity.MoveEffect.NONE;",
+      "symkind": "variable",
+      "symbol": "MoveEffect",
+      "location": "class Entity",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 96,
+      "msg": "method does not override or implement a method from a supertype",
+      "source": "@Override",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 102,
+      "msg": "getGravity() in TntEntityPreset cannot override getGravity() in Entity",
+      "source": "protected double getGravity() {",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 108,
+      "msg": "cannot find symbol",
+      "source": "this.tickPortalTeleportation();",
+      "symkind": "method",
+      "symbol": "tickPortalTeleportation()",
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 110,
+      "msg": "cannot find symbol",
+      "source": "this.move(MovementType.SELF, this.getFlow());",
+      "symkind": "variable",
+      "symbol": "MovementType",
+      "location": "class TntEntityPreset",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 110,
+      "msg": "cannot find symbol",
+      "source": "this.move(MovementType.SELF, this.getFlow());",
+      "symkind": "method",
+      "symbol": "getFlow()",
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 111,
+      "msg": "cannot find symbol",
+      "source": "this.tickBlockCollision();",
+      "symkind": "method",
+      "symbol": "tickBlockCollision()",
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 112,
+      "msg": "cannot find symbol",
+      "source": "this.setVelocity(this.getFlow().multiply(0.98));",
+      "symkind": "method",
+      "symbol": "getFlow()",
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 113,
+      "msg": "cannot find symbol",
+      "source": "if (this.isOnGround()) {",
+      "symkind": "method",
+      "symbol": "isOnGround()",
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 114,
+      "msg": "cannot find symbol",
+      "source": "this.setVelocity(this.getFlow().multiply(0.7, -0.5, 0.7));",
+      "symkind": "method",
+      "symbol": "getFlow()",
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 121,
+      "msg": "isClientSide has private access in Level",
+      "source": "if (!this.level().isClientSide) {",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 125,
+      "msg": "cannot find symbol",
+      "source": "this.updateWaterState();",
+      "symkind": "method",
+      "symbol": "updateWaterState()",
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 126,
+      "msg": "isClientSide has private access in Level",
+      "source": "if (this.level().isClientSide) {",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 133,
+      "msg": "cannot find symbol",
+      "source": "if (this.level() instanceof ServerLevel serverWorld && serverWorld.getGameRules().getBoolean(GameRules.RULE_TNT_EXPLODES)) {",
+      "symkind": "variable",
+      "symbol": "RULE_TNT_EXPLODES",
+      "location": "class GameRules",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 140,
+      "msg": "cannot find symbol",
+      "source": "this.getBodyY(0.0625),",
+      "symkind": "method",
+      "symbol": "getBodyY(double)",
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 149,
+      "msg": "method does not override or implement a method from a supertype",
+      "source": "@Override",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 151,
+      "msg": "cannot find symbol",
+      "source": "RegistryOps<Tag> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);",
+      "symkind": "method",
+      "symbol": "getRegistryManager()",
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 153,
+      "msg": "cannot find symbol",
+      "source": "nbt.put(\"block_state\", BlockState.CODEC, registryOps, this.createLegacyBlock());",
+      "symkind": "method",
+      "symbol": "createLegacyBlock()",
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 159,
+      "msg": "method does not override or implement a method from a supertype",
+      "source": "@Override",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 161,
+      "msg": "cannot find symbol",
+      "source": "RegistryOps<Tag> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);",
+      "symkind": "method",
+      "symbol": "getRegistryManager()",
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 163,
+      "msg": "cannot find symbol",
+      "source": "this.setBlockAndUpdate((BlockState)nbt.read(\"block_state\", BlockState.CODEC, registryOps).orElse(DEFAULT_BLOCK_STATE));",
+      "symkind": "method",
+      "symbol": "setBlockAndUpdate(BlockState)",
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 172,
+      "msg": "method does not override or implement a method from a supertype",
+      "source": "@Override",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 174,
+      "msg": "cannot find symbol",
+      "source": "super.merge(original);",
+      "symkind": "method",
+      "symbol": "merge(Entity)",
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 181,
+      "msg": "cannot find symbol",
+      "source": "this.dataTracker.set(FUSE, fuse);",
+      "symkind": "variable",
+      "symbol": "dataTracker",
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 185,
+      "msg": "cannot find symbol",
+      "source": "return this.dataTracker.get(FUSE);",
+      "symkind": "variable",
+      "symbol": "dataTracker",
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 189,
+      "msg": "cannot find symbol",
+      "source": "this.dataTracker.set(BLOCK_STATE, state);",
+      "symkind": "variable",
+      "symbol": "dataTracker",
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 193,
+      "msg": "cannot find symbol",
+      "source": "return this.dataTracker.get(BLOCK_STATE);",
+      "symkind": "variable",
+      "symbol": "dataTracker",
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 201,
+      "msg": "method does not override or implement a method from a supertype",
+      "source": "@Override",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 203,
+      "msg": "no suitable method found for teleportTo(TeleportTransition)",
+      "source": "Entity entity = super.teleportTo(teleportTarget);",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/block/register/presets/entity/TntEntityPreset.java",
+      "line": 211,
+      "msg": "method does not override or implement a method from a supertype",
+      "source": "@Override",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/entity/EntityEvents.java",
+      "line": 69,
+      "msg": "cannot find symbol",
+      "source": "world.spawnEntity(summon);",
+      "symkind": "method",
+      "symbol": "spawnEntity(Entity)",
+      "location": "variable world of type ServerLevel",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/entity/EntityEvents.java",
+      "line": 297,
+      "msg": "cannot find symbol",
+      "source": "BlockPos blockPos = livingEntity.getBlockPos();",
+      "symkind": "method",
+      "symbol": "getBlockPos()",
+      "location": "variable livingEntity of type LivingEntity",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/item/ItemEvents.java",
+      "line": 36,
+      "msg": "cannot find symbol",
+      "source": "new Item.Properties().dimension(RegistryKeyOf.item(identifier))",
+      "symkind": "method",
+      "symbol": "dimension(ResourceKey<Item>)",
+      "location": "class Properties",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/item/ItemEvents.java",
+      "line": 53,
+      "msg": "cannot find symbol",
+      "source": "return playerEntity.getMainHandStack().is(toolTag) || toolTag == ExtraItemTags.NO_TOOL_LEVEL;",
+      "symkind": "method",
+      "symbol": "getMainHandStack()",
+      "location": "variable playerEntity of type Player",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/item/ItemEvents.java",
+      "line": 63,
+      "msg": "cannot find symbol",
+      "source": "world.spawnEntity(new ItemEntity(",
+      "symkind": "method",
+      "symbol": "spawnEntity(ItemEntity)",
+      "location": "variable world of type Level",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/item/ItemEvents.java",
+      "line": 81,
+      "msg": "cannot find symbol",
+      "source": "if (!player.getWorld().isClientSide) {",
+      "symkind": "method",
+      "symbol": "getWorld()",
+      "location": "variable player of type Player",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/item/ItemEvents.java",
+      "line": 82,
+      "msg": "cannot find symbol",
+      "source": "ItemStack stack = player.getStackInHand(hand);",
+      "symkind": "method",
+      "symbol": "getStackInHand(InteractionHand)",
+      "location": "variable player of type Player",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/item/ItemEvents.java",
+      "line": 85,
+      "msg": "cannot find symbol",
+      "source": "player.setStackInHand(hand, stack);",
+      "symkind": "method",
+      "symbol": "setStackInHand(InteractionHand,ItemStack)",
+      "location": "variable player of type Player",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/item/ItemEvents.java",
+      "line": 96,
+      "msg": "cannot find symbol",
+      "source": "if (!player.getWorld().isClientSide) {",
+      "symkind": "method",
+      "symbol": "getWorld()",
+      "location": "variable player of type Player",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/item/ItemEvents.java",
+      "line": 97,
+      "msg": "cannot find symbol",
+      "source": "ItemStack stack = player.getStackInHand(hand);",
+      "symkind": "method",
+      "symbol": "getStackInHand(InteractionHand)",
+      "location": "variable player of type Player",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/events/item/ItemEvents.java",
+      "line": 100,
+      "msg": "cannot find symbol",
+      "source": "player.setStackInHand(hand, stack);",
+      "symkind": "method",
+      "symbol": "setStackInHand(InteractionHand,ItemStack)",
+      "location": "variable player of type Player",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 35,
+      "msg": "cannot find symbol",
+      "source": "private static final int JSON_SIMPLE_TYPE = JSONParser.MODE_JSON_SIMPLE;",
+      "symkind": "variable",
+      "symbol": "JSONParser",
+      "location": "class EasyJSON",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 61,
+      "msg": "cannot find symbol",
+      "source": "if (value instanceof JSONObject) {",
+      "symkind": "class",
+      "symbol": "JSONObject",
+      "location": "class EasyJSON",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 62,
+      "msg": "cannot find symbol",
+      "source": "value = new ObjectMapper().readValue(value.toString(), Map.class);",
+      "symkind": "class",
+      "symbol": "ObjectMapper",
+      "location": "class EasyJSON",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 67,
+      "msg": "cannot find symbol",
+      "source": "ObjectMapper mapper = new ObjectMapper();",
+      "symkind": "class",
+      "symbol": "ObjectMapper",
+      "location": "class EasyJSON",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 117,
+      "msg": "cannot find symbol",
+      "source": "ObjectMapper mapper = new ObjectMapper();",
+      "symkind": "class",
+      "symbol": "ObjectMapper",
+      "location": "class EasyJSON",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 130,
+      "msg": "cannot find symbol",
+      "source": "currentData = mapper.readValue(content, new TypeReference<>() {});",
+      "symkind": "class",
+      "symbol": "TypeReference",
+      "location": "class EasyJSON",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 219,
+      "msg": "cannot find symbol",
+      "source": "ObjectMapper mapper = new ObjectMapper();",
+      "symkind": "class",
+      "symbol": "ObjectMapper",
+      "location": "class EasyJSON",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 232,
+      "msg": "cannot find symbol",
+      "source": "currentData = mapper.readValue(content, new TypeReference<>() {});",
+      "symkind": "class",
+      "symbol": "TypeReference",
+      "location": "class EasyJSON",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 316,
+      "msg": "cannot find symbol",
+      "source": "ObjectMapper mapper = new ObjectMapper();",
+      "symkind": "class",
+      "symbol": "ObjectMapper",
+      "location": "class EasyJSON",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 319,
+      "msg": "cannot find symbol",
+      "source": "Map<String, Object> jsonMap = mapper.readValue(jsonFile, new TypeReference<LinkedHashMap<String, Object>>() {});",
+      "symkind": "class",
+      "symbol": "TypeReference",
+      "location": "class EasyJSON",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 355,
+      "msg": "cannot find symbol",
+      "source": "ObjectMapper mapper = new ObjectMapper();",
+      "symkind": "class",
+      "symbol": "ObjectMapper",
+      "location": "class EasyJSON",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 358,
+      "msg": "cannot find symbol",
+      "source": "Map<String, Object> jsonMap = mapper.readValue(jsonFile, new TypeReference<LinkedHashMap<String, Object>>() {});",
+      "symkind": "class",
+      "symbol": "TypeReference",
+      "location": "class EasyJSON",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 395,
+      "msg": "cannot find symbol",
+      "source": "ObjectMapper mapper = new ObjectMapper();",
+      "symkind": "class",
+      "symbol": "ObjectMapper",
+      "location": "class EasyJSON",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 396,
+      "msg": "cannot find symbol",
+      "source": "mapper.enable(SerializationFeature.INDENT_OUTPUT);",
+      "symkind": "variable",
+      "symbol": "SerializationFeature",
+      "location": "class EasyJSON",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 397,
+      "msg": "cannot find symbol",
+      "source": "Map<String, Object> jsonMap = mapper.readValue(decryptedContent, new TypeReference<LinkedHashMap<String, Object>>() {});",
+      "symkind": "class",
+      "symbol": "TypeReference",
+      "location": "class EasyJSON",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 433,
+      "msg": "cannot find symbol",
+      "source": "JSONParser parser = new JSONParser(JSON_SIMPLE_TYPE);",
+      "symkind": "class",
+      "symbol": "JSONParser",
+      "location": "class EasyJSON",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 438,
+      "msg": "cannot find symbol",
+      "source": "if (current instanceof JSONObject jsonObj) {",
+      "symkind": "class",
+      "symbol": "JSONObject",
+      "location": "class EasyJSON",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 450,
+      "msg": "cannot find symbol",
+      "source": "} catch (IOException | ParseException e) {",
+      "symkind": "class",
+      "symbol": "ParseException",
+      "location": "class EasyJSON",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 466,
+      "msg": "cannot find symbol",
+      "source": "JSONParser parser = new JSONParser(JSON_SIMPLE_TYPE);",
+      "symkind": "class",
+      "symbol": "JSONParser",
+      "location": "class EasyJSON",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 470,
+      "msg": "cannot find symbol",
+      "source": "if (current instanceof JSONObject jsonNested) {",
+      "symkind": "class",
+      "symbol": "JSONObject",
+      "location": "class EasyJSON",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 483,
+      "msg": "cannot find symbol",
+      "source": "} catch (IOException | ParseException e) {",
+      "symkind": "class",
+      "symbol": "ParseException",
+      "location": "class EasyJSON",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 502,
+      "msg": "cannot find symbol",
+      "source": "case JSONObject jsonObject -> jsonObject.toJSONString();",
+      "symkind": "class",
+      "symbol": "JSONObject",
+      "location": "class EasyJSON",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 606,
+      "msg": "cannot find symbol",
+      "source": "JSONObject jsonObject = new JSONObject();",
+      "symkind": "class",
+      "symbol": "JSONObject",
+      "location": "class EasyJSON",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 620,
+      "msg": "cannot find symbol",
+      "source": "JSONArray jsonArray = new JSONArray();",
+      "symkind": "class",
+      "symbol": "JSONArray",
+      "location": "class EasyJSON",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 646,
+      "msg": "cannot find symbol",
+      "source": "ObjectMapper mapper = new ObjectMapper();",
+      "symkind": "class",
+      "symbol": "ObjectMapper",
+      "location": "class EasyJSON",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 649,
+      "msg": "cannot find symbol",
+      "source": "Map<String, Object> jsonMap = mapper.readValue(jsonFile, new TypeReference<LinkedHashMap<String, Object>>() {});",
+      "symkind": "class",
+      "symbol": "TypeReference",
+      "location": "class EasyJSON",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 699,
+      "msg": "cannot find symbol",
+      "source": "JSONParser parser = new JSONParser(JSON_SIMPLE_TYPE);",
+      "symkind": "class",
+      "symbol": "JSONParser",
+      "location": "class EasyJSON",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 704,
+      "msg": "cannot find symbol",
+      "source": "if (listObject instanceof JSONObject jsonNested) {",
+      "symkind": "class",
+      "symbol": "JSONObject",
+      "location": "class EasyJSON",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 717,
+      "msg": "cannot find symbol",
+      "source": "if (listObject instanceof JSONArray jsonArray) {",
+      "symkind": "class",
+      "symbol": "JSONArray",
+      "location": "class EasyJSON",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 723,
+      "msg": "cannot find symbol",
+      "source": "} catch (IOException | ParseException e) {",
+      "symkind": "class",
+      "symbol": "ParseException",
+      "location": "class EasyJSON",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 779,
+      "msg": "cannot find symbol",
+      "source": "if (value instanceof JSONObject) {",
+      "symkind": "class",
+      "symbol": "JSONObject",
+      "location": "class EasyJSON",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 780,
+      "msg": "cannot find symbol",
+      "source": "value = new ObjectMapper().readValue(value.toString(), Map.class);",
+      "symkind": "class",
+      "symbol": "ObjectMapper",
+      "location": "class EasyJSON",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 785,
+      "msg": "cannot find symbol",
+      "source": "ObjectMapper mapper = new ObjectMapper();",
+      "symkind": "class",
+      "symbol": "ObjectMapper",
+      "location": "class EasyJSON",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 840,
+      "msg": "cannot find symbol",
+      "source": "ObjectMapper mapper = new ObjectMapper();",
+      "symkind": "class",
+      "symbol": "ObjectMapper",
+      "location": "class EasyJSON",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 854,
+      "msg": "cannot find symbol",
+      "source": "currentData = mapper.readValue(decryptedContent, new TypeReference<>() {});",
+      "symkind": "class",
+      "symbol": "TypeReference",
+      "location": "class EasyJSON",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 946,
+      "msg": "cannot find symbol",
+      "source": "ObjectMapper mapper = new ObjectMapper();",
+      "symkind": "class",
+      "symbol": "ObjectMapper",
+      "location": "class EasyJSON",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 960,
+      "msg": "cannot find symbol",
+      "source": "currentData = mapper.readValue(decryptedContent, new TypeReference<>() {});",
+      "symkind": "class",
+      "symbol": "TypeReference",
+      "location": "class EasyJSON",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 1039,
+      "msg": "cannot find symbol",
+      "source": "JSONParser parser = new JSONParser(JSONParser.MODE_PERMISSIVE);",
+      "symkind": "class",
+      "symbol": "JSONParser",
+      "location": "class EasyJSON",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 1044,
+      "msg": "cannot find symbol",
+      "source": "if (current instanceof JSONObject jsonObj) {",
+      "symkind": "class",
+      "symbol": "JSONObject",
+      "location": "class EasyJSON",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 1056,
+      "msg": "cannot find symbol",
+      "source": "} catch (IOException | ParseException e) {",
+      "symkind": "class",
+      "symbol": "ParseException",
+      "location": "class EasyJSON",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 1077,
+      "msg": "cannot find symbol",
+      "source": "JSONParser parser = new JSONParser(JSONParser.MODE_JSON_SIMPLE);",
+      "symkind": "class",
+      "symbol": "JSONParser",
+      "location": "class EasyJSON",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 1078,
+      "msg": "cannot find symbol",
+      "source": "JSONObject reference = (JSONObject) parser.parse(decryptedContent);",
+      "symkind": "class",
+      "symbol": "JSONObject",
+      "location": "class EasyJSON",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 1088,
+      "msg": "cannot find symbol",
+      "source": "} catch (IOException | ParseException e) {",
+      "symkind": "class",
+      "symbol": "ParseException",
+      "location": "class EasyJSON",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 1110,
+      "msg": "cannot find symbol",
+      "source": "case JSONObject jsonObject -> jsonObject.toJSONString();",
+      "symkind": "class",
+      "symbol": "JSONObject",
+      "location": "class EasyJSON",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 1225,
+      "msg": "cannot find symbol",
+      "source": "ObjectMapper mapper = new ObjectMapper();",
+      "symkind": "class",
+      "symbol": "ObjectMapper",
+      "location": "class EasyJSON",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSON.java",
+      "line": 1231,
+      "msg": "cannot find symbol",
+      "source": "Map<String, Object> jsonMap = mapper.readValue(decryptedContent, new TypeReference<LinkedHashMap<String, Object>>() {});",
+      "symkind": "class",
+      "symbol": "TypeReference",
+      "location": "class EasyJSON",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 41,
+      "msg": "cannot find symbol",
+      "source": "private final int JSON_SIMPLE_TYPE = JSONParser.MODE_JSON_SIMPLE;",
+      "symkind": "variable",
+      "symbol": "JSONParser",
+      "location": "class EasyJSONInstance",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 121,
+      "msg": "cannot find symbol",
+      "source": "if (value instanceof JSONObject) {",
+      "symkind": "class",
+      "symbol": "JSONObject",
+      "location": "class EasyJSONInstance",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 122,
+      "msg": "cannot find symbol",
+      "source": "value = new ObjectMapper().readValue(value.toString(), Map.class);",
+      "symkind": "class",
+      "symbol": "ObjectMapper",
+      "location": "class EasyJSONInstance",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 127,
+      "msg": "cannot find symbol",
+      "source": "ObjectMapper mapper = new ObjectMapper();",
+      "symkind": "class",
+      "symbol": "ObjectMapper",
+      "location": "class EasyJSONInstance",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 173,
+      "msg": "cannot find symbol",
+      "source": "ObjectMapper mapper = new ObjectMapper();",
+      "symkind": "class",
+      "symbol": "ObjectMapper",
+      "location": "class EasyJSONInstance",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 186,
+      "msg": "cannot find symbol",
+      "source": "currentData = mapper.readValue(content, new TypeReference<>() {});",
+      "symkind": "class",
+      "symbol": "TypeReference",
+      "location": "class EasyJSONInstance",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 272,
+      "msg": "cannot find symbol",
+      "source": "ObjectMapper mapper = new ObjectMapper();",
+      "symkind": "class",
+      "symbol": "ObjectMapper",
+      "location": "class EasyJSONInstance",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 285,
+      "msg": "cannot find symbol",
+      "source": "currentData = mapper.readValue(content, new TypeReference<>() {});",
+      "symkind": "class",
+      "symbol": "TypeReference",
+      "location": "class EasyJSONInstance",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 366,
+      "msg": "cannot find symbol",
+      "source": "ObjectMapper mapper = new ObjectMapper();",
+      "symkind": "class",
+      "symbol": "ObjectMapper",
+      "location": "class EasyJSONInstance",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 369,
+      "msg": "cannot find symbol",
+      "source": "Map<String, Object> jsonMap = mapper.readValue(jsonFile, new TypeReference<LinkedHashMap<String, Object>>() {});",
+      "symkind": "class",
+      "symbol": "TypeReference",
+      "location": "class EasyJSONInstance",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 402,
+      "msg": "cannot find symbol",
+      "source": "ObjectMapper mapper = new ObjectMapper();",
+      "symkind": "class",
+      "symbol": "ObjectMapper",
+      "location": "class EasyJSONInstance",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 405,
+      "msg": "cannot find symbol",
+      "source": "Map<String, Object> jsonMap = mapper.readValue(jsonFile, new TypeReference<LinkedHashMap<String, Object>>() {});",
+      "symkind": "class",
+      "symbol": "TypeReference",
+      "location": "class EasyJSONInstance",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 439,
+      "msg": "cannot find symbol",
+      "source": "ObjectMapper mapper = new ObjectMapper();",
+      "symkind": "class",
+      "symbol": "ObjectMapper",
+      "location": "class EasyJSONInstance",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 440,
+      "msg": "cannot find symbol",
+      "source": "mapper.enable(SerializationFeature.INDENT_OUTPUT);",
+      "symkind": "variable",
+      "symbol": "SerializationFeature",
+      "location": "class EasyJSONInstance",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 441,
+      "msg": "cannot find symbol",
+      "source": "Map<String, Object> jsonMap = mapper.readValue(decryptedContent, new TypeReference<LinkedHashMap<String, Object>>() {});",
+      "symkind": "class",
+      "symbol": "TypeReference",
+      "location": "class EasyJSONInstance",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 474,
+      "msg": "cannot find symbol",
+      "source": "JSONParser parser = new JSONParser(JSON_SIMPLE_TYPE);",
+      "symkind": "class",
+      "symbol": "JSONParser",
+      "location": "class EasyJSONInstance",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 479,
+      "msg": "cannot find symbol",
+      "source": "if (current instanceof JSONObject jsonObj) {",
+      "symkind": "class",
+      "symbol": "JSONObject",
+      "location": "class EasyJSONInstance",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 491,
+      "msg": "cannot find symbol",
+      "source": "} catch (IOException | ParseException e) {",
+      "symkind": "class",
+      "symbol": "ParseException",
+      "location": "class EasyJSONInstance",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 505,
+      "msg": "cannot find symbol",
+      "source": "JSONParser parser = new JSONParser(JSON_SIMPLE_TYPE);",
+      "symkind": "class",
+      "symbol": "JSONParser",
+      "location": "class EasyJSONInstance",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 508,
+      "msg": "cannot find symbol",
+      "source": "if (current instanceof JSONObject jsonNested) {",
+      "symkind": "class",
+      "symbol": "JSONObject",
+      "location": "class EasyJSONInstance",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 521,
+      "msg": "cannot find symbol",
+      "source": "} catch (IOException | ParseException e) {",
+      "symkind": "class",
+      "symbol": "ParseException",
+      "location": "class EasyJSONInstance",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 538,
+      "msg": "cannot find symbol",
+      "source": "case JSONObject jsonObject -> jsonObject.toJSONString();",
+      "symkind": "class",
+      "symbol": "JSONObject",
+      "location": "class EasyJSONInstance",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 633,
+      "msg": "cannot find symbol",
+      "source": "JSONObject jsonObject = new JSONObject();",
+      "symkind": "class",
+      "symbol": "JSONObject",
+      "location": "class EasyJSONInstance",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 647,
+      "msg": "cannot find symbol",
+      "source": "JSONArray jsonArray = new JSONArray();",
+      "symkind": "class",
+      "symbol": "JSONArray",
+      "location": "class EasyJSONInstance",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 669,
+      "msg": "cannot find symbol",
+      "source": "ObjectMapper mapper = new ObjectMapper();",
+      "symkind": "class",
+      "symbol": "ObjectMapper",
+      "location": "class EasyJSONInstance",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 672,
+      "msg": "cannot find symbol",
+      "source": "Map<String, Object> jsonMap = mapper.readValue(jsonFile, new TypeReference<LinkedHashMap<String, Object>>() {});",
+      "symkind": "class",
+      "symbol": "TypeReference",
+      "location": "class EasyJSONInstance",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 721,
+      "msg": "cannot find symbol",
+      "source": "JSONParser parser = new JSONParser(JSON_SIMPLE_TYPE);",
+      "symkind": "class",
+      "symbol": "JSONParser",
+      "location": "class EasyJSONInstance",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 725,
+      "msg": "cannot find symbol",
+      "source": "if (listObject instanceof JSONObject jsonNested) {",
+      "symkind": "class",
+      "symbol": "JSONObject",
+      "location": "class EasyJSONInstance",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 738,
+      "msg": "cannot find symbol",
+      "source": "if (listObject instanceof JSONArray jsonArray) {",
+      "symkind": "class",
+      "symbol": "JSONArray",
+      "location": "class EasyJSONInstance",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 744,
+      "msg": "cannot find symbol",
+      "source": "} catch (IOException | ParseException e) {",
+      "symkind": "class",
+      "symbol": "ParseException",
+      "location": "class EasyJSONInstance",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 792,
+      "msg": "cannot find symbol",
+      "source": "if (value instanceof JSONObject) {",
+      "symkind": "class",
+      "symbol": "JSONObject",
+      "location": "class EasyJSONInstance",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 793,
+      "msg": "cannot find symbol",
+      "source": "value = new ObjectMapper().readValue(value.toString(), Map.class);",
+      "symkind": "class",
+      "symbol": "ObjectMapper",
+      "location": "class EasyJSONInstance",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 798,
+      "msg": "cannot find symbol",
+      "source": "ObjectMapper mapper = new ObjectMapper();",
+      "symkind": "class",
+      "symbol": "ObjectMapper",
+      "location": "class EasyJSONInstance",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 851,
+      "msg": "cannot find symbol",
+      "source": "ObjectMapper mapper = new ObjectMapper();",
+      "symkind": "class",
+      "symbol": "ObjectMapper",
+      "location": "class EasyJSONInstance",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 866,
+      "msg": "cannot find symbol",
+      "source": "currentData = mapper.readValue(decryptedContent, new TypeReference<>() {});",
+      "symkind": "class",
+      "symbol": "TypeReference",
+      "location": "class EasyJSONInstance",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 955,
+      "msg": "cannot find symbol",
+      "source": "ObjectMapper mapper = new ObjectMapper();",
+      "symkind": "class",
+      "symbol": "ObjectMapper",
+      "location": "class EasyJSONInstance",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 969,
+      "msg": "cannot find symbol",
+      "source": "currentData = mapper.readValue(decryptedContent, new TypeReference<>() {});",
+      "symkind": "class",
+      "symbol": "TypeReference",
+      "location": "class EasyJSONInstance",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 1045,
+      "msg": "cannot find symbol",
+      "source": "JSONParser parser = new JSONParser(JSONParser.MODE_PERMISSIVE);",
+      "symkind": "class",
+      "symbol": "JSONParser",
+      "location": "class EasyJSONInstance",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 1050,
+      "msg": "cannot find symbol",
+      "source": "if (current instanceof JSONObject jsonObj) {",
+      "symkind": "class",
+      "symbol": "JSONObject",
+      "location": "class EasyJSONInstance",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 1062,
+      "msg": "cannot find symbol",
+      "source": "} catch (IOException | ParseException e) {",
+      "symkind": "class",
+      "symbol": "ParseException",
+      "location": "class EasyJSONInstance",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 1079,
+      "msg": "cannot find symbol",
+      "source": "JSONParser parser = new JSONParser(JSONParser.MODE_JSON_SIMPLE);",
+      "symkind": "class",
+      "symbol": "JSONParser",
+      "location": "class EasyJSONInstance",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 1080,
+      "msg": "cannot find symbol",
+      "source": "JSONObject reference = (JSONObject) parser.parse(decryptedContent);",
+      "symkind": "class",
+      "symbol": "JSONObject",
+      "location": "class EasyJSONInstance",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 1090,
+      "msg": "cannot find symbol",
+      "source": "} catch (IOException | ParseException e) {",
+      "symkind": "class",
+      "symbol": "ParseException",
+      "location": "class EasyJSONInstance",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 1110,
+      "msg": "cannot find symbol",
+      "source": "case JSONObject jsonObject -> jsonObject.toJSONString();",
+      "symkind": "class",
+      "symbol": "JSONObject",
+      "location": "class EasyJSONInstance",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 1212,
+      "msg": "cannot find symbol",
+      "source": "ObjectMapper mapper = new ObjectMapper();",
+      "symkind": "class",
+      "symbol": "ObjectMapper",
+      "location": "class EasyJSONInstance",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/files/EasyJSONInstance.java",
+      "line": 1218,
+      "msg": "cannot find symbol",
+      "source": "Map<String, Object> jsonMap = mapper.readValue(decryptedContent, new TypeReference<LinkedHashMap<String, Object>>() {});",
+      "symkind": "class",
+      "symbol": "TypeReference",
+      "location": "class EasyJSONInstance",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/DataGenerator.java",
+      "line": 15,
+      "msg": "no suitable method found for addProvider(ItemTagPro[...]::new)",
+      "source": "pack.addProvider(ItemTagProvider::new);",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": [
+        [
+          "required",
+          "FabricDataOutput,CompletableFuture<Provider>"
+        ],
+        [
+          "found",
+          "PackOutput"
+        ]
+      ]
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/DataGenerator.java",
+      "line": 16,
+      "msg": "no suitable method found for addProvider(BlockTagPr[...]::new)",
+      "source": "pack.addProvider(BlockTagProvider::new);",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": [
+        [
+          "required",
+          "FabricDataOutput,CompletableFuture<Provider>"
+        ],
+        [
+          "found",
+          "PackOutput"
+        ]
+      ]
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/GroupTabRegister.java",
+      "line": 38,
+      "msg": "method getKey in interface Registry<T> cannot be applied to given types;",
+      "source": "BuiltInRegistries.CREATIVE_MODE_TAB.getKey(),",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": [
+        [
+          "required",
+          "CreativeModeTab"
+        ],
+        [
+          "found",
+          "no arguments"
+        ]
+      ]
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/GroupTabRegister.java",
+      "line": 42,
+      "msg": "cannot find symbol",
+      "source": "this.customItemGroup = FabricItemGroup.builder()",
+      "symkind": "variable",
+      "symbol": "FabricItemGroup",
+      "location": "class GroupTabRegister",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/GroupTabRegister.java",
+      "line": 53,
+      "msg": "cannot find symbol",
+      "source": "ItemGroupEvents.modifyEntriesEvent(customItemGroupKey).register(itemGroup -> itemGroup.addAll(listItems));",
+      "symkind": "variable",
+      "symbol": "ItemGroupEvents",
+      "location": "class GroupTabRegister",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/easifier/BPuRegister.java",
+      "line": 41,
+      "msg": "cannot find symbol",
+      "source": "this.itemSettings = this.itemSettings.maxCount(maxCount);",
+      "symkind": "method",
+      "symbol": "maxCount(int)",
+      "location": "variable itemSettings of type Properties",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/easifier/BPuRegister.java",
+      "line": 46,
+      "msg": "cannot find symbol",
+      "source": "this.itemSettings = this.itemSettings.fireproof();",
+      "symkind": "method",
+      "symbol": "fireproof()",
+      "location": "variable itemSettings of type Properties",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/easifier/BPuRegister.java",
+      "line": 51,
+      "msg": "cannot find symbol",
+      "source": "this.itemSettings = this.itemSettings.maxDamage(maxDamage);",
+      "symkind": "method",
+      "symbol": "maxDamage(int)",
+      "location": "variable itemSettings of type Properties",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/easifier/BPuRegister.java",
+      "line": 56,
+      "msg": "cannot find symbol",
+      "source": "this.itemSettings = this.itemSettings.craftingRemainingItem(recipeRemainder);",
+      "symkind": "method",
+      "symbol": "craftingRemainingItem(Item)",
+      "location": "variable itemSettings of type Properties",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/easifier/BPuRegister.java",
+      "line": 63,
+      "msg": "cannot find symbol",
+      "source": "itemSettings = itemSettings.registryKey(key);",
+      "symkind": "method",
+      "symbol": "registryKey(ResourceKey<Item>)",
+      "location": "variable itemSettings of type Properties",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/easifier/BpuEntityRegisterInDev.java",
+      "line": 35,
+      "msg": "cannot find symbol",
+      "source": "this.entityTypeBuilder = EntityType.Builder.create(factory::create, spawnGroup)",
+      "symkind": "method",
+      "symbol": "create(factory::create,MobCategory)",
+      "location": "class Builder",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/easifier/BpuEntityRegisterInDev.java",
+      "line": 45,
+      "msg": "cannot find symbol",
+      "source": "this.entityTypeBuilder.dropsNothing();",
+      "symkind": "method",
+      "symbol": "dropsNothing()",
+      "location": "variable entityTypeBuilder of type Builder<T>",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/easifier/BpuEntityRegisterInDev.java",
+      "line": 50,
+      "msg": "cannot find symbol",
+      "source": "this.entityTypeBuilder.makeFireImmune();",
+      "symkind": "method",
+      "symbol": "makeFireImmune()",
+      "location": "variable entityTypeBuilder of type Builder<T>",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/easifier/BpuEntityRegisterInDev.java",
+      "line": 55,
+      "msg": "cannot find symbol",
+      "source": "this.entityTypeBuilder.nameTagAttachment(height);",
+      "symkind": "method",
+      "symbol": "nameTagAttachment(float)",
+      "location": "variable entityTypeBuilder of type Builder<T>",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/easifier/BpuEntityRegisterInDev.java",
+      "line": 60,
+      "msg": "cannot find symbol",
+      "source": "this.entityTypeBuilder.dimensions(width, height);",
+      "symkind": "method",
+      "symbol": "dimensions(float,float)",
+      "location": "variable entityTypeBuilder of type Builder<T>",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/easifier/BpuEntityRegisterInDev.java",
+      "line": 65,
+      "msg": "cannot find symbol",
+      "source": "this.entityTypeBuilder.maxTrackingRange(trackRange);",
+      "symkind": "method",
+      "symbol": "maxTrackingRange(int)",
+      "location": "variable entityTypeBuilder of type Builder<T>",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/easifier/BpuEntityRegisterInDev.java",
+      "line": 70,
+      "msg": "cannot find symbol",
+      "source": "this.entityTypeBuilder.trackingTickInterval(updateRate);",
+      "symkind": "method",
+      "symbol": "trackingTickInterval(int)",
+      "location": "variable entityTypeBuilder of type Builder<T>",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/easifier/BpuEntityRegisterInDev.java",
+      "line": 75,
+      "msg": "cannot find symbol",
+      "source": "this.entityTypeBuilder.allowSpawningInside(blocks);",
+      "symkind": "method",
+      "symbol": "allowSpawningInside(Block[])",
+      "location": "variable entityTypeBuilder of type Builder<T>",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/easifier/BpuEntityRegisterInDev.java",
+      "line": 102,
+      "msg": "cannot find symbol",
+      "source": "this.category = spawnGroup;",
+      "symkind": "variable",
+      "symbol": "category",
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/BlockTagProvider.java",
+      "line": 16,
+      "msg": "method does not override or implement a method from a supertype",
+      "source": "@Override",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/BlockTagProvider.java",
+      "line": 19,
+      "msg": "cannot find symbol",
+      "source": "getOrCreateTagBuilder(ExtraBlockTags.MOB_HEADS)",
+      "symkind": "method",
+      "symbol": "getOrCreateTagBuilder(TagKey<Block>)",
+      "location": "class BlockTagProvider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/BlockTagProvider.java",
+      "line": 36,
+      "msg": "cannot find symbol",
+      "source": "getOrCreateTagBuilder(ExtraBlockTags.TORCHES)",
+      "symkind": "method",
+      "symbol": "getOrCreateTagBuilder(TagKey<Block>)",
+      "location": "class BlockTagProvider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/BlockTagProvider.java",
+      "line": 44,
+      "msg": "cannot find symbol",
+      "source": "getOrCreateTagBuilder(ExtraBlockTags.EXPLOSIVE_BLOCKS)",
+      "symkind": "method",
+      "symbol": "getOrCreateTagBuilder(TagKey<Block>)",
+      "location": "class BlockTagProvider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ItemTagProvider.java",
+      "line": 15,
+      "msg": "method does not override or implement a method from a supertype",
+      "source": "@Override",
+      "symkind": null,
+      "symbol": null,
+      "location": null,
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ItemTagProvider.java",
+      "line": 20,
+      "msg": "cannot find symbol",
+      "source": "getOrCreateTagBuilder(ExtraItemTags.ANY_WOODEN_TOOL)",
+      "symkind": "method",
+      "symbol": "getOrCreateTagBuilder(TagKey<Item>)",
+      "location": "class ItemTagProvider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ItemTagProvider.java",
+      "line": 27,
+      "msg": "cannot find symbol",
+      "source": "getOrCreateTagBuilder(ExtraItemTags.ANY_STONE_TOOL)",
+      "symkind": "method",
+      "symbol": "getOrCreateTagBuilder(TagKey<Item>)",
+      "location": "class ItemTagProvider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ItemTagProvider.java",
+      "line": 35,
+      "msg": "cannot find symbol",
+      "source": "getOrCreateTagBuilder(ExtraItemTags.ANY_GOLD_TOOL)",
+      "symkind": "method",
+      "symbol": "getOrCreateTagBuilder(TagKey<Item>)",
+      "location": "class ItemTagProvider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ItemTagProvider.java",
+      "line": 43,
+      "msg": "cannot find symbol",
+      "source": "getOrCreateTagBuilder(ExtraItemTags.ANY_IRON_TOOL)",
+      "symkind": "method",
+      "symbol": "getOrCreateTagBuilder(TagKey<Item>)",
+      "location": "class ItemTagProvider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ItemTagProvider.java",
+      "line": 51,
+      "msg": "cannot find symbol",
+      "source": "getOrCreateTagBuilder(ExtraItemTags.ANY_DIAMOND_TOOL)",
+      "symkind": "method",
+      "symbol": "getOrCreateTagBuilder(TagKey<Item>)",
+      "location": "class ItemTagProvider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ItemTagProvider.java",
+      "line": 59,
+      "msg": "cannot find symbol",
+      "source": "getOrCreateTagBuilder(ExtraItemTags.ANY_NETHERITE_TOOL)",
+      "symkind": "method",
+      "symbol": "getOrCreateTagBuilder(TagKey<Item>)",
+      "location": "class ItemTagProvider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ItemTagProvider.java",
+      "line": 69,
+      "msg": "cannot find symbol",
+      "source": "getOrCreateTagBuilder(ExtraItemTags.WOODEN_AXE_TOOL_LEVEL)",
+      "symkind": "method",
+      "symbol": "getOrCreateTagBuilder(TagKey<Item>)",
+      "location": "class ItemTagProvider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ItemTagProvider.java",
+      "line": 73,
+      "msg": "cannot find symbol",
+      "source": "getOrCreateTagBuilder(ExtraItemTags.STONE_AXE_TOOL_LEVEL)",
+      "symkind": "method",
+      "symbol": "getOrCreateTagBuilder(TagKey<Item>)",
+      "location": "class ItemTagProvider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ItemTagProvider.java",
+      "line": 77,
+      "msg": "cannot find symbol",
+      "source": "getOrCreateTagBuilder(ExtraItemTags.GOLD_AXE_TOOL_LEVEL)",
+      "symkind": "method",
+      "symbol": "getOrCreateTagBuilder(TagKey<Item>)",
+      "location": "class ItemTagProvider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ItemTagProvider.java",
+      "line": 81,
+      "msg": "cannot find symbol",
+      "source": "getOrCreateTagBuilder(ExtraItemTags.IRON_AXE_TOOL_LEVEL)",
+      "symkind": "method",
+      "symbol": "getOrCreateTagBuilder(TagKey<Item>)",
+      "location": "class ItemTagProvider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ItemTagProvider.java",
+      "line": 85,
+      "msg": "cannot find symbol",
+      "source": "getOrCreateTagBuilder(ExtraItemTags.DIAMOND_AXE_TOOL_LEVEL)",
+      "symkind": "method",
+      "symbol": "getOrCreateTagBuilder(TagKey<Item>)",
+      "location": "class ItemTagProvider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ItemTagProvider.java",
+      "line": 89,
+      "msg": "cannot find symbol",
+      "source": "getOrCreateTagBuilder(ExtraItemTags.NETHERITE_AXE_TOOL_LEVEL)",
+      "symkind": "method",
+      "symbol": "getOrCreateTagBuilder(TagKey<Item>)",
+      "location": "class ItemTagProvider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ItemTagProvider.java",
+      "line": 95,
+      "msg": "cannot find symbol",
+      "source": "getOrCreateTagBuilder(ExtraItemTags.WOODEN_PICKAXE_TOOL_LEVEL)",
+      "symkind": "method",
+      "symbol": "getOrCreateTagBuilder(TagKey<Item>)",
+      "location": "class ItemTagProvider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ItemTagProvider.java",
+      "line": 99,
+      "msg": "cannot find symbol",
+      "source": "getOrCreateTagBuilder(ExtraItemTags.STONE_PICKAXE_TOOL_LEVEL)",
+      "symkind": "method",
+      "symbol": "getOrCreateTagBuilder(TagKey<Item>)",
+      "location": "class ItemTagProvider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ItemTagProvider.java",
+      "line": 103,
+      "msg": "cannot find symbol",
+      "source": "getOrCreateTagBuilder(ExtraItemTags.GOLD_PICKAXE_TOOL_LEVEL)",
+      "symkind": "method",
+      "symbol": "getOrCreateTagBuilder(TagKey<Item>)",
+      "location": "class ItemTagProvider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ItemTagProvider.java",
+      "line": 107,
+      "msg": "cannot find symbol",
+      "source": "getOrCreateTagBuilder(ExtraItemTags.IRON_PICKAXE_TOOL_LEVEL)",
+      "symkind": "method",
+      "symbol": "getOrCreateTagBuilder(TagKey<Item>)",
+      "location": "class ItemTagProvider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ItemTagProvider.java",
+      "line": 111,
+      "msg": "cannot find symbol",
+      "source": "getOrCreateTagBuilder(ExtraItemTags.DIAMOND_PICKAXE_TOOL_LEVEL)",
+      "symkind": "method",
+      "symbol": "getOrCreateTagBuilder(TagKey<Item>)",
+      "location": "class ItemTagProvider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ItemTagProvider.java",
+      "line": 115,
+      "msg": "cannot find symbol",
+      "source": "getOrCreateTagBuilder(ExtraItemTags.NETHERITE_PICKAXE_TOOL_LEVEL)",
+      "symkind": "method",
+      "symbol": "getOrCreateTagBuilder(TagKey<Item>)",
+      "location": "class ItemTagProvider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ItemTagProvider.java",
+      "line": 122,
+      "msg": "cannot find symbol",
+      "source": "getOrCreateTagBuilder(ExtraItemTags.WOODEN_SHOVEL_TOOL_LEVEL)",
+      "symkind": "method",
+      "symbol": "getOrCreateTagBuilder(TagKey<Item>)",
+      "location": "class ItemTagProvider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ItemTagProvider.java",
+      "line": 126,
+      "msg": "cannot find symbol",
+      "source": "getOrCreateTagBuilder(ExtraItemTags.STONE_SHOVEL_TOOL_LEVEL)",
+      "symkind": "method",
+      "symbol": "getOrCreateTagBuilder(TagKey<Item>)",
+      "location": "class ItemTagProvider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ItemTagProvider.java",
+      "line": 130,
+      "msg": "cannot find symbol",
+      "source": "getOrCreateTagBuilder(ExtraItemTags.GOLD_SHOVEL_TOOL_LEVEL)",
+      "symkind": "method",
+      "symbol": "getOrCreateTagBuilder(TagKey<Item>)",
+      "location": "class ItemTagProvider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ItemTagProvider.java",
+      "line": 134,
+      "msg": "cannot find symbol",
+      "source": "getOrCreateTagBuilder(ExtraItemTags.IRON_SHOVEL_TOOL_LEVEL)",
+      "symkind": "method",
+      "symbol": "getOrCreateTagBuilder(TagKey<Item>)",
+      "location": "class ItemTagProvider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ItemTagProvider.java",
+      "line": 138,
+      "msg": "cannot find symbol",
+      "source": "getOrCreateTagBuilder(ExtraItemTags.DIAMOND_SHOVEL_TOOL_LEVEL)",
+      "symkind": "method",
+      "symbol": "getOrCreateTagBuilder(TagKey<Item>)",
+      "location": "class ItemTagProvider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ItemTagProvider.java",
+      "line": 142,
+      "msg": "cannot find symbol",
+      "source": "getOrCreateTagBuilder(ExtraItemTags.NETHERITE_SHOVEL_TOOL_LEVEL)",
+      "symkind": "method",
+      "symbol": "getOrCreateTagBuilder(TagKey<Item>)",
+      "location": "class ItemTagProvider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ItemTagProvider.java",
+      "line": 147,
+      "msg": "cannot find symbol",
+      "source": "getOrCreateTagBuilder(ExtraItemTags.WOODEN_HOE_TOOL_LEVEL)",
+      "symkind": "method",
+      "symbol": "getOrCreateTagBuilder(TagKey<Item>)",
+      "location": "class ItemTagProvider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ItemTagProvider.java",
+      "line": 151,
+      "msg": "cannot find symbol",
+      "source": "getOrCreateTagBuilder(ExtraItemTags.STONE_HOE_TOOL_LEVEL)",
+      "symkind": "method",
+      "symbol": "getOrCreateTagBuilder(TagKey<Item>)",
+      "location": "class ItemTagProvider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ItemTagProvider.java",
+      "line": 155,
+      "msg": "cannot find symbol",
+      "source": "getOrCreateTagBuilder(ExtraItemTags.GOLD_HOE_TOOL_LEVEL)",
+      "symkind": "method",
+      "symbol": "getOrCreateTagBuilder(TagKey<Item>)",
+      "location": "class ItemTagProvider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ItemTagProvider.java",
+      "line": 159,
+      "msg": "cannot find symbol",
+      "source": "getOrCreateTagBuilder(ExtraItemTags.IRON_HOE_TOOL_LEVEL)",
+      "symkind": "method",
+      "symbol": "getOrCreateTagBuilder(TagKey<Item>)",
+      "location": "class ItemTagProvider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ItemTagProvider.java",
+      "line": 163,
+      "msg": "cannot find symbol",
+      "source": "getOrCreateTagBuilder(ExtraItemTags.DIAMOND_HOE_TOOL_LEVEL)",
+      "symkind": "method",
+      "symbol": "getOrCreateTagBuilder(TagKey<Item>)",
+      "location": "class ItemTagProvider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ItemTagProvider.java",
+      "line": 167,
+      "msg": "cannot find symbol",
+      "source": "getOrCreateTagBuilder(ExtraItemTags.NETHERITE_HOE_TOOL_LEVEL)",
+      "symkind": "method",
+      "symbol": "getOrCreateTagBuilder(TagKey<Item>)",
+      "location": "class ItemTagProvider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ItemTagProvider.java",
+      "line": 172,
+      "msg": "cannot find symbol",
+      "source": "getOrCreateTagBuilder(ExtraItemTags.WOODEN_SWORD_TOOL_LEVEL)",
+      "symkind": "method",
+      "symbol": "getOrCreateTagBuilder(TagKey<Item>)",
+      "location": "class ItemTagProvider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ItemTagProvider.java",
+      "line": 176,
+      "msg": "cannot find symbol",
+      "source": "getOrCreateTagBuilder(ExtraItemTags.STONE_SWORD_TOOL_LEVEL)",
+      "symkind": "method",
+      "symbol": "getOrCreateTagBuilder(TagKey<Item>)",
+      "location": "class ItemTagProvider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ItemTagProvider.java",
+      "line": 180,
+      "msg": "cannot find symbol",
+      "source": "getOrCreateTagBuilder(ExtraItemTags.GOLD_SWORD_TOOL_LEVEL)",
+      "symkind": "method",
+      "symbol": "getOrCreateTagBuilder(TagKey<Item>)",
+      "location": "class ItemTagProvider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ItemTagProvider.java",
+      "line": 184,
+      "msg": "cannot find symbol",
+      "source": "getOrCreateTagBuilder(ExtraItemTags.IRON_SWORD_TOOL_LEVEL)",
+      "symkind": "method",
+      "symbol": "getOrCreateTagBuilder(TagKey<Item>)",
+      "location": "class ItemTagProvider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ItemTagProvider.java",
+      "line": 188,
+      "msg": "cannot find symbol",
+      "source": "getOrCreateTagBuilder(ExtraItemTags.DIAMOND_SWORD_TOOL_LEVEL)",
+      "symkind": "method",
+      "symbol": "getOrCreateTagBuilder(TagKey<Item>)",
+      "location": "class ItemTagProvider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ItemTagProvider.java",
+      "line": 192,
+      "msg": "cannot find symbol",
+      "source": "getOrCreateTagBuilder(ExtraItemTags.NETHERITE_SWORD_TOOL_LEVEL)",
+      "symkind": "method",
+      "symbol": "getOrCreateTagBuilder(TagKey<Item>)",
+      "location": "class ItemTagProvider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ItemTagProvider.java",
+      "line": 195,
+      "msg": "cannot find symbol",
+      "source": "getOrCreateTagBuilder(ExtraItemTags.NO_TOOL_LEVEL);",
+      "symkind": "method",
+      "symbol": "getOrCreateTagBuilder(TagKey<Item>)",
+      "location": "class ItemTagProvider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ItemTagProvider.java",
+      "line": 197,
+      "msg": "cannot find symbol",
+      "source": "getOrCreateTagBuilder(ExtraItemTags.MOB_HEADS)",
+      "symkind": "method",
+      "symbol": "getOrCreateTagBuilder(TagKey<Item>)",
+      "location": "class ItemTagProvider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ItemTagProvider.java",
+      "line": 206,
+      "msg": "cannot find symbol",
+      "source": "getOrCreateTagBuilder(ExtraItemTags.TORCHES)",
+      "symkind": "method",
+      "symbol": "getOrCreateTagBuilder(TagKey<Item>)",
+      "location": "class ItemTagProvider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ItemTagProvider.java",
+      "line": 211,
+      "msg": "cannot find symbol",
+      "source": "getOrCreateTagBuilder(ExtraItemTags.EXPLOSIVE_BLOCKS)",
+      "symkind": "method",
+      "symbol": "getOrCreateTagBuilder(TagKey<Item>)",
+      "location": "class ItemTagProvider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ItemTagProvider.java",
+      "line": 215,
+      "msg": "cannot find symbol",
+      "source": "getOrCreateTagBuilder(ExtraItemTags.ALL_MINERAL)",
+      "symkind": "method",
+      "symbol": "getOrCreateTagBuilder(TagKey<Item>)",
+      "location": "class ItemTagProvider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ItemTagProvider.java",
+      "line": 232,
+      "msg": "cannot find symbol",
+      "source": "getOrCreateTagBuilder(ExtraItemTags.RAW_MINERAL)",
+      "symkind": "method",
+      "symbol": "getOrCreateTagBuilder(TagKey<Item>)",
+      "location": "class ItemTagProvider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ItemTagProvider.java",
+      "line": 243,
+      "msg": "cannot find symbol",
+      "source": "getOrCreateTagBuilder(ExtraItemTags.SMELTED_MINERAL)",
+      "symkind": "method",
+      "symbol": "getOrCreateTagBuilder(TagKey<Item>)",
+      "location": "class ItemTagProvider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ItemTagProvider.java",
+      "line": 251,
+      "msg": "cannot find symbol",
+      "source": "getOrCreateTagBuilder(ExtraItemTags.SMELTED_AND_NATURAL_MINERAL)",
+      "symkind": "method",
+      "symbol": "getOrCreateTagBuilder(TagKey<Item>)",
+      "location": "class ItemTagProvider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/tags/ItemTagProvider.java",
+      "line": 264,
+      "msg": "cannot find symbol",
+      "source": "getOrCreateTagBuilder(ExtraItemTags.NATURAL_MINERAL)",
+      "symkind": "method",
+      "symbol": "getOrCreateTagBuilder(TagKey<Item>)",
+      "location": "class ItemTagProvider",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/trimPattern/TrimPattern.java",
+      "line": 36,
+      "msg": "cannot find symbol",
+      "source": "RegistryKey<TrimPattern> key = RegistryKey.of(RegistryKeys.TRIM_PATTERN, identifier);",
+      "symkind": "class",
+      "symbol": "RegistryKey",
+      "location": "class TrimPattern",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/trimPattern/TrimPattern.java",
+      "line": 36,
+      "msg": "cannot find symbol",
+      "source": "RegistryKey<TrimPattern> key = RegistryKey.of(RegistryKeys.TRIM_PATTERN, identifier);",
+      "symkind": "variable",
+      "symbol": "RegistryKeys",
+      "location": "class TrimPattern",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/trimPattern/TrimPattern.java",
+      "line": 55,
+      "msg": "cannot find symbol",
+      "source": "return Registry.register(Registries.ITEM, identifier,",
+      "symkind": "variable",
+      "symbol": "Registries",
+      "location": "class ItemRegistry",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/trimPattern/TrimPattern.java",
+      "line": 55,
+      "msg": "cannot find symbol",
+      "source": "return Registry.register(Registries.ITEM, identifier,",
+      "symkind": "variable",
+      "symbol": "Registry",
+      "location": "class ItemRegistry",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/register/trimPattern/TrimPattern.java",
+      "line": 57,
+      "msg": "cannot find symbol",
+      "source": "settings.registryKey(",
+      "symkind": "method",
+      "symbol": "registryKey(ResourceKey<Item>)",
+      "location": "variable settings of type Properties",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/util/DimensionData.java",
+      "line": 48,
+      "msg": "cannot find symbol",
+      "source": "return world.getDimension().hasSkyLight();",
+      "symkind": "method",
+      "symbol": "getDimension()",
+      "location": "variable world of type Level",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/util/DimensionData.java",
+      "line": 58,
+      "msg": "cannot find symbol",
+      "source": "return world.getDimension().hasCeiling();",
+      "symkind": "method",
+      "symbol": "getDimension()",
+      "location": "variable world of type Level",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/util/DimensionData.java",
+      "line": 68,
+      "msg": "cannot find symbol",
+      "source": "return world.getDimension().bedWorks();",
+      "symkind": "method",
+      "symbol": "getDimension()",
+      "location": "variable world of type Level",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/util/DimensionData.java",
+      "line": 78,
+      "msg": "cannot find symbol",
+      "source": "return world.getDimension().ultrawarm();",
+      "symkind": "method",
+      "symbol": "getDimension()",
+      "location": "variable world of type Level",
+      "detail": []
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils/src/main/java/baspig/apis/utils/util/DimensionData.java",
+      "line": 88,
+      "msg": "cannot find symbol",
+      "source": "return world.getDimension().hasRaids();",
+      "symkind": "method",
+      "symbol": "getDimension()",
+      "location": "variable world of type Level",
+      "detail": []
+    }
+  ],
+  "unresolved_kinds": {
+    "cannot find symbol (method)": 142,
+    "cannot find symbol (class)": 107,
+    "cannot find symbol (variable)": 37,
+    "method does not override or implement a method from a supertype": 19,
+    "package com.fasterxml.jackson.databind does not exist": 4,
+    "package net.minidev.json does not exist": 4,
+    "package net.minidev.json.parser does not exist": 4,
+    "package net.minecraft.util.math.getRandom does not exist": 4,
+    "random has protected access in Level": 3,
+    "package com.fasterxml.jackson.core.type does not exist": 2,
+    "package net.fabricmc.fabric.api.itemgroup.v1 does not exist": 2,
+    "package FabricTagProvider does not exist": 2,
+    "no suitable method found for blit((id)->Rend[...]ture),Identifier,int,": 2,
+    "no suitable method found for blit((id)->Rend[...]ture),Identifier,shor": 2,
+    "isClientSide has private access in Level": 2,
+    "SoundSource is already defined in this compilation unit": 1,
+    "package net.minecraft.client.gui.screen does not exist": 1,
+    "package DownloadingTerrainScreen does not exist": 1,
+    "package net.minecraft.entity does not exist": 1,
+    "TrimPattern is already defined in this compilation unit": 1,
+    "package net.minecraft.registry does not exist": 1,
+    "no suitable method found for blit((id)->cust[...]Layer,Identifier,shor": 1,
+    "TntEntityPreset is not abstract and does not override abstract method ": 1,
+    "getGravity() in TntEntityPreset cannot override getGravity() in Entity": 1,
+    "no suitable method found for teleportTo(TeleportTransition)": 1
+  },
+  "status": "NEEDS_WORK"
+}

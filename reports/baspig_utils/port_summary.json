@@ -1,0 +1,117 @@
+{
+  "name": "baspig_utils",
+  "source": "/data/user/0/ai.antigem/files/home/projects/Baspig-Utils",
+  "mod_dir": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/baspig_utils",
+  "target": "26.3",
+  "stages": {
+    "fetch": {
+      "status": "ok",
+      "how": "archived-head"
+    },
+    "buildpatch": {
+      "status": "ok",
+      "changed": [
+        "gradle.properties",
+        "build.gradle"
+      ],
+      "secs": 0.2
+    },
+    "remap": {
+      "status": "ok",
+      "secs": 4.1,
+      "imports": 204,
+      "class_body": 274,
+      "members": 166,
+      "nested_body": 22,
+      "unmapped_imports": 1,
+      "ambiguous_members": 0,
+      "files_changed": 36
+    },
+    "wideners": {
+      "status": "ok",
+      "secs": 0.4,
+      "mapped": 0,
+      "dropped": 0,
+      "changed": 0
+    },
+    "mixinfix": {
+      "status": "ok",
+      "secs": 3.9,
+      "files_changed": 1,
+      "method_targets": 2,
+      "at_targets": 0,
+      "accessors": 0,
+      "shadow_renames": 0,
+      "descriptor_updates": 0,
+      "unresolved": 0
+    },
+    "repair": {
+      "status": "NEEDS_WORK",
+      "secs": 86.2,
+      "rounds": 5,
+      "errors_before": 840,
+      "errors_after": 698,
+      "auto_fixes": 52,
+      "round_trace": [
+        {
+          "round": 1,
+          "errors": 840,
+          "fixes": 39
+        },
+        {
+          "round": 2,
+          "errors": 730,
+          "fixes": 9
+        },
+        {
+          "round": 3,
+          "errors": 706,
+          "fixes": 1
+        },
+        {
+          "round": 4,
+          "errors": 704,
+          "fixes": 3
+        },
+        {
+          "round": 5,
+          "errors": 698,
+          "fixes": 0
+        }
+      ]
+    },
+    "mixins": {
+      "status": "VALID",
+      "checked": 1,
+      "invalid": 0,
+      "cannot_verify": 0,
+      "secs": 0.5
+    },
+    "jar": {
+      "status": "skipped",
+      "reason": "compile failed"
+    },
+    "worklist": {
+      "status": "ok",
+      "errors": 698,
+      "clusters": 7,
+      "file": "reports/baspig_utils/worklist.md"
+    }
+  },
+  "started": "2026-12-28 19:45:59",
+  "worklist_clusters": {
+    "events / callbacks / misc": 332,
+    "entity / world": 166,
+    "NBT / CompoundTag / codecs": 138,
+    "render / GUI extraction": 30,
+    "identifiers / registries": 14,
+    "item stack / components": 10,
+    "containers / screens / slots": 8
+  },
+  "residual_errors": 698,
+  "mixinfix_unresolved": 0,
+  "compiled": false,
+  "mixins_valid": true,
+  "status": "NEEDS_WORK",
+  "secs": 95.4
+}
