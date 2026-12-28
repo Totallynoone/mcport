@@ -1,0 +1,744 @@
+BreakPayload.java:10: BreakPayload is not abstract and does not override abstract method type() in CustomPacketPayload :: 
+BreakPayload.java:10: BreakPayload is not abstract and does not override abstract method type() in CustomPacketPayload :: public record BreakPayload(int entityId, String group, String slot, int index) implements CustomPacketPayload { ; ^
+BreakPayload.java:14: cannot find symbol :: 
+BreakPayload.java:14: cannot find symbol :: ByteBufCodecs.STRING, ; ^ ; symbol:   variable STRING ; location: interface ByteBufCodecs
+BreakPayload.java:16: cannot find symbol :: 
+BreakPayload.java:16: cannot find symbol :: ByteBufCodecs.STRING, ; ^ ; symbol:   variable STRING ; location: interface ByteBufCodecs
+BreakPayload.java:23: method does not override or implement a method from a supertype :: 
+BreakPayload.java:23: method does not override or implement a method from a supertype :: @Override ; ^
+BreakPayload.java:24: cannot find symbol :: 
+BreakPayload.java:24: cannot find symbol :: public Id<? extends CustomPacketPayload> getId() { ; ^ ; symbol:   class Id ; location: class BreakPayload
+ClientPlayNetworkHandlerMixin.java:24: cannot find symbol :: if (packet.hasFlag(ClientboundRespawnPacket.KEEP_ATTRIBUTES)) { ; ^ ; symbol:   variable KEEP_ATTRIBUTES ; location: class ClientboundRespawnPacket
+ClientPlayNetworkHandlerMixin.java:26: cannot find symbol :: ((TrinketPlayerScreenHandler) clientPlayerEntity2.playerScreenHandler).trinkets$updateTrinketSlots(false); ; ^ ; symbol:   variable playerScreenHandler ; location: variable clientPlayerEntity2 of type LocalPlayer
+CreativeInventoryScreenMixin.java:136: cannot find symbol :: 
+CreativeInventoryScreenMixin.java:136: cannot find symbol :: return (TrinketPlayerScreenHandler) this.client.player.playerScreenHandler; ; ^ ; symbol: variable client
+CreativeInventoryScreenMixin.java:165: cannot find symbol :: 
+CreativeInventoryScreenMixin.java:165: cannot find symbol :: return this.focusedSlot; ; ^ ; symbol: variable focusedSlot
+CreativeInventoryScreenMixin.java:170: cannot find symbol :: 
+CreativeInventoryScreenMixin.java:170: cannot find symbol :: return this.x; ; ^ ; symbol: variable x
+CreativeInventoryScreenMixin.java:175: cannot find symbol :: 
+CreativeInventoryScreenMixin.java:175: cannot find symbol :: return this.y; ; ^ ; symbol: variable y
+CreativeInventoryScreenMixin.java:23: package net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen does not exist :: 
+CreativeInventoryScreenMixin.java:23: package net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen does not exist :: import net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen.CreativeScreenHandler; ; ^
+CreativeInventoryScreenMixin.java:36: cannot find symbol :: 
+CreativeInventoryScreenMixin.java:36: cannot find symbol :: public abstract class CreativeInventoryScreenMixin extends AbstractContainerScreen<CreativeScreenHandler> implements TrinketScreen { ; ^ ; symbol: class CreativeScreenHandler
+CreativeInventoryScreenMixin.java:62: cannot find symbol :: 
+CreativeInventoryScreenMixin.java:62: cannot find symbol :: Slot slot = this.client.player.playerScreenHandler.slots.get(i); ; ^ ; symbol: variable client
+CreativeInventoryScreenMixin.java:64: cannot find symbol :: 
+CreativeInventoryScreenMixin.java:64: cannot find symbol :: SlotGroup group = TrinketsApi.getPlayerSlots(this.client.player).get(ts.getType().getGroup()); ; ^ ; symbol: variable client
+CreativeInventoryScreenMixin.java:72: cannot find symbol :: 
+CreativeInventoryScreenMixin.java:72: cannot find symbol :: ((CreativeScreenHandler) this.handler).slots.add(new CreativeTrinketSlot(ts, ts.getIndex(), ts.x + xOff, ts.y + yOff)); ; ^ ; symbol:   class CreativeScreenHandler ; location: class CreativeInventoryScreenMixin
+CreativeInventoryScreenMixin.java:72: cannot find symbol :: ((CreativeScreenHandler) this.handler).slots.add(new CreativeTrinketSlot(ts, ts.getIndex(), ts.x + xOff, ts.y + yOff)); ; ^ ; symbol:   method getIndex() ; location: variable ts of type SurvivalTrinketSlot
+CreativeInventoryScreenMixin.java:72: cannot find symbol :: ((CreativeScreenHandler) this.handler).slots.add(new CreativeTrinketSlot(ts, ts.getIndex(), ts.x + xOff, ts.y + yOff)); ; ^ ; symbol: variable handler
+CreativeSlotAccessor.java:12: cannot find symbol :: 
+CreativeSlotAccessor.java:12: cannot find symbol :: @Mixin(CreativeSlot.class) ; ^ ; symbol: class CreativeSlot
+CreativeSlotAccessor.java:6: package net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen does not exist :: 
+CreativeSlotAccessor.java:6: package net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen does not exist :: import net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen.CreativeSlot; ; ^
+CreativeTrinketSlot.java:10: cannot find symbol :: 
+CreativeTrinketSlot.java:10: cannot find symbol :: public class CreativeTrinketSlot extends CreativeSlot implements TrinketSlot { ; ^ ; symbol: class CreativeSlot
+CreativeTrinketSlot.java:4: package net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen does not exist :: 
+CreativeTrinketSlot.java:4: package net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen does not exist :: import net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen.CreativeSlot; ; ^
+EnchantmentDefinitionMixin.java:18: cannot find symbol :: 
+EnchantmentDefinitionMixin.java:18: cannot find symbol :: @Mixin(Enchantment.Definition.class) ; ^ ; symbol:   class Definition ; location: class Enchantment
+EnchantmentDefinitionMixin.java:35: cannot find symbol :: 
+EnchantmentDefinitionMixin.java:35: cannot find symbol :: private static MapCodec<Enchantment.Definition> extendCodec(MapCodec<Enchantment.Definition> codec) { ; ^ ; symbol:   class Definition ; location: class Enchantment
+EnchantmentDefinitionMixin.java:41: cannot find symbol :: 
+EnchantmentDefinitionMixin.java:41: cannot find symbol :: ).apply(instance, (Enchantment.Definition def, Set<String> slots) -> { ; ^ ; symbol:   class Definition ; location: class Enchantment
+EnchantmentHelperMixin.java:39: cannot find symbol :: 
+EnchantmentHelperMixin.java:39: cannot find symbol :: private static void forEachTrinket(LivingEntity entity, EnchantmentHelper.ContextAwareConsumer contextAwareConsumer, CallbackInfo info) { ; ^ ; symbol:   class ContextAwareConsumer ; location: class EnchantmentHelper
+EnchantmentHelperMixin.java:51: cannot find symbol :: 
+EnchantmentHelperMixin.java:51: cannot find symbol :: for (Object2IntMap.Entry<Holder<Enchantment>> entry : enchantments.getEnchantmentEntries()) { ; ^ ; symbol:   method getEnchantmentEntries() ; location: variable enchantments of type ItemEnchantments
+EnchantmentHelperMixin.java:73: cannot find symbol :: 
+EnchantmentHelperMixin.java:73: cannot find symbol :: ItemEnchantments enchantments = stack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.DEFAULT); ; ^ ; symbol:   variable DEFAULT ; location: class ItemEnchantments
+EnchantmentHelperMixin.java:74: cannot find symbol :: 
+EnchantmentHelperMixin.java:74: cannot find symbol :: for(Object2IntMap.Entry<Holder<Enchantment>> entry : enchantments.getEnchantmentEntries()) { ; ^ ; symbol:   method getEnchantmentEntries() ; location: variable enchantments of type ItemEnchantments
+EnchantmentHelperMixin.java:79: cannot find symbol :: 
+EnchantmentHelperMixin.java:79: cannot find symbol :: if (registryEntry.value().effects().contains(componentType) ; ^ ; symbol:   method contains(DataComponentType<CAP#1>) ; location: interface DataComponentMap
+EntitySlotLoader.java:148: cannot find symbol :: 
+EntitySlotLoader.java:148: cannot find symbol :: types.add(BuiltInRegistries.ENTITY_TYPE.getOptionalValue(Identifier.of(entityName)) ; ^ ; symbol:   method of(String) ; location: class Identifier
+EntitySlotLoader.java:205: cannot find symbol :: 
+EntitySlotLoader.java:205: cannot find symbol :: players.forEach(player -> ((TrinketPlayerScreenHandler) player.playerScreenHandler).trinkets$updateTrinketSlots(true)); ; ^ ; symbol:   variable playerScreenHandler ; location: variable player of type CAP#1
+EntitySlotLoader.java:46: cannot find symbol :: 
+EntitySlotLoader.java:46: cannot find symbol :: private static final Identifier ID = Identifier.of(TrinketsMain.MOD_ID, "entities"); ; ^ ; symbol:   method of(String,String) ; location: class Identifier
+EntitySlotLoader.java:55: cannot find symbol :: 
+EntitySlotLoader.java:55: cannot find symbol :: for (Map.Entry<Identifier, List<Resource>> entry : resourceManager.findAllResources(dataType, id -> id.getPath().endsWith(".json")).entrySet()) { ; ^ ; symbol:   method findAllResources(String,(id)->id.g[...]son")) ; location: variable resourceManager of type ResourceManager
+EntitySlotLoader.java:62: cannot find symbol :: 
+EntitySlotLoader.java:62: cannot find symbol :: InputStreamReader reader = new InputStreamReader(resource.getInputStream()); ; ^ ; symbol:   method getInputStream() ; location: variable resource of type Resource
+EntitySlotLoader.java:63: cannot find symbol :: 
+EntitySlotLoader.java:63: cannot find symbol :: JsonObject jsonObject = GsonHelper.deserialize(GSON, reader, JsonObject.class); ; ^ ; symbol:   method deserialize(Gson,InputStreamReader,Class<JsonObject>) ; location: class GsonHelper
+EntitySlotLoader.java:68: cannot find symbol :: 
+EntitySlotLoader.java:68: cannot find symbol :: boolean replace = GsonHelper.getBoolean(jsonObject, "replace", false); ; ^ ; symbol:   method getBoolean(JsonObject,String,boolean) ; location: class GsonHelper
+EntitySlotLoader.java:69: cannot find symbol :: 
+EntitySlotLoader.java:69: cannot find symbol :: JsonArray assignedSlots = GsonHelper.getArray(jsonObject, "slots", new JsonArray()); ; ^ ; symbol:   method getArray(JsonObject,String,JsonArray) ; location: class GsonHelper
+EntitySlotLoader.java:88: cannot find symbol :: 
+EntitySlotLoader.java:88: cannot find symbol :: JsonArray entities = GsonHelper.getArray(jsonObject, "entities", new JsonArray()); ; ^ ; symbol:   method getArray(JsonObject,String,JsonArray) ; location: class GsonHelper
+EntitySlotLoader.java:97: cannot find symbol :: 
+EntitySlotLoader.java:97: cannot find symbol :: id = "#" + Identifier.of(name.substring(1)); ; ^ ; symbol:   method of(String) ; location: class Identifier
+EntitySlotLoader.java:99: cannot find symbol :: 
+EntitySlotLoader.java:99: cannot find symbol :: id = Identifier.of(name).toString(); ; ^ ; symbol:   method of(String) ; location: class Identifier
+HandledScreenMixin.java:100: cannot find symbol :: 
+HandledScreenMixin.java:100: cannot find symbol :: context.getMatrices().pop(); ; ^ ; symbol:   method getMatrices() ; location: variable context of type GuiGraphicsExtractor
+HandledScreenMixin.java:114: cannot find symbol :: 
+HandledScreenMixin.java:114: cannot find symbol :: if (slot instanceof CreativeSlot cs) { ; ^ ; symbol:   class CreativeSlot ; location: class HandledScreenMixin
+HandledScreenMixin.java:115: cannot find symbol :: 
+HandledScreenMixin.java:115: cannot find symbol :: if (((CreativeSlotAccessor) cs).getSlot().id != TrinketsClient.activeGroup.getSlotId()) { ; ^ ; symbol:   variable id ; location: class Slot
+HandledScreenMixin.java:118: cannot find symbol :: 
+HandledScreenMixin.java:118: cannot find symbol :: } else if (slot.id != TrinketsClient.activeGroup.getSlotId()) { ; ^ ; symbol:   variable id ; location: variable slot of type Slot
+HandledScreenMixin.java:25: package net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen does not exist :: 
+HandledScreenMixin.java:25: package net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen does not exist :: import net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen.CreativeSlot; ; ^
+HandledScreenMixin.java:42: cannot find symbol :: 
+HandledScreenMixin.java:42: cannot find symbol :: private static final Identifier MORE_SLOTS = Identifier.of("trinkets", "textures/gui/more_slots.png"); ; ^ ; symbol:   method of(String,String) ; location: class Identifier
+HandledScreenMixin.java:44: cannot find symbol :: 
+HandledScreenMixin.java:44: cannot find symbol :: private static final Identifier BLANK_BACK = Identifier.of("trinkets", "textures/gui/blank_back.png"); ; ^ ; symbol:   method of(String,String) ; location: class Identifier
+HandledScreenMixin.java:64: cannot find symbol :: 
+HandledScreenMixin.java:64: cannot find symbol :: assert this.client != null; ; ^ ; symbol: variable client
+HandledScreenMixin.java:67: cannot find symbol :: 
+HandledScreenMixin.java:67: cannot find symbol :: if (!slot.getStack().isEmpty() || slotTextureId == null) { ; ^ ; symbol:   method getStack() ; location: variable slot of type Slot
+HandledScreenMixin.java:73: cannot find symbol :: 
+HandledScreenMixin.java:73: cannot find symbol :: context.getMatrices().translate(0, 0, 310); ; ^ ; symbol:   method getMatrices() ; location: variable context of type GuiGraphicsExtractor
+HandledScreenMixin.java:74: invalid method reference :: 
+HandledScreenMixin.java:74: invalid method reference :: context.drawTexture(RenderType::getGuiTextured, slotTextureId, slot.x, slot.y, 0, 0, 16, 16, 16, 16); ; ^ ; cannot find symbol ; symbol:   method getGuiTextured()
+HandledScreenMixin.java:75: cannot find symbol :: 
+HandledScreenMixin.java:75: cannot find symbol :: if (this.focusedSlot == slot && this.focusedSlot.canBeHighlighted()) { ; ^ ; symbol:   method canBeHighlighted() ; location: variable focusedSlot of type Slot
+HandledScreenMixin.java:76: invalid method reference :: 
+HandledScreenMixin.java:76: invalid method reference :: context.drawGuiTexture(RenderType::getGuiTextured, SLOT_HIGHLIGHT_BACK_TEXTURE, this.focusedSlot.x - 4, this.focusedSlot.y - 4, 24, 24); ; ^ ; cannot find symbol ; symbol:   method getGuiTextured()
+HandledScreenMixin.java:78: cannot find symbol :: 
+HandledScreenMixin.java:78: cannot find symbol :: context.getMatrices().translate(0, 0, -310); ; ^ ; symbol:   method getMatrices() ; location: variable context of type GuiGraphicsExtractor
+HandledScreenMixin.java:80: cannot find symbol :: 
+HandledScreenMixin.java:80: cannot find symbol :: context.getMatrices().translate(0, 0, 70); ; ^ ; symbol:   method getMatrices() ; location: variable context of type GuiGraphicsExtractor
+HandledScreenMixin.java:82: invalid method reference :: 
+HandledScreenMixin.java:82: invalid method reference :: context.drawTexture(RenderType::getGuiTextured, slotTextureId, slot.x, slot.y, 0, 0, 16, 16, 16, 16); ; ^ ; cannot find symbol ; symbol:   method getGuiTextured()
+HandledScreenMixin.java:83: invalid method reference :: 
+HandledScreenMixin.java:83: invalid method reference :: context.drawTexture(RenderType::getGuiTextured, MORE_SLOTS, slot.x - 1, slot.y - 1, 4, 4, 18, 18, 256, 256); ; ^ ; cannot find symbol ; symbol:   method getGuiTextured()
+HandledScreenMixin.java:92: cannot find symbol :: 
+HandledScreenMixin.java:92: cannot find symbol :: context.getMatrices().push(); ; ^ ; symbol:   method getMatrices() ; location: variable context of type GuiGraphicsExtractor
+HandledScreenMixin.java:93: cannot find symbol :: 
+HandledScreenMixin.java:93: cannot find symbol :: context.getMatrices().translate(0, 0, 100 + 310 + 70 + 70 + 1); ; ^ ; symbol:   method getMatrices() ; location: variable context of type GuiGraphicsExtractor
+HandledScreenMixin.java:95: cannot find symbol :: 
+HandledScreenMixin.java:95: cannot find symbol :: context.getMatrices().pop(); ; ^ ; symbol:   method getMatrices() ; location: variable context of type GuiGraphicsExtractor
+HandledScreenMixin.java:97: cannot find symbol :: 
+HandledScreenMixin.java:97: cannot find symbol :: context.getMatrices().push(); ; ^ ; symbol:   method getMatrices() ; location: variable context of type GuiGraphicsExtractor
+HandledScreenMixin.java:98: cannot find symbol :: 
+HandledScreenMixin.java:98: cannot find symbol :: context.getMatrices().translate(0, 0, 100 + 310 + 70 + 70 + 1); ; ^ ; symbol:   method getMatrices() ; location: variable context of type GuiGraphicsExtractor
+InventoryScreenMixin.java:61: cannot find symbol :: 
+InventoryScreenMixin.java:61: cannot find symbol :: return (TrinketPlayerScreenHandler) this.handler; ; ^ ; symbol: variable handler
+InventoryScreenMixin.java:66: cannot find symbol :: 
+InventoryScreenMixin.java:66: cannot find symbol :: Point pos = ((TrinketPlayerScreenHandler) handler).trinkets$getGroupPos(group); ; ^ ; symbol:   variable handler ; location: class InventoryScreenMixin
+InventoryScreenMixin.java:75: cannot find symbol :: 
+InventoryScreenMixin.java:75: cannot find symbol :: return this.focusedSlot; ; ^ ; symbol: variable focusedSlot
+InventoryScreenMixin.java:80: cannot find symbol :: 
+InventoryScreenMixin.java:80: cannot find symbol :: return this.x; ; ^ ; symbol: variable x
+InventoryScreenMixin.java:85: cannot find symbol :: 
+InventoryScreenMixin.java:85: cannot find symbol :: return this.y; ; ^ ; symbol: variable y
+InventoryScreenMixin.java:90: cannot find symbol :: 
+InventoryScreenMixin.java:90: cannot find symbol :: return ((RecipeBookScreenAccessor) this).getRecipeBook().isOpen(); ; ^ ; symbol:   method isOpen() ; location: class RecipeBookComponent<CAP#1>
+ItemStackMixin.java:121: cannot find symbol :: 
+ItemStackMixin.java:121: cannot find symbol :: textConsumer.accept(Component.translatable("trinkets.tooltip.slots.any").formatted(ChatFormatting.GRAY)); ; ^ ; symbol:   method formatted(ChatFormatting) ; location: class MutableComponent
+ItemStackMixin.java:123: cannot find symbol :: 
+ItemStackMixin.java:123: cannot find symbol :: textConsumer.accept(Component.translatable("trinkets.tooltip.slots.list").formatted(ChatFormatting.GRAY)); ; ^ ; symbol:   method formatted(ChatFormatting) ; location: class MutableComponent
+ItemStackMixin.java:125: cannot find symbol :: 
+ItemStackMixin.java:125: cannot find symbol :: textConsumer.accept(slotType.getTranslation().formatted(ChatFormatting.BLUE)); ; ^ ; symbol:   method formatted(ChatFormatting) ; location: class MutableComponent
+ItemStackMixin.java:131: cannot find symbol :: 
+ItemStackMixin.java:131: cannot find symbol :: slotType.getTranslation().formatted(ChatFormatting.BLUE)).formatted(ChatFormatting.GRAY)); ; ^ ; symbol:   method formatted(ChatFormatting) ; location: class MutableComponent
+ItemStackMixin.java:138: cannot find symbol :: 
+ItemStackMixin.java:138: cannot find symbol :: textConsumer.accept(Component.translatable("trinkets.tooltip.attributes.all").formatted(ChatFormatting.GRAY)); ; ^ ; symbol:   method formatted(ChatFormatting) ; location: class MutableComponent
+ItemStackMixin.java:144: cannot find symbol :: 
+ItemStackMixin.java:144: cannot find symbol :: entry.getKey().getTranslation().formatted(ChatFormatting.BLUE)).formatted(ChatFormatting.GRAY)); ; ^ ; symbol:   method formatted(ChatFormatting) ; location: class MutableComponent
+ItemStackMixin.java:158: cannot find symbol :: 
+ItemStackMixin.java:158: cannot find symbol :: double g = modifier.value(); ; ^ ; symbol:   method value() ; location: variable modifier of type AttributeModifier
+ItemStackMixin.java:168: cannot find symbol :: 
+ItemStackMixin.java:168: cannot find symbol :: Component text = Component.translatable(attribute.value().getTranslationKey()); ; ^ ; symbol:   method getTranslationKey() ; location: class Attribute
+ItemStackMixin.java:169: cannot find symbol :: 
+ItemStackMixin.java:169: cannot find symbol :: if (attribute.hasKeyAndValue() && attribute.value() instanceof SlotAttributes.SlotEntityAttribute) { ; ^ ; symbol:   method hasKeyAndValue() ; location: variable attribute of type Holder<Attribute>
+ItemStackMixin.java:173: cannot find symbol :: 
+ItemStackMixin.java:173: cannot find symbol :: textConsumer.accept(Component.translatable("attribute.modifier.plus." + modifier.operation().getId(), ; ^ ; symbol:   method getId() ; location: class Operation
+ItemStackMixin.java:174: cannot find symbol :: 
+ItemStackMixin.java:174: cannot find symbol :: ItemAttributeModifiers.DECIMAL_FORMAT.format(g), text).formatted(ChatFormatting.BLUE)); ; ^ ; symbol:   variable DECIMAL_FORMAT ; location: class ItemAttributeModifiers
+ItemStackMixin.java:177: cannot find symbol :: 
+ItemStackMixin.java:177: cannot find symbol :: textConsumer.accept(Component.translatable("attribute.modifier.take." + modifier.operation().getId(), ; ^ ; symbol:   method getId() ; location: class Operation
+ItemStackMixin.java:178: cannot find symbol :: 
+ItemStackMixin.java:178: cannot find symbol :: ItemAttributeModifiers.DECIMAL_FORMAT.format(g), text).formatted(ChatFormatting.RED)); ; ^ ; symbol:   variable DECIMAL_FORMAT ; location: class ItemAttributeModifiers
+ItemStackMixin.java:210: cannot find symbol :: 
+ItemStackMixin.java:210: cannot find symbol :: if (modifier.value() != eam.value()) { ; ^ ; symbol:   method value() ; location: variable eam of type AttributeModifier
+ItemStackMixin.java:210: cannot find symbol :: if (modifier.value() != eam.value()) { ; ^ ; symbol:   method value() ; location: variable modifier of type AttributeModifier
+ItemStackMixin.java:53: cannot find symbol :: boolean showAttributeTooltip = displayComponent.shouldDisplay(TrinketsAttributeModifiersComponent.TYPE); ; ^ ; symbol:   method shouldDisplay(DataComponentType<TrinketsAttributeModifiersComponent>) ; location: variable displayComponent of type TooltipDisplay
+LivingEntityMixin.java:110: cannot find symbol :: 
+LivingEntityMixin.java:110: cannot find symbol :: if (keepInv && entity.getType() == EntityType.PLAYER) { ; ^ ; symbol:   variable PLAYER ; location: class EntityType
+LivingEntityMixin.java:113: cannot find symbol :: 
+LivingEntityMixin.java:113: cannot find symbol :: if (EnchantmentHelper.hasAnyEnchantmentsWith(stack, EnchantmentEffectComponents.PREVENT_EQUIPMENT_DROP)) { ; ^ ; symbol:   method hasAnyEnchantmentsWith(ItemStack,DataComponentType<Unit>) ; location: class EnchantmentHelper
+LivingEntityMixin.java:138: cannot find symbol :: 
+LivingEntityMixin.java:138: cannot find symbol :: ItemEntity entity = player.dropItem(stack, true, false); ; ^ ; symbol:   method dropItem(ItemStack,boolean,boolean) ; location: variable player of type Player
+LivingEntityMixin.java:139: cannot find symbol :: 
+LivingEntityMixin.java:139: cannot find symbol :: } else if (this.getWorld() instanceof ServerLevel serverWorld) { ; ^ ; symbol: method getWorld()
+LivingEntityMixin.java:140: cannot find symbol :: 
+LivingEntityMixin.java:140: cannot find symbol :: ItemEntity entity = dropStack(serverWorld, stack); ; ^ ; symbol:   method dropStack(ServerLevel,ItemStack) ; location: class LivingEntityMixin
+LivingEntityMixin.java:162: cannot find symbol :: 
+LivingEntityMixin.java:162: cannot find symbol :: if (!ItemStack.areEqual(newStack, oldStack)) { ; ^ ; symbol:   method areEqual(ItemStack,ItemStack) ; location: class ItemStack
+LivingEntityMixin.java:169: cannot find symbol :: 
+LivingEntityMixin.java:169: cannot find symbol :: Level world = this.getWorld(); ; ^ ; symbol: method getWorld()
+LivingEntityMixin.java:170: cannot find symbol :: 
+LivingEntityMixin.java:170: cannot find symbol :: if (!world.isClient) { ; ^ ; symbol:   variable isClient ; location: variable world of type Level
+LivingEntityMixin.java:178: cannot find symbol :: 
+LivingEntityMixin.java:178: cannot find symbol :: if (attr.hasKeyAndValue() && attr.value() instanceof SlotEntityAttribute slotAttr) { ; ^ ; symbol:   method hasKeyAndValue() ; location: variable attr of type Holder<Attribute>
+LivingEntityMixin.java:188: cannot find symbol :: 
+LivingEntityMixin.java:188: cannot find symbol :: AttributeInstance entityAttributeInstance = this.getAttributes().getCustomInstance(attribute); ; ^ ; symbol:   method getCustomInstance(Holder<Attribute>) ; location: class AttributeMap
+LivingEntityMixin.java:202: cannot find symbol :: 
+LivingEntityMixin.java:202: cannot find symbol :: if (attr.hasKeyAndValue() && attr.value() instanceof SlotEntityAttribute slotAttr) { ; ^ ; symbol:   method hasKeyAndValue() ; location: variable attr of type Holder<Attribute>
+LivingEntityMixin.java:212: cannot find symbol :: 
+LivingEntityMixin.java:212: cannot find symbol :: AttributeInstance entityAttributeInstance = this.getAttributes().getCustomInstance(attribute); ; ^ ; symbol:   method getCustomInstance(Holder<Attribute>) ; location: class AttributeMap
+LivingEntityMixin.java:215: cannot find symbol :: 
+LivingEntityMixin.java:215: cannot find symbol :: entityAttributeInstance.addTemporaryModifier(attributeModifier); ; ^ ; symbol:   method addTemporaryModifier(AttributeModifier) ; location: variable entityAttributeInstance of type AttributeInstance
+LivingEntityMixin.java:233: cannot find symbol :: 
+LivingEntityMixin.java:233: cannot find symbol :: Level world = this.getWorld(); ; ^ ; symbol: method getWorld()
+LivingEntityMixin.java:234: cannot find symbol :: 
+LivingEntityMixin.java:234: cannot find symbol :: if (!world.isClient) { ; ^ ; symbol:   variable isClient ; location: variable world of type Level
+LivingEntityMixin.java:253: cannot find symbol :: 
+LivingEntityMixin.java:253: cannot find symbol :: ((TrinketPlayerScreenHandler) serverPlayer.playerScreenHandler).trinkets$updateTrinketSlots(false); ; ^ ; symbol:   variable playerScreenHandler ; location: variable serverPlayer of type ServerPlayer
+LivingEntityMixin.java:28: cannot find symbol :: 
+LivingEntityMixin.java:28: cannot find symbol :: import net.minecraft.util.Pair; ; ^ ; symbol:   class Pair ; location: package net.minecraft.util
+LivingEntityMixin.java:56: cannot find symbol :: 
+LivingEntityMixin.java:56: cannot find symbol :: import net.minecraft.world.GameRules; ; ^ ; symbol:   class GameRules ; location: package net.minecraft.world
+LivingEntityMixin.java:80: cannot find symbol :: 
+LivingEntityMixin.java:80: cannot find symbol :: for (Pair<SlotReference, ItemStack> equipped : component.get().getAllEquipped()) { ; ^ ; symbol:   class Pair ; location: class LivingEntityMixin
+LivingEntityMixin.java:93: cannot find symbol :: 
+LivingEntityMixin.java:93: cannot find symbol :: boolean keepInv = world.getGameRules().getBoolean(GameRules.KEEP_INVENTORY); ; ^ ; symbol:   variable GameRules ; location: class LivingEntityMixin
+LivingEntityStateRenderMixin.java:20: cannot find symbol :: private List<Pair<ItemStack, SlotReference>> trinketsState; ; ^ ; symbol:   class Pair ; location: class LivingEntityStateRenderMixin
+LivingEntityStateRenderMixin.java:23: cannot find symbol :: public void trinkets$setState(List<Pair<ItemStack, SlotReference>> items) { ; ^ ; symbol:   class Pair ; location: class LivingEntityStateRenderMixin
+LivingEntityStateRenderMixin.java:28: cannot find symbol :: public List<Pair<ItemStack, SlotReference>> trinkets$getState() { ; ^ ; symbol:   class Pair ; location: class LivingEntityStateRenderMixin
+LivingEntityStateRenderMixin.java:9: cannot find symbol :: 
+LivingEntityStateRenderMixin.java:9: cannot find symbol :: import net.minecraft.util.Pair; ; ^ ; symbol:   class Pair ; location: package net.minecraft.util
+LivingEntityTrinketComponent.java:195: method does not override or implement a method from a supertype :: 
+LivingEntityTrinketComponent.java:195: method does not override or implement a method from a supertype :: @Override ; ^
+LivingEntityTrinketComponent.java:196: cannot find symbol :: 
+LivingEntityTrinketComponent.java:196: cannot find symbol :: public void readFromNbt(CompoundTag tag, HolderLookup.WrapperLookup lookup) { ; ^ ; symbol:   class WrapperLookup ; location: interface HolderLookup
+LivingEntityTrinketComponent.java:197: method of in class NonNullList<E#2> cannot be applied to given types; :: 
+LivingEntityTrinketComponent.java:197: method of in class NonNullList<E#2> cannot be applied to given types; :: NonNullList<ItemStack> dropped = NonNullList.of(); ; ^ ; required: E#1,E#1[] ; found:    no arguments
+LivingEntityTrinketComponent.java:198: cannot find symbol :: 
+LivingEntityTrinketComponent.java:198: cannot find symbol :: for (String groupKey : tag.getKeys()) { ; ^ ; symbol:   method getKeys() ; location: variable tag of type CompoundTag
+LivingEntityTrinketComponent.java:203: cannot find symbol :: 
+LivingEntityTrinketComponent.java:203: cannot find symbol :: for (String slotKey : groupTag.getKeys()) { ; ^ ; symbol:   method getKeys() ; location: variable groupTag of type CompoundTag
+LivingEntityTrinketComponent.java:223: cannot find symbol :: 
+LivingEntityTrinketComponent.java:223: cannot find symbol :: for (String slotKey : groupTag.getKeys()) { ; ^ ; symbol:   method getKeys() ; location: variable groupTag of type CompoundTag
+LivingEntityTrinketComponent.java:235: cannot find symbol :: 
+LivingEntityTrinketComponent.java:235: cannot find symbol :: if (this.entity.getWorld() instanceof ServerLevel serverWorld) { ; ^ ; symbol:   method getWorld() ; location: variable entity of type LivingEntity
+LivingEntityTrinketComponent.java:237: cannot find symbol :: 
+LivingEntityTrinketComponent.java:237: cannot find symbol :: this.entity.dropStack(serverWorld, itemStack); ; ^ ; symbol:   method dropStack(ServerLevel,ItemStack) ; location: variable entity of type LivingEntity
+LivingEntityTrinketComponent.java:245: cannot find symbol :: 
+LivingEntityTrinketComponent.java:245: cannot find symbol :: if (entityAttribute.hasKeyAndValue() && entityAttribute.value() instanceof SlotAttributes.SlotEntityAttribute slotEntityAttribute) { ; ^ ; symbol:   method hasKeyAndValue() ; location: variable entityAttribute of type Holder<Attribute>
+LivingEntityTrinketComponent.java:272: cannot find symbol :: 
+LivingEntityTrinketComponent.java:272: cannot find symbol :: for (String groupKey : tag.getKeys()) { ; ^ ; symbol:   method getKeys() ; location: variable tag of type CompoundTag
+LivingEntityTrinketComponent.java:280: cannot find symbol :: 
+LivingEntityTrinketComponent.java:280: cannot find symbol :: for (String slotKey : groupTag.getKeys()) { ; ^ ; symbol:   method getKeys() ; location: variable groupTag of type CompoundTag
+LivingEntityTrinketComponent.java:291: cannot find symbol :: 
+LivingEntityTrinketComponent.java:291: cannot find symbol :: ItemStack stack = c.isPresent() && !c.get().isEmpty() ? ItemStack.fromNbt(buf.getRegistryManager(), c.get()).orElse(ItemStack.EMPTY) : ItemStack.EMPTY; ; ^ ; symbol:   method getRegistryManager() ; location: variable buf of type RegistryFriendlyByteBuf
+LivingEntityTrinketComponent.java:302: cannot find symbol :: 
+LivingEntityTrinketComponent.java:302: cannot find symbol :: ((TrinketPlayerScreenHandler) player.playerScreenHandler).trinkets$updateTrinketSlots(false); ; ^ ; symbol:   variable playerScreenHandler ; location: variable player of type Player
+LivingEntityTrinketComponent.java:307: method does not override or implement a method from a supertype :: 
+LivingEntityTrinketComponent.java:307: method does not override or implement a method from a supertype :: @Override ; ^
+LivingEntityTrinketComponent.java:308: cannot find symbol :: 
+LivingEntityTrinketComponent.java:308: cannot find symbol :: public void writeToNbt(CompoundTag tag, HolderLookup.WrapperLookup lookup) { ; ^ ; symbol:   class WrapperLookup ; location: interface HolderLookup
+LivingEntityTrinketComponent.java:331: cannot find symbol :: 
+LivingEntityTrinketComponent.java:331: cannot find symbol :: this.writeToNbt(tag, buf.getRegistryManager()); ; ^ ; symbol:   method getRegistryManager() ; location: variable buf of type RegistryFriendlyByteBuf
+LivingEntityTrinketComponent.java:34: cannot find symbol :: 
+LivingEntityTrinketComponent.java:34: cannot find symbol :: import net.minecraft.util.Pair; ; ^ ; symbol:   class Pair ; location: package net.minecraft.util
+LivingEntityTrinketComponent.java:357: cannot find symbol :: 
+LivingEntityTrinketComponent.java:357: cannot find symbol :: public List<Pair<SlotReference, ItemStack>> getEquipped(Predicate<ItemStack> predicate) { ; ^ ; symbol:   class Pair ; location: class LivingEntityTrinketComponent
+LivingEntityTrinketComponent.java:358: cannot find symbol :: 
+LivingEntityTrinketComponent.java:358: cannot find symbol :: List<Pair<SlotReference, ItemStack>> list = new ArrayList<>(); ; ^ ; symbol:   class Pair ; location: class LivingEntityTrinketComponent
+LivingEntityTrinketComponent.java:361: cannot find symbol :: 
+LivingEntityTrinketComponent.java:361: cannot find symbol :: list.add(new Pair<>(slotReference, itemStack)); ; ^ ; symbol:   class Pair ; location: class LivingEntityTrinketComponent
+LivingEntityTrinketComponent.java:38: LivingEntityTrinketComponent is not abstract and does not override abstract method writeData(ValueOutput) in CardinalComponent :: 
+LivingEntityTrinketComponent.java:38: LivingEntityTrinketComponent is not abstract and does not override abstract method writeData(ValueOutput) in CardinalComponent :: public class LivingEntityTrinketComponent implements TrinketComponent, AutoSyncedComponent, RespawnableComponent { ; ^
+LivingEntityTrinketComponent.java:90: cannot find symbol :: 
+LivingEntityTrinketComponent.java:90: cannot find symbol :: player.getInventory().offerOrDrop(stack); ; ^ ; symbol:   method offerOrDrop(ItemStack) ; location: class Inventory
+LivingEntityTrinketComponent.java:91: cannot find symbol :: 
+LivingEntityTrinketComponent.java:91: cannot find symbol :: } else if (this.entity.getWorld() instanceof ServerLevel serverWorld) { ; ^ ; symbol:   method getWorld() ; location: variable entity of type LivingEntity
+LivingEntityTrinketComponent.java:92: cannot find symbol :: 
+LivingEntityTrinketComponent.java:92: cannot find symbol :: this.entity.dropStack(serverWorld, stack); ; ^ ; symbol:   method dropStack(ServerLevel,ItemStack) ; location: variable entity of type LivingEntity
+PlayerManagerMixin.java:39: cannot find symbol :: 
+PlayerManagerMixin.java:39: cannot find symbol :: ((TrinketPlayerScreenHandler) player.playerScreenHandler).trinkets$updateTrinketSlots(false); ; ^ ; symbol:   variable playerScreenHandler ; location: variable player of type ServerPlayer
+PlayerManagerMixin.java:54: cannot find symbol :: 
+PlayerManagerMixin.java:54: cannot find symbol :: ((TrinketPlayerScreenHandler) newServerPlayer.playerScreenHandler).trinkets$updateTrinketSlots(true); ; ^ ; symbol:   variable playerScreenHandler ; location: variable newServerPlayer of type ServerPlayer
+PlayerScreenHandlerMixin.java:228: cannot find symbol :: 
+PlayerScreenHandlerMixin.java:228: cannot find symbol :: Level world = player.getWorld(); ; ^ ; symbol:   method getWorld() ; location: variable player of type Player
+PlayerScreenHandlerMixin.java:229: cannot find symbol :: 
+PlayerScreenHandlerMixin.java:229: cannot find symbol :: if (world.isClient) { ; ^ ; symbol:   variable isClient ; location: variable world of type Level
+PlayerScreenHandlerMixin.java:240: cannot find symbol :: 
+PlayerScreenHandlerMixin.java:240: cannot find symbol :: if (slot.hasStack()) { ; ^ ; symbol:   method hasStack() ; location: variable slot of type Slot
+PlayerScreenHandlerMixin.java:241: cannot find symbol :: 
+PlayerScreenHandlerMixin.java:241: cannot find symbol :: ItemStack stack = slot.getStack(); ; ^ ; symbol:   method getStack() ; location: variable slot of type Slot
+PlayerScreenHandlerMixin.java:243: cannot find symbol :: 
+PlayerScreenHandlerMixin.java:243: cannot find symbol :: if (!this.insertItem(stack, 9, 45, false)) { ; ^ ; symbol: method insertItem(ItemStack,int,int,boolean)
+PlayerScreenHandlerMixin.java:252: cannot find symbol :: 
+PlayerScreenHandlerMixin.java:252: cannot find symbol :: if (!(s instanceof SurvivalTrinketSlot) || !s.canInsert(stack)) { ; ^ ; symbol:   method canInsert(ItemStack) ; location: variable s of type Slot
+PlayerScreenHandlerMixin.java:258: cannot find symbol :: 
+PlayerScreenHandlerMixin.java:258: cannot find symbol :: SlotReference ref = new SlotReference((TrinketInventory) ts.inventory, ts.getIndex()); ; ^ ; symbol:   method getIndex() ; location: variable ts of type SurvivalTrinketSlot
+PlayerScreenHandlerMixin.java:258: cannot find symbol :: SlotReference ref = new SlotReference((TrinketInventory) ts.inventory, ts.getIndex()); ; ^ ; symbol:   variable inventory ; location: variable ts of type SurvivalTrinketSlot
+PlayerScreenHandlerMixin.java:263: cannot find symbol :: 
+PlayerScreenHandlerMixin.java:263: cannot find symbol :: if (this.insertItem(stack, i, i + 1, false)) { ; ^ ; symbol: method insertItem(ItemStack,int,int,boolean)
+PlayerScreenHandlerMixin.java:264: cannot find symbol :: 
+PlayerScreenHandlerMixin.java:264: cannot find symbol :: Level world = player.getWorld(); ; ^ ; symbol:   method getWorld() ; location: variable player of type Player
+PlayerScreenHandlerMixin.java:265: cannot find symbol :: 
+PlayerScreenHandlerMixin.java:265: cannot find symbol :: if (world.isClient) { ; ^ ; symbol:   variable isClient ; location: variable world of type Level
+ServerPlayNetworkHandlerMixin.java:23: cannot find symbol :: 
+ServerPlayNetworkHandlerMixin.java:23: cannot find symbol :: return player.playerScreenHandler.slots.size(); ; ^ ; symbol:   variable playerScreenHandler ; location: variable player of type ServerPlayer
+SlotAttributes.java:22: cannot find symbol :: 
+SlotAttributes.java:22: cannot find symbol :: CACHED_ATTRIBUTES.putIfAbsent(slot, Holder.of(new SlotEntityAttribute(slot))); ; ^ ; symbol:   method of(SlotEntityAttribute) ; location: interface Holder
+SlotAttributes.java:28: invalid method reference :: 
+SlotAttributes.java:28: invalid method reference :: return CACHED_IDS.computeIfAbsent(key, Identifier::of); ; ^ ; cannot find symbol ; symbol:   method of(K)
+SlotGroup.java:57: method getString in class CompoundTag cannot be applied to given types; :: 
+SlotGroup.java:57: method getString in class CompoundTag cannot be applied to given types; :: String name = groupData.getString("Name", ""); ; ^ ; required: String ; found:    String,String
+SlotGroup.java:58: method getInt in class CompoundTag cannot be applied to given types; :: 
+SlotGroup.java:58: method getInt in class CompoundTag cannot be applied to given types; :: int slotId = groupData.getInt("SlotId", 0); ; ^ ; required: String ; found:    String,int
+SlotGroup.java:59: method getInt in class CompoundTag cannot be applied to given types; :: 
+SlotGroup.java:59: method getInt in class CompoundTag cannot be applied to given types; :: int order = groupData.getInt("Order", 0); ; ^ ; required: String ; found:    String,int
+SlotGroup.java:63: cannot find symbol :: 
+SlotGroup.java:63: cannot find symbol :: for (String id : typesTag.getKeys()) { ; ^ ; symbol:   method getKeys() ; location: variable typesTag of type CompoundTag
+SlotLoader.java:108: cannot find symbol :: 
+SlotLoader.java:108: cannot find symbol :: slotId = GsonHelper.getInt(jsonObject, "slot_id", slotId); ; ^ ; symbol:   method getInt(JsonObject,String,int) ; location: class GsonHelper
+SlotLoader.java:109: cannot find symbol :: 
+SlotLoader.java:109: cannot find symbol :: order = GsonHelper.getInt(jsonObject, "order", order); ; ^ ; symbol:   method getInt(JsonObject,String,int) ; location: class GsonHelper
+SlotLoader.java:126: cannot find symbol :: 
+SlotLoader.java:126: cannot find symbol :: private static final Set<Identifier> DEFAULT_QUICK_MOVE_PREDICATES = ImmutableSet.of(Identifier.of("trinkets", "all")); ; ^ ; symbol:   method of(String,String) ; location: class Identifier
+SlotLoader.java:127: cannot find symbol :: 
+SlotLoader.java:127: cannot find symbol :: private static final Set<Identifier> DEFAULT_VALIDATOR_PREDICATES = ImmutableSet.of(Identifier.of("trinkets", "tag")); ; ^ ; symbol:   method of(String,String) ; location: class Identifier
+SlotLoader.java:128: cannot find symbol :: 
+SlotLoader.java:128: cannot find symbol :: private static final Set<Identifier> DEFAULT_TOOLTIP_PREDICATES = ImmutableSet.of(Identifier.of("trinkets", "all")); ; ^ ; symbol:   method of(String,String) ; location: class Identifier
+SlotLoader.java:139: cannot find symbol :: 
+SlotLoader.java:139: cannot find symbol :: Identifier finalIcon = Identifier.of(icon); ; ^ ; symbol:   method of(String) ; location: class Identifier
+SlotLoader.java:140: cannot find symbol :: 
+SlotLoader.java:140: cannot find symbol :: finalIcon = Identifier.of(finalIcon.getNamespace(), "textures/" + finalIcon.getPath() + ".png"); ; ^ ; symbol:   method of(String,String) ; location: class Identifier
+SlotLoader.java:141: invalid method reference :: 
+SlotLoader.java:141: invalid method reference :: Set<Identifier> finalValidatorPredicates = validatorPredicates.stream().map(Identifier::of).collect(Collectors.toSet()); ; ^ ; cannot find symbol ; symbol:   method of()
+SlotLoader.java:142: invalid method reference :: 
+SlotLoader.java:142: invalid method reference :: Set<Identifier> finalQuickMovePredicates = quickMovePredicates.stream().map(Identifier::of).collect(Collectors.toSet()); ; ^ ; cannot find symbol ; symbol:   method of()
+SlotLoader.java:143: invalid method reference :: 
+SlotLoader.java:143: invalid method reference :: Set<Identifier> finalTooltipPredicates = tooltipPredicates.stream().map(Identifier::of).collect(Collectors.toSet()); ; ^ ; cannot find symbol ; symbol:   method of()
+SlotLoader.java:161: cannot find symbol :: 
+SlotLoader.java:161: cannot find symbol :: boolean replace = GsonHelper.getBoolean(jsonObject, "replace", false); ; ^ ; symbol:   method getBoolean(JsonObject,String,boolean) ; location: class GsonHelper
+SlotLoader.java:163: cannot find symbol :: 
+SlotLoader.java:163: cannot find symbol :: order = GsonHelper.getInt(jsonObject, "order", order); ; ^ ; symbol:   method getInt(JsonObject,String,int) ; location: class GsonHelper
+SlotLoader.java:165: cannot find symbol :: 
+SlotLoader.java:165: cannot find symbol :: int jsonAmount = GsonHelper.getInt(jsonObject, "amount", amount); ; ^ ; symbol:   method getInt(JsonObject,String,int) ; location: class GsonHelper
+SlotLoader.java:168: cannot find symbol :: 
+SlotLoader.java:168: cannot find symbol :: icon = GsonHelper.getString(jsonObject, "icon", icon); ; ^ ; symbol:   method getString(JsonObject,String,String) ; location: class GsonHelper
+SlotLoader.java:170: cannot find symbol :: 
+SlotLoader.java:170: cannot find symbol :: JsonArray jsonQuickMovePredicates = GsonHelper.getArray(jsonObject, "quick_move_predicates", new JsonArray()); ; ^ ; symbol:   method getArray(JsonObject,String,JsonArray) ; location: class GsonHelper
+SlotLoader.java:183: cannot find symbol :: 
+SlotLoader.java:183: cannot find symbol :: String jsonDropRule = GsonHelper.getString(jsonObject, "drop_rule", dropRule).toUpperCase(); ; ^ ; symbol:   method getString(JsonObject,String,String) ; location: class GsonHelper
+SlotLoader.java:188: cannot find symbol :: 
+SlotLoader.java:188: cannot find symbol :: JsonArray jsonValidatorPredicates = GsonHelper.getArray(jsonObject, "validator_predicates", new JsonArray()); ; ^ ; symbol:   method getArray(JsonObject,String,JsonArray) ; location: class GsonHelper
+SlotLoader.java:201: cannot find symbol :: 
+SlotLoader.java:201: cannot find symbol :: JsonArray jsonTooltipPredicates = GsonHelper.getArray(jsonObject, "tooltip_predicates", new JsonArray()); ; ^ ; symbol:   method getArray(JsonObject,String,JsonArray) ; location: class GsonHelper
+SlotLoader.java:37: cannot find symbol :: 
+SlotLoader.java:37: cannot find symbol :: static final Identifier ID = Identifier.of(TrinketsMain.MOD_ID, "slots"); ; ^ ; symbol:   method of(String,String) ; location: class Identifier
+SlotLoader.java:48: cannot find symbol :: 
+SlotLoader.java:48: cannot find symbol :: for (Map.Entry<Identifier, List<Resource>> entry : resourceManager.findAllResources(dataType, id -> id.getPath().endsWith(".json")).entrySet()) { ; ^ ; symbol:   method findAllResources(String,(id)->id.g[...]son")) ; location: variable resourceManager of type ResourceManager
+SlotLoader.java:55: cannot find symbol :: 
+SlotLoader.java:55: cannot find symbol :: InputStreamReader reader = new InputStreamReader(resource.getInputStream()); ; ^ ; symbol:   method getInputStream() ; location: variable resource of type Resource
+SlotLoader.java:56: cannot find symbol :: 
+SlotLoader.java:56: cannot find symbol :: JsonObject jsonObject = GsonHelper.deserialize(GSON, reader, JsonObject.class); ; ^ ; symbol:   method deserialize(Gson,InputStreamReader,Class<JsonObject>) ; location: class GsonHelper
+SlotType.java:105: cannot find symbol :: 
+SlotType.java:105: cannot find symbol :: tooltipPredicateList.add(StringTag.of(id.toString())); ; ^ ; symbol:   method of(String) ; location: class StringTag
+SlotType.java:114: method getString in class CompoundTag cannot be applied to given types; :: 
+SlotType.java:114: method getString in class CompoundTag cannot be applied to given types; :: String group = slotData.getString("Group", ""); ; ^ ; required: String ; found:    String,String
+SlotType.java:115: method getString in class CompoundTag cannot be applied to given types; :: 
+SlotType.java:115: method getString in class CompoundTag cannot be applied to given types; :: String name = slotData.getString("Name", ""); ; ^ ; required: String ; found:    String,String
+SlotType.java:116: method getInt in class CompoundTag cannot be applied to given types; :: 
+SlotType.java:116: method getInt in class CompoundTag cannot be applied to given types; :: int order = slotData.getInt("Order", 0); ; ^ ; required: String ; found:    String,int
+SlotType.java:117: method getInt in class CompoundTag cannot be applied to given types; :: 
+SlotType.java:117: method getInt in class CompoundTag cannot be applied to given types; :: int amount = slotData.getInt("Amount", 0); ; ^ ; required: String ; found:    String,int
+SlotType.java:118: method getString in class CompoundTag cannot be applied to given types; :: 
+SlotType.java:118: method getString in class CompoundTag cannot be applied to given types; :: Identifier icon = Identifier.of(slotData.getString("Icon", "")); ; ^ ; required: String ; found:    String,String
+SlotType.java:124: cannot find symbol :: 
+SlotType.java:124: cannot find symbol :: quickMovePredicates.add(Identifier.of(string.value())); ; ^ ; symbol:   method of(String) ; location: class Identifier
+SlotType.java:132: cannot find symbol :: 
+SlotType.java:132: cannot find symbol :: validatorPredicates.add(Identifier.of(string.value())); ; ^ ; symbol:   method of(String) ; location: class Identifier
+SlotType.java:140: cannot find symbol :: 
+SlotType.java:140: cannot find symbol :: tooltipPredicates.add(Identifier.of(string.value())); ; ^ ; symbol:   method of(String) ; location: class Identifier
+SlotType.java:143: method getString in class CompoundTag cannot be applied to given types; :: 
+SlotType.java:143: method getString in class CompoundTag cannot be applied to given types; :: String dropRuleName = slotData.getString("DropRule", ""); ; ^ ; required: String ; found:    String,String
+SlotType.java:91: cannot find symbol :: 
+SlotType.java:91: cannot find symbol :: quickMovePredicateList.add(StringTag.of(id.toString())); ; ^ ; symbol:   method of(String) ; location: class StringTag
+SlotType.java:98: cannot find symbol :: 
+SlotType.java:98: cannot find symbol :: validatorPredicateList.add(StringTag.of(id.toString())); ; ^ ; symbol:   method of(String) ; location: class StringTag
+SurvivalTrinketSlot.java:38: method does not override or implement a method from a supertype :: 
+SurvivalTrinketSlot.java:38: method does not override or implement a method from a supertype :: @Override ; ^
+SurvivalTrinketSlot.java:43: method does not override or implement a method from a supertype :: 
+SurvivalTrinketSlot.java:43: method does not override or implement a method from a supertype :: @Override ; ^
+SurvivalTrinketSlot.java:45: cannot find symbol :: 
+SurvivalTrinketSlot.java:45: cannot find symbol :: ItemStack stack = this.getStack(); ; ^ ; symbol: method getStack()
+SurvivalTrinketSlot.java:50: method does not override or implement a method from a supertype :: 
+SurvivalTrinketSlot.java:50: method does not override or implement a method from a supertype :: @Override ; ^
+SurvivalTrinketSlot.java:54: cannot find symbol :: 
+SurvivalTrinketSlot.java:54: cannot find symbol :: Level world = trinketInventory.getComponent().getEntity().getWorld(); ; ^ ; symbol:   method getWorld() ; location: class LivingEntity
+SurvivalTrinketSlot.java:55: cannot find symbol :: 
+SurvivalTrinketSlot.java:55: cannot find symbol :: if (world.isClient) { ; ^ ; symbol:   variable isClient ; location: variable world of type Level
+SurvivalTrinketSlot.java:57: cannot find symbol :: 
+SurvivalTrinketSlot.java:57: cannot find symbol :: Screen s = client.currentScreen; ; ^ ; symbol:   variable currentScreen ; location: variable client of type Minecraft
+SurvivalTrinketSlot.java:59: cannot find symbol :: 
+SurvivalTrinketSlot.java:59: cannot find symbol :: if (((RecipeBookScreenAccessor) screen).getRecipeBook().isOpen()) { ; ^ ; symbol:   method isOpen() ; location: class RecipeBookComponent<CAP#1>
+SyncInventoryPayload.java:14: SyncInventoryPayload is not abstract and does not override abstract method type() in CustomPacketPayload :: 
+SyncInventoryPayload.java:14: SyncInventoryPayload is not abstract and does not override abstract method type() in CustomPacketPayload :: public record SyncInventoryPayload(int entityId, Map<String, ItemStack> contentUpdates, Map<String, CompoundTag> inventoryUpdates) implements CustomPacketPayload { ; ^
+SyncInventoryPayload.java:18: cannot find symbol :: 
+SyncInventoryPayload.java:18: cannot find symbol :: ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING, ItemStack.OPTIONAL_PACKET_CODEC), ; ^ ; symbol:   variable OPTIONAL_PACKET_CODEC ; location: class ItemStack
+SyncInventoryPayload.java:18: cannot find symbol :: ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING, ItemStack.OPTIONAL_PACKET_CODEC), ; ^ ; symbol:   variable STRING ; location: interface ByteBufCodecs
+SyncInventoryPayload.java:20: cannot find symbol :: 
+SyncInventoryPayload.java:20: cannot find symbol :: ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING, ByteBufCodecs.NBT_COMPOUND), ; ^ ; symbol:   variable NBT_COMPOUND ; location: interface ByteBufCodecs
+SyncInventoryPayload.java:20: cannot find symbol :: ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING, ByteBufCodecs.NBT_COMPOUND), ; ^ ; symbol:   variable STRING ; location: interface ByteBufCodecs
+SyncInventoryPayload.java:23: method does not override or implement a method from a supertype :: 
+SyncInventoryPayload.java:23: method does not override or implement a method from a supertype :: @Override ; ^
+SyncInventoryPayload.java:24: cannot find symbol :: 
+SyncInventoryPayload.java:24: cannot find symbol :: public Id<? extends CustomPacketPayload> getId() { ; ^ ; symbol:   class Id ; location: class SyncInventoryPayload
+SyncSlotsPayload.java:16: SyncSlotsPayload is not abstract and does not override abstract method type() in CustomPacketPayload :: 
+SyncSlotsPayload.java:16: SyncSlotsPayload is not abstract and does not override abstract method type() in CustomPacketPayload :: public record SyncSlotsPayload(Map<EntityType<?>, Map<String, SlotGroup>> map) implements CustomPacketPayload { ; ^
+SyncSlotsPayload.java:19: cannot find symbol :: 
+SyncSlotsPayload.java:19: cannot find symbol :: ByteBufCodecs.registryValue(Registries.ENTITY_TYPE), ; ^ ; symbol:   method registryValue(ResourceKey<Registry<EntityType<?>>>) ; location: interface ByteBufCodecs
+SyncSlotsPayload.java:20: cannot find symbol :: 
+SyncSlotsPayload.java:20: cannot find symbol :: ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING, ByteBufCodecs.NBT_COMPOUND.xmap(SlotGroup::read, (x) -> { ; ^ ; symbol:   variable NBT_COMPOUND ; location: interface ByteBufCodecs
+SyncSlotsPayload.java:20: cannot find symbol :: ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING, ByteBufCodecs.NBT_COMPOUND.xmap(SlotGroup::read, (x) -> { ; ^ ; symbol:   variable STRING ; location: interface ByteBufCodecs
+SyncSlotsPayload.java:27: method does not override or implement a method from a supertype :: 
+SyncSlotsPayload.java:27: method does not override or implement a method from a supertype :: @Override ; ^
+SyncSlotsPayload.java:28: cannot find symbol :: 
+SyncSlotsPayload.java:28: cannot find symbol :: public Id<? extends CustomPacketPayload> getId() { ; ^ ; symbol:   class Id ; location: class SyncSlotsPayload
+Trinket.java:110: cannot find symbol :: 
+Trinket.java:110: cannot find symbol :: return BuiltInRegistries.SOUND_EVENT.getEntry(SoundEvents.INTENTIONALLY_EMPTY); ; ^ ; symbol:   variable INTENTIONALLY_EMPTY ; location: class SoundEvents
+Trinket.java:82: cannot find symbol :: 
+Trinket.java:82: cannot find symbol :: return !EnchantmentHelper.hasAnyEnchantmentsWith(stack, EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE) || (entity instanceof Player player && player.isCreative()); ; ^ ; symbol:   method hasAnyEnchantmentsWith(ItemStack,DataComponentType<Unit>) ; location: class EnchantmentHelper
+TrinketComponent.java:10: cannot find symbol :: 
+TrinketComponent.java:10: cannot find symbol :: import net.minecraft.util.Pair; ; ^ ; symbol:   class Pair ; location: package net.minecraft.util
+TrinketComponent.java:61: cannot find symbol :: 
+TrinketComponent.java:61: cannot find symbol :: List<Pair<SlotReference, ItemStack>> getEquipped(Predicate<ItemStack> predicate); ; ^ ; symbol:   class Pair ; location: interface TrinketComponent
+TrinketComponent.java:66: cannot find symbol :: 
+TrinketComponent.java:66: cannot find symbol :: default List<Pair<SlotReference, ItemStack>> getEquipped(Item item) { ; ^ ; symbol:   class Pair ; location: interface TrinketComponent
+TrinketComponent.java:73: cannot find symbol :: 
+TrinketComponent.java:73: cannot find symbol :: default List<Pair<SlotReference, ItemStack>> getAllEquipped() { ; ^ ; symbol:   class Pair ; location: interface TrinketComponent
+TrinketEntityRenderState.java:11: cannot find symbol :: 
+TrinketEntityRenderState.java:11: cannot find symbol :: void trinkets$setState(List<Pair<ItemStack, SlotReference>> items); ; ^ ; symbol:   class Pair ; location: interface TrinketEntityRenderState
+TrinketEntityRenderState.java:13: cannot find symbol :: 
+TrinketEntityRenderState.java:13: cannot find symbol :: List<Pair<ItemStack, SlotReference>> trinkets$getState(); ; ^ ; symbol:   class Pair ; location: interface TrinketEntityRenderState
+TrinketEntityRenderState.java:5: cannot find symbol :: 
+TrinketEntityRenderState.java:5: cannot find symbol :: import net.minecraft.util.Pair; ; ^ ; symbol:   class Pair ; location: package net.minecraft.util
+TrinketFeatureRenderer.java:15: cannot find symbol :: 
+TrinketFeatureRenderer.java:15: cannot find symbol :: import net.minecraft.util.Pair; ; ^ ; symbol:   class Pair ; location: package net.minecraft.util
+TrinketFeatureRenderer.java:21: TrinketFeatureRenderer is not abstract and does not override abstract method submit(PoseStack,SubmitNodeCollector,int,T,float,float) in RenderLayer :: 
+TrinketFeatureRenderer.java:21: TrinketFeatureRenderer is not abstract and does not override abstract method submit(PoseStack,SubmitNodeCollector,int,T,float,float) in RenderLayer :: public class TrinketFeatureRenderer<T extends LivingEntityRenderState, M extends EntityModel<T>> extends RenderLayer<T, M> { ; ^ ; where T is a type-variable: ; T extends LivingEntityRenderState declared in class TrinketFeatureRenderer
+TrinketFeatureRenderer.java:32: cannot find symbol :: 
+TrinketFeatureRenderer.java:32: cannot find symbol :: List<Pair<ItemStack, SlotReference>> items = new ArrayList<>(); ; ^ ; symbol:   class Pair ; location: class TrinketFeatureRenderer<T,M>
+TrinketFeatureRenderer.java:33: cannot find symbol :: 
+TrinketFeatureRenderer.java:33: cannot find symbol :: component.get().forEach((slotReference, stack) -> items.add(new Pair<>(stack, slotReference))); ; ^ ; symbol:   class Pair ; location: class TrinketFeatureRenderer<T,M>
+TrinketFeatureRenderer.java:38: method does not override or implement a method from a supertype :: 
+TrinketFeatureRenderer.java:38: method does not override or implement a method from a supertype :: @Override ; ^
+TrinketFeatureRenderer.java:42: cannot find symbol :: 
+TrinketFeatureRenderer.java:42: cannot find symbol :: matrices.push(); ; ^ ; symbol:   method push() ; location: variable matrices of type PoseStack
+TrinketFeatureRenderer.java:43: cannot find symbol :: 
+TrinketFeatureRenderer.java:43: cannot find symbol :: renderer.render(pair.getFirst(), pair.getSecond(), this.getContextModel(), matrices, vertexConsumers, ; ^ ; symbol: method getContextModel()
+TrinketFeatureRenderer.java:45: cannot find symbol :: 
+TrinketFeatureRenderer.java:45: cannot find symbol :: matrices.pop(); ; ^ ; symbol:   method pop() ; location: variable matrices of type PoseStack
+TrinketInventory.java:107: method does not override or implement a method from a supertype :: 
+TrinketInventory.java:107: method does not override or implement a method from a supertype :: @Override ; ^
+TrinketInventory.java:164: cannot find symbol :: 
+TrinketInventory.java:164: cannot find symbol :: baseSize += mod.value(); ; ^ ; symbol:   method value() ; location: variable mod of type AttributeModifier
+TrinketInventory.java:169: cannot find symbol :: 
+TrinketInventory.java:169: cannot find symbol :: size += this.baseSize * mod.value(); ; ^ ; symbol:   method value() ; location: variable mod of type AttributeModifier
+TrinketInventory.java:173: cannot find symbol :: 
+TrinketInventory.java:173: cannot find symbol :: size *= mod.value(); ; ^ ; symbol:   method value() ; location: variable mod of type AttributeModifier
+TrinketInventory.java:178: cannot find symbol :: 
+TrinketInventory.java:178: cannot find symbol :: NonNullList<ItemStack> newStacks = NonNullList.ofSize((int) size, ItemStack.EMPTY); ; ^ ; symbol:   method ofSize(int,ItemStack) ; location: class NonNullList
+TrinketInventory.java:184: cannot find symbol :: 
+TrinketInventory.java:184: cannot find symbol :: if (entity.getWorld() instanceof ServerLevel serverWorld) { ; ^ ; symbol:   method getWorld() ; location: variable entity of type LivingEntity
+TrinketInventory.java:185: cannot find symbol :: 
+TrinketInventory.java:185: cannot find symbol :: entity.dropStack(serverWorld, stack); ; ^ ; symbol:   method dropStack(ServerLevel,ItemStack) ; location: variable entity of type LivingEntity
+TrinketInventory.java:21: TrinketInventory is not abstract and does not override abstract method stillValid(Player) in Container :: 
+TrinketInventory.java:21: TrinketInventory is not abstract and does not override abstract method stillValid(Player) in Container :: public class TrinketInventory implements Container { ; ^
+TrinketInventory.java:229: method put in class CompoundTag cannot be applied to given types; :: 
+TrinketInventory.java:229: method put in class CompoundTag cannot be applied to given types; :: nbtCompound.put("PersistentModifiers", ENTITY_ATTRIBUTE_MODIFIERS_CODEC, this.persistentModifiers); ; ^ ; required: String,Tag ; found:    String,Codec<Collection<AttributeModifier>>,Set<AttributeModifier>
+TrinketInventory.java:239: method put in class CompoundTag cannot be applied to given types; :: 
+TrinketInventory.java:239: method put in class CompoundTag cannot be applied to given types; :: nbtCompound.put("CachedModifiers", ENTITY_ATTRIBUTE_MODIFIERS_CODEC, modifiers); ; ^ ; required: String,Tag ; found:    String,Codec<Collection<AttributeModifier>>,Set<AttributeModifier>
+TrinketInventory.java:246: method get in class CompoundTag cannot be applied to given types; :: 
+TrinketInventory.java:246: method get in class CompoundTag cannot be applied to given types; :: tag.get("PersistentModifiers", ENTITY_ATTRIBUTE_MODIFIERS_CODEC).ifPresent(collection -> collection.forEach(this::addPersistentModifier)); ; ^ ; required: String ; found:    String,Codec<Collection<AttributeModifier>>
+TrinketInventory.java:250: method get in class CompoundTag cannot be applied to given types; :: 
+TrinketInventory.java:250: method get in class CompoundTag cannot be applied to given types; :: tag.get("CachedModifiers", ENTITY_ATTRIBUTE_MODIFIERS_CODEC).ifPresent(collection -> { ; ^ ; required: String ; found:    String,Codec<Collection<AttributeModifier>>
+TrinketInventory.java:264: method put in class CompoundTag cannot be applied to given types; :: 
+TrinketInventory.java:264: method put in class CompoundTag cannot be applied to given types; :: nbtCompound.put("Modifiers", ENTITY_ATTRIBUTE_MODIFIERS_CODEC, this.modifiers.values()); ; ^ ; required: String,Tag ; found:    String,Codec<Collection<AttributeModifier>>,Collection<AttributeModifier>
+TrinketInventory.java:274: method get in class CompoundTag cannot be applied to given types; :: 
+TrinketInventory.java:274: method get in class CompoundTag cannot be applied to given types; :: tag.get("Modifiers", ENTITY_ATTRIBUTE_MODIFIERS_CODEC).ifPresent(collection -> collection.forEach(this::addModifier)); ; ^ ; required: String ; found:    String,Codec<Collection<AttributeModifier>>
+TrinketInventory.java:40: cannot find symbol :: 
+TrinketInventory.java:40: cannot find symbol :: this.stacks = NonNullList.ofSize(this.baseSize, ItemStack.EMPTY); ; ^ ; symbol:   method ofSize(int,ItemStack) ; location: class NonNullList
+TrinketInventory.java:52: method does not override or implement a method from a supertype :: 
+TrinketInventory.java:52: method does not override or implement a method from a supertype :: @Override ; ^
+TrinketInventory.java:59: method does not override or implement a method from a supertype :: 
+TrinketInventory.java:59: method does not override or implement a method from a supertype :: @Override ; ^
+TrinketInventory.java:75: method does not override or implement a method from a supertype :: 
+TrinketInventory.java:75: method does not override or implement a method from a supertype :: @Override ; ^
+TrinketInventory.java:81: method does not override or implement a method from a supertype :: 
+TrinketInventory.java:81: method does not override or implement a method from a supertype :: @Override ; ^
+TrinketInventory.java:83: cannot find symbol :: 
+TrinketInventory.java:83: cannot find symbol :: return ContainerHelper.splitStack(stacks, slot, amount); ; ^ ; symbol:   method splitStack(NonNullList<ItemStack>,int,int) ; location: class ContainerHelper
+TrinketInventory.java:86: method does not override or implement a method from a supertype :: 
+TrinketInventory.java:86: method does not override or implement a method from a supertype :: @Override ; ^
+TrinketInventory.java:88: cannot find symbol :: 
+TrinketInventory.java:88: cannot find symbol :: return ContainerHelper.removeStack(stacks, slot); ; ^ ; symbol:   method removeStack(NonNullList<ItemStack>,int) ; location: class ContainerHelper
+TrinketInventory.java:91: method does not override or implement a method from a supertype :: 
+TrinketInventory.java:91: method does not override or implement a method from a supertype :: @Override ; ^
+TrinketInventory.java:97: method does not override or implement a method from a supertype :: 
+TrinketInventory.java:97: method does not override or implement a method from a supertype :: @Override ; ^
+TrinketItem.java:24: cannot find symbol :: 
+TrinketItem.java:24: cannot find symbol :: public TrinketItem(Item.Settings settings) { ; ^ ; symbol:   class Settings ; location: class Item
+TrinketItem.java:31: cannot find symbol :: 
+TrinketItem.java:31: cannot find symbol :: ItemStack stack = user.getStackInHand(hand); ; ^ ; symbol:   method getStackInHand(InteractionHand) ; location: variable user of type Player
+TrinketItem.java:57: cannot find symbol :: 
+TrinketItem.java:57: cannot find symbol :: user.emitGameEvent(GameEvent.EQUIP); ; ^ ; symbol:   method emitGameEvent(Reference<GameEvent>) ; location: variable user of type LivingEntity
+TrinketModifiers.java:21: cannot find symbol :: 
+TrinketModifiers.java:21: cannot find symbol :: if (stack.contains(TrinketsAttributeModifiersComponent.TYPE)) { ; ^ ; symbol:   method contains(DataComponentType<TrinketsAttributeModifiersComponent>) ; location: variable stack of type ItemStack
+TrinketModifiers.java:32: cannot find symbol :: 
+TrinketModifiers.java:32: cannot find symbol :: if (stack.contains(TrinketsAttributeModifiersComponent.TYPE)) { ; ^ ; symbol:   method contains(DataComponentType<TrinketsAttributeModifiersComponent>) ; location: variable stack of type ItemStack
+TrinketRenderer.java:109: cannot find symbol :: 
+TrinketRenderer.java:109: cannot find symbol :: if (state.isInSneakingPose && !state.isInPose(Pose.SITTING) && !state.isSwimming) { ; ^ ; symbol:   method isInPose(Pose) ; location: variable state of type HumanoidRenderState
+TrinketRenderer.java:109: cannot find symbol :: if (state.isInSneakingPose && !state.isInPose(Pose.SITTING) && !state.isSwimming) { ; ^ ; symbol:   variable isInSneakingPose ; location: variable state of type HumanoidRenderState
+TrinketRenderer.java:109: cannot find symbol :: if (state.isInSneakingPose && !state.isInPose(Pose.SITTING) && !state.isSwimming) { ; ^ ; symbol:   variable isSwimming ; location: variable state of type HumanoidRenderState
+TrinketRenderer.java:112: cannot find symbol :: 
+TrinketRenderer.java:112: cannot find symbol :: matrices.multiply(Axis.POSITIVE_Y.rotation(model.body.yaw)); ; ^ ; symbol:   variable POSITIVE_Y ; location: interface Axis
+TrinketRenderer.java:112: cannot find symbol :: matrices.multiply(Axis.POSITIVE_Y.rotation(model.body.yaw)); ; ^ ; symbol:   variable yaw ; location: variable body of type ModelPart
+TrinketRenderer.java:114: cannot find symbol :: 
+TrinketRenderer.java:114: cannot find symbol :: matrices.multiply(Axis.POSITIVE_Z.rotation(model.leftArm.roll)); ; ^ ; symbol:   variable POSITIVE_Z ; location: interface Axis
+TrinketRenderer.java:114: cannot find symbol :: matrices.multiply(Axis.POSITIVE_Z.rotation(model.leftArm.roll)); ; ^ ; symbol:   variable roll ; location: variable leftArm of type ModelPart
+TrinketRenderer.java:115: cannot find symbol :: 
+TrinketRenderer.java:115: cannot find symbol :: matrices.multiply(Axis.POSITIVE_Y.rotation(model.leftArm.yaw)); ; ^ ; symbol:   variable POSITIVE_Y ; location: interface Axis
+TrinketRenderer.java:115: cannot find symbol :: matrices.multiply(Axis.POSITIVE_Y.rotation(model.leftArm.yaw)); ; ^ ; symbol:   variable yaw ; location: variable leftArm of type ModelPart
+TrinketRenderer.java:116: cannot find symbol :: 
+TrinketRenderer.java:116: cannot find symbol :: matrices.multiply(Axis.POSITIVE_X.rotation(model.leftArm.pitch)); ; ^ ; symbol:   variable POSITIVE_X ; location: interface Axis
+TrinketRenderer.java:116: cannot find symbol :: matrices.multiply(Axis.POSITIVE_X.rotation(model.leftArm.pitch)); ; ^ ; symbol:   variable pitch ; location: variable leftArm of type ModelPart
+TrinketRenderer.java:126: cannot find symbol :: 
+TrinketRenderer.java:126: cannot find symbol :: if (state.isInSneakingPose && !state.isInPose(Pose.SITTING) && !state.isSwimming) { ; ^ ; symbol:   method isInPose(Pose) ; location: variable state of type HumanoidRenderState
+TrinketRenderer.java:126: cannot find symbol :: if (state.isInSneakingPose && !state.isInPose(Pose.SITTING) && !state.isSwimming) { ; ^ ; symbol:   variable isInSneakingPose ; location: variable state of type HumanoidRenderState
+TrinketRenderer.java:126: cannot find symbol :: if (state.isInSneakingPose && !state.isInPose(Pose.SITTING) && !state.isSwimming) { ; ^ ; symbol:   variable isSwimming ; location: variable state of type HumanoidRenderState
+TrinketRenderer.java:130: cannot find symbol :: 
+TrinketRenderer.java:130: cannot find symbol :: matrices.multiply(Axis.POSITIVE_Z.rotation(model.rightLeg.roll)); ; ^ ; symbol:   variable POSITIVE_Z ; location: interface Axis
+TrinketRenderer.java:130: cannot find symbol :: matrices.multiply(Axis.POSITIVE_Z.rotation(model.rightLeg.roll)); ; ^ ; symbol:   variable roll ; location: variable rightLeg of type ModelPart
+TrinketRenderer.java:131: cannot find symbol :: 
+TrinketRenderer.java:131: cannot find symbol :: matrices.multiply(Axis.POSITIVE_Y.rotation(model.rightLeg.yaw)); ; ^ ; symbol:   variable POSITIVE_Y ; location: interface Axis
+TrinketRenderer.java:131: cannot find symbol :: matrices.multiply(Axis.POSITIVE_Y.rotation(model.rightLeg.yaw)); ; ^ ; symbol:   variable yaw ; location: variable rightLeg of type ModelPart
+TrinketRenderer.java:132: cannot find symbol :: 
+TrinketRenderer.java:132: cannot find symbol :: matrices.multiply(Axis.POSITIVE_X.rotation(model.rightLeg.pitch)); ; ^ ; symbol:   variable POSITIVE_X ; location: interface Axis
+TrinketRenderer.java:132: cannot find symbol :: matrices.multiply(Axis.POSITIVE_X.rotation(model.rightLeg.pitch)); ; ^ ; symbol:   variable pitch ; location: variable rightLeg of type ModelPart
+TrinketRenderer.java:141: cannot find symbol :: 
+TrinketRenderer.java:141: cannot find symbol :: if (state.isInSneakingPose && !state.isInPose(Pose.SITTING) && !state.isSwimming) { ; ^ ; symbol:   method isInPose(Pose) ; location: variable state of type HumanoidRenderState
+TrinketRenderer.java:141: cannot find symbol :: if (state.isInSneakingPose && !state.isInPose(Pose.SITTING) && !state.isSwimming) { ; ^ ; symbol:   variable isInSneakingPose ; location: variable state of type HumanoidRenderState
+TrinketRenderer.java:141: cannot find symbol :: if (state.isInSneakingPose && !state.isInPose(Pose.SITTING) && !state.isSwimming) { ; ^ ; symbol:   variable isSwimming ; location: variable state of type HumanoidRenderState
+TrinketRenderer.java:145: cannot find symbol :: 
+TrinketRenderer.java:145: cannot find symbol :: matrices.multiply(Axis.POSITIVE_Z.rotation(model.leftLeg.roll)); ; ^ ; symbol:   variable POSITIVE_Z ; location: interface Axis
+TrinketRenderer.java:145: cannot find symbol :: matrices.multiply(Axis.POSITIVE_Z.rotation(model.leftLeg.roll)); ; ^ ; symbol:   variable roll ; location: variable leftLeg of type ModelPart
+TrinketRenderer.java:146: cannot find symbol :: 
+TrinketRenderer.java:146: cannot find symbol :: matrices.multiply(Axis.POSITIVE_Y.rotation(model.leftLeg.yaw)); ; ^ ; symbol:   variable POSITIVE_Y ; location: interface Axis
+TrinketRenderer.java:146: cannot find symbol :: matrices.multiply(Axis.POSITIVE_Y.rotation(model.leftLeg.yaw)); ; ^ ; symbol:   variable yaw ; location: variable leftLeg of type ModelPart
+TrinketRenderer.java:147: cannot find symbol :: 
+TrinketRenderer.java:147: cannot find symbol :: matrices.multiply(Axis.POSITIVE_X.rotation(model.leftLeg.pitch)); ; ^ ; symbol:   variable POSITIVE_X ; location: interface Axis
+TrinketRenderer.java:147: cannot find symbol :: matrices.multiply(Axis.POSITIVE_X.rotation(model.leftLeg.pitch)); ; ^ ; symbol:   variable pitch ; location: variable leftLeg of type ModelPart
+TrinketRenderer.java:57: cannot find symbol :: 
+TrinketRenderer.java:57: cannot find symbol :: if (state.isSwimming || state.isGliding) { ; ^ ; symbol:   variable isGliding ; location: variable state of type HumanoidRenderState
+TrinketRenderer.java:57: cannot find symbol :: if (state.isSwimming || state.isGliding) { ; ^ ; symbol:   variable isSwimming ; location: variable state of type HumanoidRenderState
+TrinketRenderer.java:58: cannot find symbol :: 
+TrinketRenderer.java:58: cannot find symbol :: matrices.multiply(Axis.POSITIVE_Z.rotationDegrees(model.getHead().roll)); ; ^ ; symbol:   variable POSITIVE_Z ; location: interface Axis
+TrinketRenderer.java:58: cannot find symbol :: matrices.multiply(Axis.POSITIVE_Z.rotationDegrees(model.getHead().roll)); ; ^ ; symbol:   variable roll ; location: class ModelPart
+TrinketRenderer.java:59: cannot find symbol :: 
+TrinketRenderer.java:59: cannot find symbol :: matrices.multiply(Axis.POSITIVE_Y.rotationDegrees(headYaw)); ; ^ ; symbol:   variable POSITIVE_Y ; location: interface Axis
+TrinketRenderer.java:60: cannot find symbol :: 
+TrinketRenderer.java:60: cannot find symbol :: matrices.multiply(Axis.POSITIVE_X.rotationDegrees(-45.0F)); ; ^ ; symbol:   variable POSITIVE_X ; location: interface Axis
+TrinketRenderer.java:63: cannot find symbol :: 
+TrinketRenderer.java:63: cannot find symbol :: if (state.isInSneakingPose || state.isInPose(Pose.SITTING)) { ; ^ ; symbol:   method isInPose(Pose) ; location: variable state of type HumanoidRenderState
+TrinketRenderer.java:63: cannot find symbol :: if (state.isInSneakingPose || state.isInPose(Pose.SITTING)) { ; ^ ; symbol:   variable isInSneakingPose ; location: variable state of type HumanoidRenderState
+TrinketRenderer.java:66: cannot find symbol :: 
+TrinketRenderer.java:66: cannot find symbol :: matrices.multiply(Axis.POSITIVE_Y.rotationDegrees(headYaw)); ; ^ ; symbol:   variable POSITIVE_Y ; location: interface Axis
+TrinketRenderer.java:67: cannot find symbol :: 
+TrinketRenderer.java:67: cannot find symbol :: matrices.multiply(Axis.POSITIVE_X.rotationDegrees(headPitch)); ; ^ ; symbol:   variable POSITIVE_X ; location: interface Axis
+TrinketRenderer.java:78: cannot find symbol :: 
+TrinketRenderer.java:78: cannot find symbol :: if (state.isInSneakingPose && !state.isInPose(Pose.SITTING) && !state.isSwimming) { ; ^ ; symbol:   method isInPose(Pose) ; location: variable state of type HumanoidRenderState
+TrinketRenderer.java:78: cannot find symbol :: if (state.isInSneakingPose && !state.isInPose(Pose.SITTING) && !state.isSwimming) { ; ^ ; symbol:   variable isInSneakingPose ; location: variable state of type HumanoidRenderState
+TrinketRenderer.java:78: cannot find symbol :: if (state.isInSneakingPose && !state.isInPose(Pose.SITTING) && !state.isSwimming) { ; ^ ; symbol:   variable isSwimming ; location: variable state of type HumanoidRenderState
+TrinketRenderer.java:80: cannot find symbol :: 
+TrinketRenderer.java:80: cannot find symbol :: matrices.multiply(Axis.POSITIVE_X.rotation(model.body.pitch)); ; ^ ; symbol:   variable POSITIVE_X ; location: interface Axis
+TrinketRenderer.java:80: cannot find symbol :: matrices.multiply(Axis.POSITIVE_X.rotation(model.body.pitch)); ; ^ ; symbol:   variable pitch ; location: variable body of type ModelPart
+TrinketRenderer.java:82: cannot find symbol :: 
+TrinketRenderer.java:82: cannot find symbol :: matrices.multiply(Axis.POSITIVE_Y.rotation(model.body.yaw)); ; ^ ; symbol:   variable POSITIVE_Y ; location: interface Axis
+TrinketRenderer.java:82: cannot find symbol :: matrices.multiply(Axis.POSITIVE_Y.rotation(model.body.yaw)); ; ^ ; symbol:   variable yaw ; location: variable body of type ModelPart
+TrinketRenderer.java:92: cannot find symbol :: 
+TrinketRenderer.java:92: cannot find symbol :: if (state.isInSneakingPose && !state.isInPose(Pose.SITTING) && !state.isSwimming) { ; ^ ; symbol:   method isInPose(Pose) ; location: variable state of type HumanoidRenderState
+TrinketRenderer.java:92: cannot find symbol :: if (state.isInSneakingPose && !state.isInPose(Pose.SITTING) && !state.isSwimming) { ; ^ ; symbol:   variable isInSneakingPose ; location: variable state of type HumanoidRenderState
+TrinketRenderer.java:92: cannot find symbol :: if (state.isInSneakingPose && !state.isInPose(Pose.SITTING) && !state.isSwimming) { ; ^ ; symbol:   variable isSwimming ; location: variable state of type HumanoidRenderState
+TrinketRenderer.java:95: cannot find symbol :: 
+TrinketRenderer.java:95: cannot find symbol :: matrices.multiply(Axis.POSITIVE_Y.rotation(model.body.yaw)); ; ^ ; symbol:   variable POSITIVE_Y ; location: interface Axis
+TrinketRenderer.java:95: cannot find symbol :: matrices.multiply(Axis.POSITIVE_Y.rotation(model.body.yaw)); ; ^ ; symbol:   variable yaw ; location: variable body of type ModelPart
+TrinketRenderer.java:97: cannot find symbol :: 
+TrinketRenderer.java:97: cannot find symbol :: matrices.multiply(Axis.POSITIVE_Z.rotation(model.rightArm.roll)); ; ^ ; symbol:   variable POSITIVE_Z ; location: interface Axis
+TrinketRenderer.java:97: cannot find symbol :: matrices.multiply(Axis.POSITIVE_Z.rotation(model.rightArm.roll)); ; ^ ; symbol:   variable roll ; location: variable rightArm of type ModelPart
+TrinketRenderer.java:98: cannot find symbol :: 
+TrinketRenderer.java:98: cannot find symbol :: matrices.multiply(Axis.POSITIVE_Y.rotation(model.rightArm.yaw)); ; ^ ; symbol:   variable POSITIVE_Y ; location: interface Axis
+TrinketRenderer.java:98: cannot find symbol :: matrices.multiply(Axis.POSITIVE_Y.rotation(model.rightArm.yaw)); ; ^ ; symbol:   variable yaw ; location: variable rightArm of type ModelPart
+TrinketRenderer.java:99: cannot find symbol :: 
+TrinketRenderer.java:99: cannot find symbol :: matrices.multiply(Axis.POSITIVE_X.rotation(model.rightArm.pitch)); ; ^ ; symbol:   variable POSITIVE_X ; location: interface Axis
+TrinketRenderer.java:99: cannot find symbol :: matrices.multiply(Axis.POSITIVE_X.rotation(model.rightArm.pitch)); ; ^ ; symbol:   variable pitch ; location: variable rightArm of type ModelPart
+TrinketScreenManager.java:19: cannot find symbol :: 
+TrinketScreenManager.java:19: cannot find symbol :: private static final Identifier MORE_SLOTS = Identifier.of("trinkets", "textures/gui/more_slots.png"); ; ^ ; symbol:   method of(String,String) ; location: class Identifier
+TrinketScreenManager.java:203: cannot find symbol :: 
+TrinketScreenManager.java:203: cannot find symbol :: GlStateManager._enableDepthTest(); ; ^ ; symbol:   variable GlStateManager ; location: class TrinketScreenManager
+TrinketScreenManager.java:204: cannot find symbol :: 
+TrinketScreenManager.java:204: cannot find symbol :: context.getMatrices().push(); ; ^ ; symbol:   method getMatrices() ; location: variable context of type GuiGraphicsExtractor
+TrinketScreenManager.java:205: cannot find symbol :: 
+TrinketScreenManager.java:205: cannot find symbol :: context.getMatrices().translate(0, 0, 305); ; ^ ; symbol:   method getMatrices() ; location: variable context of type GuiGraphicsExtractor
+TrinketScreenManager.java:273: cannot find symbol :: 
+TrinketScreenManager.java:273: cannot find symbol :: context.getMatrices().pop(); ; ^ ; symbol:   method getMatrices() ; location: variable context of type GuiGraphicsExtractor
+TrinketScreenManager.java:274: cannot find symbol :: 
+TrinketScreenManager.java:274: cannot find symbol :: GlStateManager._disableDepthTest(); ; ^ ; symbol:   variable GlStateManager ; location: class TrinketScreenManager
+TrinketScreenManager.java:278: invalid method reference :: 
+TrinketScreenManager.java:278: invalid method reference :: context.drawTexture(RenderType::getGuiTextured, texture,  x, y, u, v, width, height, 256, 256); ; ^ ; cannot find symbol ; symbol:   method getGuiTextured()
+TrinketScreenManager.java:344: cannot find symbol :: 
+TrinketScreenManager.java:344: cannot find symbol :: if (currentScreen == null || Minecraft.getInstance().currentScreen != currentScreen) { ; ^ ; symbol:   variable currentScreen ; location: class Minecraft
+TrinketScreenManager.java:6: package com.mojang.blaze3d.opengl does not exist :: 
+TrinketScreenManager.java:6: package com.mojang.blaze3d.opengl does not exist :: import com.mojang.blaze3d.opengl.GlStateManager; ; ^
+TrinketsApi.java:103: cannot find symbol :: 
+TrinketsApi.java:103: cannot find symbol :: return getEntitySlots(world, EntityType.PLAYER); ; ^ ; symbol:   variable PLAYER ; location: class EntityType
+TrinketsApi.java:129: cannot find symbol :: 
+TrinketsApi.java:129: cannot find symbol :: EntitySlotLoader loader = world.isClient() ? EntitySlotLoader.CLIENT : EntitySlotLoader.SERVER; ; ^ ; symbol:   method isClient() ; location: variable world of type Level
+TrinketsApi.java:139: cannot find symbol :: 
+TrinketsApi.java:139: cannot find symbol :: return getEntitySlots(entity.getWorld(), entity.getType()); ; ^ ; symbol:   method getWorld() ; location: variable entity of type Entity
+TrinketsApi.java:169: cannot find symbol :: 
+TrinketsApi.java:169: cannot find symbol :: public static Enchantment.Definition withTrinketSlots(Enchantment.Definition definition, Set<String> slots) { ; ^ ; symbol:   class Definition ; location: class Enchantment
+TrinketsApi.java:170: cannot find symbol :: 
+TrinketsApi.java:170: cannot find symbol :: Enchantment.Definition def = new Enchantment.Definition(definition.supportedItems(), definition.primaryItems(), definition.weight(), definition.maxLevel(), ; ^ ; symbol:   class Definition ; location: class Enchantment
+TrinketsApi.java:178: cannot find symbol :: 
+TrinketsApi.java:178: cannot find symbol :: TrinketsApi.registerTrinketPredicate(Identifier.of("trinkets", "all"), (stack, ref, entity) -> TriState.TRUE); ; ^ ; symbol:   method of(String,String) ; location: class Identifier
+TrinketsApi.java:179: cannot find symbol :: 
+TrinketsApi.java:179: cannot find symbol :: TrinketsApi.registerTrinketPredicate(Identifier.of("trinkets", "none"), (stack, ref, entity) -> TriState.FALSE); ; ^ ; symbol:   method of(String,String) ; location: class Identifier
+TrinketsApi.java:180: cannot find symbol :: 
+TrinketsApi.java:180: cannot find symbol :: TagKey<Item> trinketsAll = TagKey.of(Registries.ITEM, Identifier.of("trinkets", "all")); ; ^ ; symbol:   method of(String,String) ; location: class Identifier
+TrinketsApi.java:182: cannot find symbol :: 
+TrinketsApi.java:182: cannot find symbol :: TrinketsApi.registerTrinketPredicate(Identifier.of("trinkets", "tag"), (stack, ref, entity) -> { ; ^ ; symbol:   method of(String,String) ; location: class Identifier
+TrinketsApi.java:184: cannot find symbol :: 
+TrinketsApi.java:184: cannot find symbol :: TagKey<Item> tag = TagKey.of(Registries.ITEM, Identifier.of("trinkets", slot.getId())); ; ^ ; symbol:   method of(String,String) ; location: class Identifier
+TrinketsApi.java:186: cannot find symbol :: 
+TrinketsApi.java:186: cannot find symbol :: if (stack.isIn(tag) || stack.isIn(trinketsAll)) { ; ^ ; symbol:   method isIn(TagKey<Item>) ; location: variable stack of type ItemStack
+TrinketsApi.java:191: cannot find symbol :: 
+TrinketsApi.java:191: cannot find symbol :: TrinketsApi.registerTrinketPredicate(Identifier.of("trinkets", "relevant"), (stack, ref, entity) -> { ; ^ ; symbol:   method of(String,String) ; location: class Identifier
+TrinketsApi.java:44: cannot find symbol :: 
+TrinketsApi.java:44: cannot find symbol :: .getOrCreate(Identifier.of(TrinketsMain.MOD_ID, "trinkets"), TrinketComponent.class); ; ^ ; symbol:   method of(String,String) ; location: class Identifier
+TrinketsApi.java:78: cannot find symbol :: 
+TrinketsApi.java:78: cannot find symbol :: Level world = entity.getWorld(); ; ^ ; symbol:   method getWorld() ; location: variable entity of type LivingEntity
+TrinketsApi.java:79: cannot find symbol :: 
+TrinketsApi.java:79: cannot find symbol :: if (!world.isClient) { ; ^ ; symbol:   variable isClient ; location: variable world of type Level
+TrinketsApi.java:96: cannot find symbol :: 
+TrinketsApi.java:96: cannot find symbol :: return getEntitySlots(EntityType.PLAYER); ; ^ ; symbol:   variable PLAYER ; location: class EntityType
+TrinketsAttributeModifiersComponent.java:33: cannot find symbol :: 
+TrinketsAttributeModifiersComponent.java:33: cannot find symbol :: Entry.PACKET_CODEC.collect(ByteBufCodecs.toList()), ; ^ ; symbol:   method toList() ; location: interface ByteBufCodecs
+TrinketsAttributeModifiersComponent.java:35: cannot find symbol :: 
+TrinketsAttributeModifiersComponent.java:35: cannot find symbol :: ByteBufCodecs.BOOLEAN, ; ^ ; symbol:   variable BOOLEAN ; location: interface ByteBufCodecs
+TrinketsAttributeModifiersComponent.java:39: cannot find symbol :: 
+TrinketsAttributeModifiersComponent.java:39: cannot find symbol :: public static final DataComponentType<TrinketsAttributeModifiersComponent> TYPE = DataComponentType.<TrinketsAttributeModifiersComponent>builder().codec(CODEC).packetCodec(PACKET_CODEC).build(); ; ^ ; symbol:   method codec(Codec<TrinketsAttributeModifiersComponent>) ; location: class Builder<TrinketsAttributeModifiersComponent>
+TrinketsAttributeModifiersComponent.java:88: cannot find symbol :: 
+TrinketsAttributeModifiersComponent.java:88: cannot find symbol :: BuiltInRegistries.ATTRIBUTE.getEntryCodec().fieldOf("type").forGetter(Entry::attribute), ; ^ ; symbol:   method getEntryCodec() ; location: variable ATTRIBUTE of type Registry<Attribute>
+TrinketsAttributeModifiersComponent.java:93: cannot find symbol :: 
+TrinketsAttributeModifiersComponent.java:93: cannot find symbol :: ByteBufCodecs.registryEntry(Registries.ATTRIBUTE), ; ^ ; symbol:   method registryEntry(ResourceKey<Registry<Attribute>>) ; location: interface ByteBufCodecs
+TrinketsAttributeModifiersComponent.java:95: cannot find symbol :: 
+TrinketsAttributeModifiersComponent.java:95: cannot find symbol :: AttributeModifier.PACKET_CODEC, ; ^ ; symbol:   variable PACKET_CODEC ; location: class AttributeModifier
+TrinketsAttributeModifiersComponent.java:97: cannot find symbol :: 
+TrinketsAttributeModifiersComponent.java:97: cannot find symbol :: ByteBufCodecs.optional(ByteBufCodecs.STRING), ; ^ ; symbol:   variable STRING ; location: interface ByteBufCodecs
+TrinketsClient.java:100: cannot find symbol :: 
+TrinketsClient.java:100: cannot find symbol :: ItemStack stack = inv.getStack(payload.index()); ; ^ ; symbol:   method index() ; location: variable payload of type CustomPacketPayload
+TrinketsClient.java:101: cannot find symbol :: 
+TrinketsClient.java:101: cannot find symbol :: SlotReference ref = new SlotReference(inv, payload.index()); ; ^ ; symbol:   method index() ; location: variable payload of type CustomPacketPayload
+TrinketsClient.java:34: cannot find symbol :: 
+TrinketsClient.java:34: cannot find symbol :: Entity entity = client.world.getEntityById(payload.entityId()); ; ^ ; symbol:   method entityId() ; location: variable payload of type CustomPacketPayload
+TrinketsClient.java:34: cannot find symbol :: Entity entity = client.world.getEntityById(payload.entityId()); ; ^ ; symbol:   variable world ; location: variable client of type Minecraft
+TrinketsClient.java:37: cannot find symbol :: 
+TrinketsClient.java:37: cannot find symbol :: for (Map.Entry<String, CompoundTag> entry : payload.inventoryUpdates().entrySet()) { ; ^ ; symbol:   method inventoryUpdates() ; location: variable payload of type CustomPacketPayload
+TrinketsClient.java:50: cannot find symbol :: 
+TrinketsClient.java:50: cannot find symbol :: if (entity instanceof Player && ((Player) entity).playerScreenHandler instanceof TrinketPlayerScreenHandler screenHandler) { ; ^ ; symbol:   variable playerScreenHandler ; location: class Player
+TrinketsClient.java:55: cannot find symbol :: 
+TrinketsClient.java:55: cannot find symbol :: for (Map.Entry<String, ItemStack> entry : payload.contentUpdates().entrySet()) { ; ^ ; symbol:   method contentUpdates() ; location: variable payload of type CustomPacketPayload
+TrinketsClient.java:73: cannot find symbol :: 
+TrinketsClient.java:73: cannot find symbol :: EntitySlotLoader.CLIENT.setSlots(payload.map()); ; ^ ; symbol:   method map() ; location: variable payload of type CustomPacketPayload
+TrinketsClient.java:77: cannot find symbol :: 
+TrinketsClient.java:77: cannot find symbol :: ((TrinketPlayerScreenHandler) player.playerScreenHandler).trinkets$updateTrinketSlots(true); ; ^ ; symbol:   variable playerScreenHandler ; location: variable player of type LocalPlayer
+TrinketsClient.java:80: cannot find symbol :: 
+TrinketsClient.java:80: cannot find symbol :: if (client.currentScreen instanceof TrinketScreen trinketScreen) { ; ^ ; symbol:   variable currentScreen ; location: variable client of type Minecraft
+TrinketsClient.java:84: cannot find symbol :: 
+TrinketsClient.java:84: cannot find symbol :: for (AbstractClientPlayer clientWorldPlayer : player.clientWorld.getPlayers()) { ; ^ ; symbol:   variable clientWorld ; location: variable player of type LocalPlayer
+TrinketsClient.java:85: cannot find symbol :: 
+TrinketsClient.java:85: cannot find symbol :: ((TrinketPlayerScreenHandler) clientWorldPlayer.playerScreenHandler).trinkets$updateTrinketSlots(true); ; ^ ; symbol:   variable playerScreenHandler ; location: variable clientWorldPlayer of type AbstractClientPlayer
+TrinketsClient.java:93: cannot find symbol :: 
+TrinketsClient.java:93: cannot find symbol :: Entity e = client.world.getEntityById(payload.entityId()); ; ^ ; symbol:   method entityId() ; location: variable payload of type CustomPacketPayload
+TrinketsClient.java:93: cannot find symbol :: Entity e = client.world.getEntityById(payload.entityId()); ; ^ ; symbol:   variable world ; location: variable client of type Minecraft
+TrinketsClient.java:96: cannot find symbol :: 
+TrinketsClient.java:96: cannot find symbol :: Map<String, TrinketInventory> groupMap = comp.getInventory().get(payload.group()); ; ^ ; symbol:   method group() ; location: variable payload of type CustomPacketPayload
+TrinketsClient.java:98: cannot find symbol :: 
+TrinketsClient.java:98: cannot find symbol :: TrinketInventory inv = groupMap.get(payload.slot()); ; ^ ; symbol:   method slot() ; location: variable payload of type CustomPacketPayload
+TrinketsClient.java:99: cannot find symbol :: 
+TrinketsClient.java:99: cannot find symbol :: if (payload.index() < inv.size()) { ; ^ ; symbol:   method index() ; location: variable payload of type CustomPacketPayload
+TrinketsEmiPlugin.java:10: cannot find symbol :: 
+TrinketsEmiPlugin.java:10: cannot find symbol :: public class TrinketsEmiPlugin implements EmiPlugin { ; ^ ; symbol: class EmiPlugin
+TrinketsEmiPlugin.java:12: method does not override or implement a method from a supertype :: 
+TrinketsEmiPlugin.java:12: method does not override or implement a method from a supertype :: @Override ; ^
+TrinketsEmiPlugin.java:13: cannot find symbol :: 
+TrinketsEmiPlugin.java:13: cannot find symbol :: public void register(EmiRegistry registry) { ; ^ ; symbol:   class EmiRegistry ; location: class TrinketsEmiPlugin
+TrinketsEmiPlugin.java:16: cannot find symbol :: 
+TrinketsEmiPlugin.java:16: cannot find symbol :: consumer.accept(new Bounds(rect2i.getX(), rect2i.getY(), rect2i.getWidth(), ; ^ ; symbol:   class Bounds ; location: class TrinketsEmiPlugin
+TrinketsEmiPlugin.java:22: cannot find symbol :: 
+TrinketsEmiPlugin.java:22: cannot find symbol :: consumer.accept(new Bounds(rect2i.getX(), rect2i.getY(), rect2i.getWidth(), ; ^ ; symbol:   class Bounds ; location: class TrinketsEmiPlugin
+TrinketsEmiPlugin.java:3: package dev.emi.emi.api does not exist :: 
+TrinketsEmiPlugin.java:3: package dev.emi.emi.api does not exist :: import dev.emi.emi.api.EmiPlugin; ; ^
+TrinketsEmiPlugin.java:4: package dev.emi.emi.api does not exist :: 
+TrinketsEmiPlugin.java:4: package dev.emi.emi.api does not exist :: import dev.emi.emi.api.EmiRegistry; ; ^
+TrinketsEmiPlugin.java:5: package dev.emi.emi.api.widget does not exist :: 
+TrinketsEmiPlugin.java:5: package dev.emi.emi.api.widget does not exist :: import dev.emi.emi.api.widget.Bounds; ; ^
+TrinketsExclusionAreas.java:18: cannot find symbol :: 
+TrinketsExclusionAreas.java:18: cannot find symbol :: !creativeInventoryScreen.isInventoryTabSelected()) { ; ^ ; symbol:   method isInventoryTabSelected() ; location: variable creativeInventoryScreen of type CreativeModeInventoryScreen
+TrinketsMain.java:106: cannot find symbol :: 
+TrinketsMain.java:106: cannot find symbol :: literal("clear") ; ^ ; symbol:   method literal(String) ; location: class TrinketsMain
+TrinketsMain.java:146: cannot find symbol :: 
+TrinketsMain.java:146: cannot find symbol :: comp.getInventory().get(group).get(slot).setStack(offset, stack.createStack(amount, true)); ; ^ ; symbol:   method createStack(int,boolean) ; location: variable stack of type ItemInput
+TrinketsMain.java:149: cannot find symbol :: 
+TrinketsMain.java:149: cannot find symbol :: context.getSource().sendError(Component.literal(offset + " offset does not exist for slot")); ; ^ ; symbol:   method sendError(MutableComponent) ; location: class CommandSourceStack
+TrinketsMain.java:152: cannot find symbol :: 
+TrinketsMain.java:152: cannot find symbol :: context.getSource().sendError(Component.literal(slot + " does not exist")); ; ^ ; symbol:   method sendError(MutableComponent) ; location: class CommandSourceStack
+TrinketsMain.java:155: cannot find symbol :: 
+TrinketsMain.java:155: cannot find symbol :: context.getSource().sendError(Component.literal(group + " does not exist")); ; ^ ; symbol:   method sendError(MutableComponent) ; location: class CommandSourceStack
+TrinketsMain.java:56: cannot find symbol :: 
+TrinketsMain.java:56: cannot find symbol :: -> EntitySlotLoader.SERVER.sync(server.getPlayerManager().getPlayerList())); ; ^ ; symbol:   method getPlayerManager() ; location: variable server of type MinecraftServer
+TrinketsMain.java:58: cannot find symbol :: 
+TrinketsMain.java:58: cannot find symbol :: ItemStack stack = player.getStackInHand(hand); ; ^ ; symbol:   method getStackInHand(InteractionHand) ; location: variable player of type Player
+TrinketsMain.java:5: package net.minecraft.server.command does not exist :: 
+TrinketsMain.java:5: package net.minecraft.server.command does not exist :: import static net.minecraft.server.command.CommandManager.argument; ; ^
+TrinketsMain.java:5: static import only from classes and interfaces :: 
+TrinketsMain.java:5: static import only from classes and interfaces :: import static net.minecraft.server.command.CommandManager.argument; ; ^
+TrinketsMain.java:67: cannot find symbol :: 
+TrinketsMain.java:67: cannot find symbol :: Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, Identifier.of(MOD_ID, "attribute_modifiers"), TrinketsAttributeModifiersComponent.TYPE); ; ^ ; symbol:   method of(String,String) ; location: class Identifier
+TrinketsMain.java:68: cannot find symbol :: 
+TrinketsMain.java:68: cannot find symbol :: PayloadTypeRegistry.playS2C().register(TrinketsNetwork.BREAK, BreakPayload.CODEC); ; ^ ; symbol:   method playS2C() ; location: interface PayloadTypeRegistry
+TrinketsMain.java:69: cannot find symbol :: 
+TrinketsMain.java:69: cannot find symbol :: PayloadTypeRegistry.playS2C().register(TrinketsNetwork.SYNC_INVENTORY, SyncInventoryPayload.CODEC); ; ^ ; symbol:   method playS2C() ; location: interface PayloadTypeRegistry
+TrinketsMain.java:6: package net.minecraft.server.command does not exist :: 
+TrinketsMain.java:6: package net.minecraft.server.command does not exist :: import static net.minecraft.server.command.CommandManager.literal; ; ^
+TrinketsMain.java:6: static import only from classes and interfaces :: 
+TrinketsMain.java:6: static import only from classes and interfaces :: import static net.minecraft.server.command.CommandManager.literal; ; ^
+TrinketsMain.java:70: cannot find symbol :: 
+TrinketsMain.java:70: cannot find symbol :: PayloadTypeRegistry.playS2C().register(TrinketsNetwork.SYNC_SLOTS, SyncSlotsPayload.CODEC); ; ^ ; symbol:   method playS2C() ; location: interface PayloadTypeRegistry
+TrinketsMain.java:72: cannot find symbol :: 
+TrinketsMain.java:72: cannot find symbol :: dispatcher.register(literal("trinkets") ; ^ ; symbol:   method literal(String) ; location: class TrinketsMain
+TrinketsMain.java:75: cannot find symbol :: 
+TrinketsMain.java:75: cannot find symbol :: literal("set") ; ^ ; symbol:   method literal(String) ; location: class TrinketsMain
+TrinketsMain.java:77: cannot find symbol :: 
+TrinketsMain.java:77: cannot find symbol :: argument("group", string()) ; ^ ; symbol:   method argument(String,StringArgumentType) ; location: class TrinketsMain
+TrinketsMain.java:79: cannot find symbol :: 
+TrinketsMain.java:79: cannot find symbol :: argument("slot", string()) ; ^ ; symbol:   method argument(String,StringArgumentType) ; location: class TrinketsMain
+TrinketsMain.java:81: cannot find symbol :: 
+TrinketsMain.java:81: cannot find symbol :: argument("offset", integer(0)) ; ^ ; symbol:   method argument(String,IntegerArgumentType) ; location: class TrinketsMain
+TrinketsMain.java:83: cannot find symbol :: 
+TrinketsMain.java:83: cannot find symbol :: argument("stack", ItemArgument.itemStack(registry)) ; ^ ; symbol:   method itemStack(CommandBuildContext) ; location: class ItemArgument
+TrinketsMain.java:94: cannot find symbol :: 
+TrinketsMain.java:94: cannot find symbol :: argument("count", integer(1)) ; ^ ; symbol:   method argument(String,IntegerArgumentType) ; location: class TrinketsMain
+TrinketsNetwork.java:11: cannot find symbol :: public static final CustomPacketPayload.Id<SyncSlotsPayload> SYNC_SLOTS = new CustomPacketPayload.Id<>(Identifier.of(TrinketsMain.MOD_ID, "sync_slots")); ; ^ ; symbol:   class Id ; location: interface CustomPacketPayload
+TrinketsNetwork.java:11: cannot find symbol :: public static final CustomPacketPayload.Id<SyncSlotsPayload> SYNC_SLOTS = new CustomPacketPayload.Id<>(Identifier.of(TrinketsMain.MOD_ID, "sync_slots")); ; ^ ; symbol:   method of(String,String) ; location: class Identifier
+TrinketsNetwork.java:12: cannot find symbol :: public static final CustomPacketPayload.Id<SyncInventoryPayload> SYNC_INVENTORY = new CustomPacketPayload.Id<>(Identifier.of(TrinketsMain.MOD_ID, "sync_inventory")); ; ^ ; symbol:   class Id ; location: interface CustomPacketPayload
+TrinketsNetwork.java:12: cannot find symbol :: public static final CustomPacketPayload.Id<SyncInventoryPayload> SYNC_INVENTORY = new CustomPacketPayload.Id<>(Identifier.of(TrinketsMain.MOD_ID, "sync_inventory")); ; ^ ; symbol:   method of(String,String) ; location: class Identifier
+TrinketsNetwork.java:13: cannot find symbol :: public static final CustomPacketPayload.Id<BreakPayload> BREAK = new CustomPacketPayload.Id<>(Identifier.of(TrinketsMain.MOD_ID, "break")); ; ^ ; symbol:   class Id ; location: interface CustomPacketPayload
+TrinketsNetwork.java:13: cannot find symbol :: public static final CustomPacketPayload.Id<BreakPayload> BREAK = new CustomPacketPayload.Id<>(Identifier.of(TrinketsMain.MOD_ID, "break")); ; ^ ; symbol:   method of(String,String) ; location: class Identifier

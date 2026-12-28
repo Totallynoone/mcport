@@ -1,0 +1,103 @@
+[
+  {
+    "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/indium/src/main/java/link/infra/indium/mixin/renderer/AccessAmbientOcclusionCalculator.java",
+    "targets": [
+      "net/minecraft/client/renderer/block/ModelBlockRenderer"
+    ],
+    "findings": [
+      {
+        "level": "INVALID",
+        "kind": "accessor",
+        "line": 32,
+        "msg": "@Accessor(\"brightness\") not found in net/minecraft/client/renderer/block/ModelBlockRenderer or superclasses"
+      },
+      {
+        "level": "INVALID",
+        "kind": "accessor",
+        "line": 35,
+        "msg": "@Accessor(\"light\") not found in net/minecraft/client/renderer/block/ModelBlockRenderer or superclasses"
+      },
+      {
+        "level": "INVALID",
+        "kind": "invoker",
+        "line": 38,
+        "msg": "@Invoker(\"apply\") not found in net/minecraft/client/renderer/block/ModelBlockRenderer or superclasses"
+      }
+    ]
+  },
+  {
+    "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/indium/src/main/java/link/infra/indium/mixin/renderer/ItemRendererAccessor.java",
+    "targets": [],
+    "findings": [
+      {
+        "level": "INVALID",
+        "kind": "mixin-target",
+        "msg": "@Mixin target class ItemRenderer.class not found in 26.3 index"
+      }
+    ]
+  },
+  {
+    "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/indium/src/main/java/link/infra/indium/mixin/renderer/MixinBlockModelRenderer.java",
+    "targets": [
+      "net/minecraft/client/renderer/block/ModelBlockRenderer"
+    ],
+    "findings": [
+      {
+        "level": "INVALID",
+        "kind": "shadow-method",
+        "line": 45,
+        "msg": "@Shadow method \"getQuadDimensions\" not found in net/minecraft/client/renderer/block/ModelBlockRenderer or superclasses"
+      },
+      {
+        "level": "INVALID",
+        "kind": "method-target",
+        "line": 48,
+        "msg": "Inject method target \"render(Lnet/minecraft/world/BlockRenderView;Lnet/minecraft/client/render/model/BakedModel;Lnet/minecraft/block/BlockState;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumer;ZLnet/minecraft/util/math/random/Random;JI)V\" not found in net/minecraft/client/renderer/block/ModelBlockRenderer (or superclasses)"
+      }
+    ]
+  },
+  {
+    "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/indium/src/main/java/link/infra/indium/mixin/renderer/MixinItemRenderer.java",
+    "targets": [],
+    "findings": [
+      {
+        "level": "INVALID",
+        "kind": "mixin-target",
+        "msg": "@Mixin target class ItemRenderer.class not found in 26.3 index"
+      }
+    ]
+  },
+  {
+    "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/indium/src/main/java/link/infra/indium/mixin/sodium/AccessBlockRenderer.java",
+    "targets": [],
+    "findings": [
+      {
+        "level": "INVALID",
+        "kind": "mixin-target",
+        "msg": "@Mixin target class BlockRenderer.class not found in 26.3 index"
+      }
+    ]
+  },
+  {
+    "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/indium/src/main/java/link/infra/indium/mixin/sodium/MixinBlockRenderCache.java",
+    "targets": [],
+    "findings": [
+      {
+        "level": "INVALID",
+        "kind": "mixin-target",
+        "msg": "@Mixin target class BlockRenderCache.class not found in 26.3 index"
+      }
+    ]
+  },
+  {
+    "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/indium/src/main/java/link/infra/indium/mixin/sodium/MixinChunkBuilderMeshingTask.java",
+    "targets": [],
+    "findings": [
+      {
+        "level": "INVALID",
+        "kind": "mixin-target",
+        "msg": "@Mixin target class ChunkBuilderMeshingTask.class not found in 26.3 index"
+      }
+    ]
+  }
+]

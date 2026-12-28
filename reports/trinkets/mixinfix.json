@@ -1,0 +1,38 @@
+{
+  "changed_files": 17,
+  "files": 20,
+  "method_targets": 32,
+  "at_targets": 9,
+  "accessors": 5,
+  "mixins": 0,
+  "shadow_renames": 4,
+  "desc_updates": 1,
+  "unresolved": 0,
+  "unresolved_items": [],
+  "changes": [
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/ClickableWidgetMixin.java",
+      "kind": "shadow-field",
+      "old": "hovered",
+      "new": "isHovered"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/CreativeInventoryScreenMixin.java",
+      "kind": "shadow-method",
+      "old": "setSelectedTab",
+      "new": "selectTab"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/HandledScreenMixin.java",
+      "kind": "shadow-field",
+      "old": "focusedSlot",
+      "new": "hoveredSlot"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/HandledScreenMixin.java",
+      "kind": "shadow-field",
+      "old": "SLOT_HIGHLIGHT_BACK_TEXTURE",
+      "new": "SLOT_HIGHLIGHT_BACK_SPRITE"
+    }
+  ]
+}

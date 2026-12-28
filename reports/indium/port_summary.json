@@ -1,0 +1,89 @@
+{
+  "name": "indium",
+  "source": "work/indium",
+  "mod_dir": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/indium",
+  "target": "26.3",
+  "stages": {
+    "fetch": {
+      "status": "ok",
+      "how": "archived-head"
+    },
+    "buildpatch": {
+      "status": "ok",
+      "changed": [
+        "gradle.properties",
+        "build.gradle"
+      ],
+      "secs": 0.1
+    },
+    "remap": {
+      "status": "ok",
+      "secs": 1.2,
+      "imports": 125,
+      "class_body": 94,
+      "members": 72,
+      "nested_body": 3,
+      "unmapped_imports": 8,
+      "ambiguous_members": 0,
+      "files_changed": 28
+    },
+    "wideners": {
+      "status": "ok",
+      "secs": 0.4,
+      "mapped": 0,
+      "dropped": 0,
+      "changed": 0
+    },
+    "mixinfix": {
+      "status": "ok",
+      "secs": 3.3,
+      "files_changed": 1,
+      "method_targets": 0,
+      "at_targets": 0,
+      "accessors": 0,
+      "shadow_renames": 0,
+      "descriptor_updates": 0,
+      "unresolved": 13
+    },
+    "repair": {
+      "status": "NEEDS_WORK",
+      "secs": 22.3,
+      "rounds": 1,
+      "errors_before": 0,
+      "errors_after": 0,
+      "auto_fixes": 0,
+      "round_trace": [
+        {
+          "round": 1,
+          "errors": 0,
+          "fixes": 0
+        }
+      ]
+    },
+    "mixins": {
+      "status": "INVALID",
+      "checked": 7,
+      "invalid": 10,
+      "cannot_verify": 0,
+      "secs": 0.4
+    },
+    "jar": {
+      "status": "skipped",
+      "reason": "compile failed"
+    },
+    "worklist": {
+      "status": "ok",
+      "errors": 0,
+      "clusters": 0,
+      "file": "reports/indium/worklist.md"
+    }
+  },
+  "started": "2026-12-28 15:54:53",
+  "worklist_clusters": {},
+  "residual_errors": 0,
+  "mixinfix_unresolved": 13,
+  "compiled": false,
+  "mixins_valid": false,
+  "status": "NEEDS_WORK",
+  "secs": 27.8
+}

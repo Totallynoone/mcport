@@ -1,0 +1,7 @@
+### PORT indium
+loader=fabric
+orig_mc=1.21
+license=                                 Apache License             
+patches applied
+build_exit=1
+FAILURE: Build failed with an exception.

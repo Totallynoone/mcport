@@ -1,0 +1,94 @@
+{
+  "_comment": "Curated semantic renames that cannot be derived mechanically between Yarn 1.21.5 and MC 26.3. Keys are Yarn 1.21.5 class FQNs (dotted, $ for nested). Values are 26.3 FQNs.",
+  "class_renames": {
+    "net.minecraft.client.gui.DrawContext": "net.minecraft.client.gui.GuiGraphicsExtractor",
+    "net.minecraft.client.render.VertexConsumerProvider": "net.minecraft.client.renderer.SubmitNodeCollector",
+    "net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen$CreativeSlot": "net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen$SlotWrapper",
+    "net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen$CreativeScreenHandler": "net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen$ItemPickerMenu",
+    "net.minecraft.util.Identifier": "net.minecraft.resources.Identifier",
+    "net.minecraft.util.Pair": "com.mojang.datafixers.util.Pair",
+    "com.mojang.blaze3d.opengl.GlStateManager": "com.mojang.renderpearl.backend.opengl.GlStateManager"
+  },
+  "member_renames": {
+    "net/minecraft/client/gui/screens/Screen": {
+      "render": [
+        "extractRenderState",
+        "m"
+      ],
+      "renderBackground": [
+        "extractBackground",
+        "m"
+      ]
+    },
+    "net/minecraft/client/gui/components/AbstractWidget": {
+      "render": [
+        "extractRenderState",
+        "m"
+      ]
+    },
+    "net/minecraft/client/gui/screens/inventory/AbstractContainerScreen": {
+      "drawBackground": [
+        "extractBackground",
+        "m"
+      ],
+      "renderBg": [
+        "extractBackground",
+        "m"
+      ],
+      "drawForeground": [
+        "extractLabels",
+        "m"
+      ],
+      "renderLabels": [
+        "extractLabels",
+        "m"
+      ],
+      "drawSlot": [
+        "extractSlot",
+        "m"
+      ],
+      "renderSlot": [
+        "extractSlot",
+        "m"
+      ],
+      "drawSlotHighlightFront": [
+        "extractSlotHighlightFront",
+        "m"
+      ],
+      "renderSlotHighlightFront": [
+        "extractSlotHighlightFront",
+        "m"
+      ],
+      "drawSlotHighlightBack": [
+        "extractSlotHighlightBack",
+        "m"
+      ],
+      "renderSlotHighlightBack": [
+        "extractSlotHighlightBack",
+        "m"
+      ]
+    },
+    "net/minecraft/client/gui/screens/inventory/AbstractRecipeBookScreen": {
+      "recipeBook": [
+        "recipeBookComponent",
+        "f"
+      ]
+    },
+    "net/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen$SlotWrapper": {
+      "slot": [
+        "target",
+        "f"
+      ]
+    },
+    "net/minecraft/util/datafix/schemas/V1460": {
+      "method_5260": [
+        "lambda$registerTypes$2",
+        "m"
+      ],
+      "method_5236": [
+        "lambda$registerTypes$6",
+        "m"
+      ]
+    }
+  }
+}

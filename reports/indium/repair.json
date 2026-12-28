@@ -1,0 +1,17 @@
+{
+  "mod": "indium",
+  "rounds": [
+    {
+      "round": 1,
+      "exit": 1,
+      "errors": 0,
+      "fixes": 0,
+      "unresolved": 0,
+      "unresolved_kinds": {},
+      "sample_fixes": []
+    }
+  ],
+  "unresolved": [],
+  "unresolved_kinds": {},
+  "status": "NEEDS_WORK"
+}

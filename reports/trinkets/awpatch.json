@@ -1,0 +1,19 @@
+{
+  "changed": [
+    "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/resources/trinkets.accesswidener"
+  ],
+  "report": [
+    {
+      "line": "accessible class net/minecraft/client/gui/screen/ingame/CreativeInventoryScreen$CreativeSlot",
+      "orig_header_ns": "named",
+      "out": "accessible class net/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen$SlotWrapper",
+      "status": "mapped"
+    },
+    {
+      "line": "accessible class net/minecraft/enchantment/EnchantmentHelper$ContextAwareConsumer",
+      "orig_header_ns": "named",
+      "out": "accessible class net/minecraft/world/item/enchantment/EnchantmentHelper$EnchantmentInSlotVisitor",
+      "status": "mapped"
+    }
+  ]
+}

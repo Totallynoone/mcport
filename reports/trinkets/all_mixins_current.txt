@@ -1,0 +1,1664 @@
+===== ./ClickableWidgetMixin.java
+package dev.emi.trinkets.mixin;
+
+import dev.emi.trinkets.TrinketsClient;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractWidget;
+import org.objectweb.asm.Opcodes;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.At.Shift;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+/**
+ * Makes buttons uninteractable while trinket groups are being interacted with
+ * 
+ * @author Emi
+ */
+@Mixin(AbstractWidget.class)
+public abstract class ClickableWidgetMixin {
+
+	@Shadow
+	private boolean hovered;
+	
+	@Inject(at = @At(value = "FIELD", target = "Lnet/minecraft/client/gui/widget/AbstractWidget;hovered:Z",
+			opcode = Opcodes.PUTFIELD, ordinal = 0, shift = Shift.AFTER), method = "render")
+	private void render(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta, CallbackInfo info) {
+		if (TrinketsClient.activeGroup != null) {
+			hovered = false;
+		}
+	}
+
+	@Inject(at = @At("HEAD"), method = "mouseClicked", cancellable = true)
+	private void mouseClicked(double mouseX, double mouseY, int button, CallbackInfoReturnable<Boolean> info) {
+		if (TrinketsClient.activeGroup != null) {
+			info.setReturnValue(false);
+		}
+	}
+}
+===== ./ClientPlayNetworkHandlerMixin.java
+package dev.emi.trinkets.mixin;
+
+import com.llamalad7.mixinextras.sugar.Local;
+import dev.emi.trinkets.TrinketPlayerScreenHandler;
+import dev.emi.trinkets.api.TrinketInventory;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.protocol.game.ClientboundRespawnPacket;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+/**
+ * Copies slot EAMs to players client-side when changing dimensions
+ *
+ * @author C4
+ */
+@Mixin(ClientPacketListener.class)
+public class ClientPlayNetworkHandlerMixin {
+
+    @Inject(at = @At(value = "INVOKE", target = "Lnet/minecraft/client/network/LocalPlayer;setId(I)V"), method = "onPlayerRespawn")
+    private void onPlayerRespawn(ClientboundRespawnPacket packet, CallbackInfo info, @Local(ordinal = 0) LocalPlayer clientPlayerEntity, @Local(ordinal = 1) LocalPlayer clientPlayerEntity2)  {
+        if (packet.shouldKeep(ClientboundRespawnPacket.KEEP_ATTRIBUTE_MODIFIERS)) {
+            TrinketInventory.copyFrom(clientPlayerEntity, clientPlayerEntity2);
+            ((TrinketPlayerScreenHandler) clientPlayerEntity2.inventoryMenu).trinkets$updateTrinketSlots(false);
+        }
+    }
+}
+===== ./CreativeInventoryScreenMixin.java
+package dev.emi.trinkets.mixin;
+
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+import dev.emi.trinkets.CreativeTrinketSlot;
+import dev.emi.trinkets.Point;
+import dev.emi.trinkets.SurvivalTrinketSlot;
+import dev.emi.trinkets.TrinketPlayerScreenHandler;
+import dev.emi.trinkets.TrinketScreen;
+import dev.emi.trinkets.TrinketScreenManager;
+import dev.emi.trinkets.TrinketsClient;
+import dev.emi.trinkets.api.SlotGroup;
+import dev.emi.trinkets.api.TrinketsApi;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen.ItemPickerMenu;
+import net.minecraft.client.renderer.Rect2i;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.core.NonNullList;
+
+/**
+ * Delegates drawing and slot group selection logic
+ * 
+ * @author Emi
+ */
+@Mixin(CreativeModeInventoryScreen.class)
+public abstract class CreativeInventoryScreenMixin extends AbstractContainerScreen<ItemPickerMenu> implements TrinketScreen {
+	@Shadow
+	private static CreativeModeTab selectedTab;
+	@Shadow
+	protected abstract void selectTab(CreativeModeTab group);
+
+	private CreativeInventoryScreenMixin() {
+		super(null, null, null);
+	}
+
+	@Redirect(at = @At(value = "INVOKE", target = "Lnet/minecraft/core/NonNullList;size()I"), method = "selectTab")
+	private int size(NonNullList<ItemStack> list) {
+		return 46;
+	}
+
+	@Inject(at = @At("HEAD"), method = "selectTab")
+	private void setSelectedTab(CreativeModeTab g, CallbackInfo info) {
+		if (g.getType() != CreativeModeTab.Type.INVENTORY) {
+			TrinketScreenManager.removeSelections();
+		}
+	}
+
+	@Inject(at = @At(value = "INVOKE", target = "Lnet/minecraft/world/inventory/Slot;<init>(Lnet/minecraft/world/Container;III)V"), method = "selectTab")
+	private void addCreativeTrinketSlots(CreativeModeTab g, CallbackInfo info) {
+		TrinketPlayerScreenHandler handler = trinkets$getHandler();
+		for (int i = handler.trinkets$getTrinketSlotStart(); i < handler.trinkets$getTrinketSlotEnd(); i++) {
+			Slot slot = this.minecraft.player.inventoryMenu.slots.get(i);
+			if (slot instanceof SurvivalTrinketSlot ts) {
+				SlotGroup group = TrinketsApi.getPlayerSlots(this.minecraft.player).get(ts.getType().getGroup());
+				Rect2i rect = trinkets$getGroupRect(group);
+				Point pos = trinkets$getHandler().trinkets$getGroupPos(group);
+				if (pos == null) {
+					return;
+				}
+				int xOff = rect.getX() + 1 - pos.x();
+				int yOff = rect.getY() + 1 - pos.y();
+				this.menu.slots.add(new CreativeTrinketSlot(ts, ts.getContainerSlot(), ts.x + xOff, ts.y + yOff));
+			}
+		}
+	}
+
+	@Inject(at = @At("HEAD"), method = "init")
+	private void init(CallbackInfo info) {
+		TrinketScreenManager.init(this);
+	}
+
+	@Inject(at = @At("HEAD"), method = "removed")
+	private void removed(CallbackInfo info) {
+		TrinketScreenManager.removeSelections();
+	}
+
+	@Inject(at = @At("TAIL"), method = "containerTick")
+	private void tick(CallbackInfo info) {
+		TrinketScreenManager.tick();
+	}
+
+	@Inject(at = @At("HEAD"), method = "extractRenderState")
+	private void render(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta, CallbackInfo info) {
+		if (selectedTab.getType() == CreativeModeTab.Type.INVENTORY) {
+			TrinketScreenManager.update(mouseX, mouseY);
+		}
+	}
+
+	@Inject(at = @At("RETURN"), method = "extractBackground")
+	private void drawBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta, CallbackInfo info) {
+		if (selectedTab.getType() == CreativeModeTab.Type.INVENTORY) {
+			TrinketScreenManager.drawExtraGroups(context);
+		}
+	}
+	
+	@Inject(at = @At("HEAD"), method = "hasClickedOutside", cancellable = true)
+	private void isClickOutsideBounds(double mouseX, double mouseY, int left, int top, CallbackInfoReturnable<Boolean> info) {
+		if (selectedTab.getType() == CreativeModeTab.Type.INVENTORY && TrinketScreenManager.isClickInsideTrinketBounds(mouseX, mouseY)) {
+			info.setReturnValue(false);
+		}
+	}
+
+	@Inject(at = @At("HEAD"), method = "checkTabClicked", cancellable = true)
+	private void isClickInTab(CreativeModeTab group, double mouseX, double mouseY, CallbackInfoReturnable<Boolean> info) {
+		if (TrinketsClient.activeGroup != null) {
+			info.setReturnValue(false);
+		}
+	}
+	
+	@Inject(at = @At("HEAD"), method = "checkTabHovering", cancellable = true)
+	private void renderTabTooltipIfHovered(GuiGraphicsExtractor context, CreativeModeTab group, int mouseX, int mouseY, CallbackInfoReturnable<Boolean> info) {
+		if (TrinketsClient.activeGroup != null) {
+			info.setReturnValue(false);
+		}
+	}
+
+	@Override
+	public TrinketPlayerScreenHandler trinkets$getHandler() {
+		return (TrinketPlayerScreenHandler) this.minecraft.player.inventoryMenu;
+	}
+
+	@Override
+	public Rect2i trinkets$getGroupRect(SlotGroup group) {
+		int groupNum = trinkets$getHandler().trinkets$getGroupNum(group);
+		if (groupNum <= 3) {
+			// Look what else do you want me to do
+			return switch (groupNum) {
+				case 1 -> new Rect2i(15, 19, 17, 17);
+				case 2 -> new Rect2i(126, 19, 17, 17);
+				case 3 -> new Rect2i(145, 19, 17, 17);
+				case -5 -> new Rect2i(53, 5, 17, 17);
+				case -6 -> new Rect2i(53, 32, 17, 17);
+				case -7 -> new Rect2i(107, 5, 17, 17);
+				case -8 -> new Rect2i(107, 32, 17, 17);
+				case -45 -> new Rect2i(34, 19, 17, 17);
+				default -> new Rect2i(0, 0, 0, 0);
+			};
+		}
+		Point pos = trinkets$getHandler().trinkets$getGroupPos(group);
+		if (pos != null) {
+			return new Rect2i(pos.x() - 1, pos.y() - 1, 17, 17);
+		}
+		return new Rect2i(0, 0, 0, 0);
+	}
+
+	@Override
+	public Slot trinkets$getFocusedSlot() {
+		return this.hoveredSlot;
+	}
+
+	@Override
+	public int trinkets$getX() {
+		return this.leftPos;
+	}
+
+	@Override
+	public int trinkets$getY() {
+		return this.topPos;
+	}
+
+	@Override
+	public boolean trinkets$isRecipeBookOpen() {
+		return false;
+	}
+
+	@Override
+	public void trinkets$updateTrinketSlots() {
+		selectTab(selectedTab);
+	}
+}
+===== ./EnchantmentDefinitionMixin.java
+package dev.emi.trinkets.mixin;
+
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.emi.trinkets.TrinketSlotTarget;
+import net.minecraft.world.item.enchantment.Enchantment;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+
+import java.util.List;
+import java.util.Set;
+import java.util.function.Function;
+
+@Mixin(Enchantment.EnchantmentDefinition.class)
+public class EnchantmentDefinitionMixin implements TrinketSlotTarget {
+	@Unique
+	private Set<String> trinketSlots = Set.of();
+
+
+	@Override
+	public Set<String> trinkets$slots() {
+		return this.trinketSlots;
+	}
+
+	@Override
+	public void trinkets$slots(Set<String> slots) {
+		this.trinketSlots = slots;
+	}
+
+	@ModifyExpressionValue(method = "<clinit>", at = @At(value = "INVOKE", target = "Lcom/mojang/serialization/codecs/RecordCodecBuilder;mapCodec(Ljava/util/function/Function;)Lcom/mojang/serialization/MapCodec;"))
+	private static MapCodec<Enchantment.EnchantmentDefinition> extendCodec(MapCodec<Enchantment.EnchantmentDefinition> codec) {
+		return RecordCodecBuilder.mapCodec(instance -> instance.group(
+				codec.forGetter(Function.identity()),
+				Codec.list(Codec.STRING).xmap(Set::copyOf, List::copyOf)
+						.optionalFieldOf("trinkets:slots", Set.of())
+						.forGetter(x -> ((TrinketSlotTarget) (Object) x).trinkets$slots())
+			).apply(instance, (Enchantment.EnchantmentDefinition def, Set<String> slots) -> {
+				((TrinketSlotTarget) (Object) def).trinkets$slots(slots);
+				return def;
+			}));
+	}
+}
+===== ./EnchantmentHelperMixin.java
+package dev.emi.trinkets.mixin;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Predicate;
+
+import com.llamalad7.mixinextras.sugar.Local;
+import dev.emi.trinkets.TrinketSlotTarget;
+import dev.emi.trinkets.api.TrinketComponent;
+import dev.emi.trinkets.api.TrinketsApi;
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantedItemInUse;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.core.Holder;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+/**
+ * Allows enchantments to work on trinket items when used in global entity context
+ *
+ * @author Patbox
+ */
+@Mixin(EnchantmentHelper.class)
+public abstract class EnchantmentHelperMixin {
+
+	@Inject(at = @At("TAIL"), method = "runIterationOnEquipment(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/enchantment/EnchantmentHelper$EnchantmentInSlotVisitor;)V")
+	private static void forEachTrinket(LivingEntity entity, EnchantmentHelper.EnchantmentInSlotVisitor contextAwareConsumer, CallbackInfo info) {
+		Optional<TrinketComponent> optional = TrinketsApi.getTrinketComponent(entity);
+		if (optional.isPresent()) {
+			TrinketComponent comp = optional.get();
+			comp.forEach((ref, stack) -> {
+				if (!stack.isEmpty()) {
+					ItemEnchantments enchantments = stack.get(DataComponents.ENCHANTMENTS);
+					if (enchantments != null && !enchantments.isEmpty()) {
+						EnchantedItemInUse context = new EnchantedItemInUse(stack, null, entity, (item) -> {
+							TrinketsApi.onTrinketBroken(stack, ref, entity);
+						});
+
+						for (Object2IntMap.Entry<Holder<Enchantment>> entry : enchantments.entrySet()) {
+							Holder<Enchantment> registryEntry = entry.getKey();
+							List<EquipmentSlotGroup> slots = registryEntry.value().definition().slots();
+							Set<String> trinketSlots = ((TrinketSlotTarget) (Object) registryEntry.value().definition()).trinkets$slots();
+
+							if (slots.contains(EquipmentSlotGroup.ANY) || slots.contains(EquipmentSlotGroup.ARMOR) || trinketSlots.contains(ref.inventory().getSlotType().getId())) {
+								contextAwareConsumer.accept(registryEntry, entry.getIntValue(), context);
+							}
+						}
+					}
+				}
+			});
+		}
+	}
+
+	@Inject(at = @At(value = "INVOKE", target = "Ljava/util/List;iterator()Ljava/util/Iterator;", ordinal = 0), method = "getRandomItemWith")
+	private static void addTrinketsAsChoices(DataComponentType<?> componentType, LivingEntity entity, Predicate<ItemStack> stackPredicate, CallbackInfoReturnable<Optional<EnchantedItemInUse>> info, @Local List<EnchantedItemInUse> list) {
+		Optional<TrinketComponent> optional = TrinketsApi.getTrinketComponent(entity);
+		if (optional.isPresent()) {
+			TrinketComponent comp = optional.get();
+			comp.forEach((ref, stack) -> {
+				if (stackPredicate.test(stack)) {
+					ItemEnchantments enchantments = stack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
+					for(Object2IntMap.Entry<Holder<Enchantment>> entry : enchantments.entrySet()) {
+						Holder<Enchantment> registryEntry = entry.getKey();
+						List<EquipmentSlotGroup> slots = registryEntry.value().definition().slots();
+						Set<String> trinketSlots = ((TrinketSlotTarget) (Object) registryEntry.value().definition()).trinkets$slots();
+
+						if (registryEntry.value().effects().has(componentType)
+								&& (slots.contains(EquipmentSlotGroup.ANY) || slots.contains(EquipmentSlotGroup.ARMOR)
+								|| trinketSlots.contains(ref.inventory().getSlotType().getId()))
+						) {
+							list.add(new EnchantedItemInUse(stack, null, entity, (item) -> {
+								TrinketsApi.onTrinketBroken(stack, ref, entity);
+							}));
+						}
+					}
+				}
+			});
+		}
+	}
+}===== ./HandledScreenMixin.java
+package dev.emi.trinkets.mixin;
+
+import dev.emi.trinkets.TrinketScreen;
+import dev.emi.trinkets.TrinketScreenManager;
+import dev.emi.trinkets.TrinketSlot;
+import dev.emi.trinkets.TrinketsClient;
+import dev.emi.trinkets.mixin.accessor.CreativeSlotAccessor;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen.SlotWrapper;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.Slot;
+import org.jetbrains.annotations.Nullable;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+/**
+ * Draws trinket slot backs, adjusts layering of draw calls, and makes non-trinket slots un-interactable while a trinket slot group is focused
+ * 
+ * @author Emi
+ */
+@Mixin(AbstractContainerScreen.class)
+public abstract class HandledScreenMixin extends Screen {
+	@Shadow @Nullable protected Slot hoveredSlot;
+	@Shadow @Final protected AbstractContainerMenu menu;
+	@Shadow protected int leftPos;
+	@Shadow protected int topPos;
+	@Unique
+	private static final Identifier MORE_SLOTS = Identifier.fromNamespaceAndPath("trinkets", "textures/gui/more_slots.png");
+	@Unique
+	private static final Identifier BLANK_BACK = Identifier.fromNamespaceAndPath("trinkets", "textures/gui/blank_back.png");
+	@Unique
+	private static final Identifier SLOT_HIGHLIGHT_BACK_SPRITE = Identifier.withDefaultNamespace("container/slot_highlight_back");
+
+	private HandledScreenMixin() {
+		super(null);
+	}
+
+	@Inject(at = @At("HEAD"), method = "removed")
+	private void removed(CallbackInfo info) {
+		if ((Object)this instanceof InventoryScreen) {
+			TrinketScreenManager.removeSelections();
+		}
+	}
+
+	@Inject(at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;extractContents(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V", shift = At.Shift.AFTER),
+		method = "extractRenderState")
+	private void drawActiveGroup(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta, CallbackInfo info) {
+		if ((Object) this instanceof TrinketScreen) {
+			context.pose().pushMatrix();
+			context.pose().translate(this.leftPos, this.topPos);
+			TrinketScreenManager.drawActiveGroup(context);
+			context.pose().popMatrix();
+		}
+	}
+
+	@Inject(at = @At("HEAD"), method = "extractSlot")
+	private void drawTrinketSlotBackground(GuiGraphicsExtractor context, Slot slot, int mouseX, int mouseY, CallbackInfo info) {
+		if (slot instanceof TrinketSlot ts) {
+			Identifier slotTextureId = ts.getBackgroundIdentifier();
+
+			if (!slot.hasItem() || slotTextureId == null) {
+				slotTextureId = BLANK_BACK;
+			}
+
+			context.blit(RenderPipelines.GUI_TEXTURED, slotTextureId, slot.x, slot.y, 0, 0, 16, 16, 16, 16);
+			if (slot == this.hoveredSlot && slot.isHighlightable()) {
+				context.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_HIGHLIGHT_BACK_SPRITE, slot.x - 4, slot.y - 4, 24, 24);
+			}
+			if (!ts.isTrinketFocused()) {
+				context.blit(RenderPipelines.GUI_TEXTURED, MORE_SLOTS, slot.x - 1, slot.y - 1, 4, 4, 18, 18, 256, 256);
+			}
+		}
+	}
+
+	@Inject(at = @At("HEAD"), method = "isHovering(Lnet/minecraft/world/inventory/Slot;DD)Z", cancellable = true)
+	private void isPointOverSlot(Slot slot, double pointX, double pointY, CallbackInfoReturnable<Boolean> info) {
+		if (TrinketsClient.activeGroup != null) {
+			if (slot instanceof TrinketSlot ts) {
+				if (!ts.isTrinketFocused()) {
+					info.setReturnValue(false);
+				}
+			} else {
+				if (slot instanceof SlotWrapper cs) {
+					if (((CreativeSlotAccessor) cs).getSlot().index != TrinketsClient.activeGroup.getSlotId()) {
+						info.setReturnValue(false);
+					}
+				} else if (slot.index != TrinketsClient.activeGroup.getSlotId()) {
+					info.setReturnValue(false);
+				}
+			}
+		}
+	}
+}
+===== ./InventoryScreenMixin.java
+package dev.emi.trinkets.mixin;
+
+import dev.emi.trinkets.mixin.accessor.RecipeBookScreenAccessor;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.inventory.AbstractRecipeBookScreen;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+import dev.emi.trinkets.Point;
+import dev.emi.trinkets.TrinketPlayerScreenHandler;
+import dev.emi.trinkets.TrinketScreen;
+import dev.emi.trinkets.TrinketScreenManager;
+import dev.emi.trinkets.api.SlotGroup;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.recipebook.RecipeUpdateListener;
+import net.minecraft.client.renderer.Rect2i;
+import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.inventory.Slot;
+
+/**
+ * Delegates drawing and slot group selection logic
+ * 
+ * @author Emi
+ */
+@Mixin(InventoryScreen.class)
+public abstract class InventoryScreenMixin extends AbstractRecipeBookScreen<InventoryMenu> implements RecipeUpdateListener, TrinketScreen {
+	private InventoryScreenMixin() {
+		super(null, null, null, null);
+	}
+
+	@Inject(at = @At("HEAD"), method = "init")
+	private void init(CallbackInfo info) {
+		TrinketScreenManager.init(this);
+	}
+
+	@Inject(at = @At("TAIL"), method = "containerTick")
+	private void tick(CallbackInfo info) {
+		TrinketScreenManager.tick();
+	}
+
+	@Inject(at = @At("HEAD"), method = "extractRenderState")
+	private void render(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta, CallbackInfo info) {
+		TrinketScreenManager.update(mouseX, mouseY);
+	}
+
+	@Inject(at = @At("RETURN"), method = "extractBackground")
+	private void drawBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta, CallbackInfo info) {
+		TrinketScreenManager.drawExtraGroups(context);
+	}
+
+	@Override
+	public TrinketPlayerScreenHandler trinkets$getHandler() {
+		return (TrinketPlayerScreenHandler) this.menu;
+	}
+	
+	@Override
+	public Rect2i trinkets$getGroupRect(SlotGroup group) {
+		Point pos = ((TrinketPlayerScreenHandler) this.menu).trinkets$getGroupPos(group);
+		if (pos != null) {
+			return new Rect2i(pos.x() - 1, pos.y() - 1, 17, 17);
+		}
+		return new Rect2i(0, 0, 0, 0);
+	}
+
+	@Override
+	public Slot trinkets$getFocusedSlot() {
+		return this.hoveredSlot;
+	}
+
+	@Override
+	public int trinkets$getX() {
+		return this.leftPos;
+	}
+
+	@Override
+	public int trinkets$getY() {
+		return this.topPos;
+	}
+
+	@Override
+	public boolean trinkets$isRecipeBookOpen() {
+		return ((RecipeBookScreenAccessor) this).getRecipeBook().isVisible();
+	}
+}
+===== ./ItemStackMixin.java
+package dev.emi.trinkets.mixin;
+
+import com.google.common.collect.Maps;
+import com.google.common.collect.Multimap;
+import com.google.common.collect.Sets;
+import dev.emi.trinkets.TrinketModifiers;
+import dev.emi.trinkets.TrinketSlot;
+import dev.emi.trinkets.api.SlotAttributes;
+import dev.emi.trinkets.api.SlotReference;
+import dev.emi.trinkets.api.SlotType;
+import dev.emi.trinkets.api.TrinketInventory;
+import dev.emi.trinkets.api.TrinketsApi;
+import dev.emi.trinkets.api.TrinketsAttributeModifiersComponent;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
+import net.minecraft.ChatFormatting;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.At.Shift;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+import java.util.Collection;
+import java.util.Iterator;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Consumer;
+
+/**
+ * Adds a tooltip for trinkets describing slots and attributes
+ *
+ * @author Emi
+ */
+@Mixin(ItemStack.class)
+public abstract class ItemStackMixin {
+
+
+	@Inject(at = @At(value = "INVOKE", target = "Lnet/minecraft/item/ItemStack;appendAttributeModifiersTooltip(Ljava/util/function/Consumer;Lnet/minecraft/component/type/TooltipDisplay;Lnet/minecraft/entity/player/Player;)V", shift = Shift.BEFORE), method = "appendTooltip")
+	private void getTooltip(Item.TooltipContext context, TooltipDisplay displayComponent, Player player, TooltipFlag type, Consumer<Component> textConsumer, CallbackInfo ci) {
+		TrinketsApi.getTrinketComponent(player).ifPresent(comp -> {
+			ItemStack self = (ItemStack) (Object) this;
+
+            boolean showAttributeTooltip = displayComponent.shows(TrinketsAttributeModifiersComponent.TYPE);
+			if (!showAttributeTooltip) {
+				// nothing to do
+				return;
+			}
+
+			boolean canEquipAnywhere = true;
+			Set<SlotType> slots = Sets.newHashSet();
+			Map<SlotType, Multimap<Holder<Attribute>, AttributeModifier>> modifiers = Maps.newHashMap();
+			Multimap<Holder<Attribute>, AttributeModifier> defaultModifier = null;
+			boolean allModifiersSame = true;
+			int slotCount = 0;
+
+			for (Map.Entry<String, Map<String, TrinketInventory>> group : comp.getInventory().entrySet()) {
+				outer:
+				for (Map.Entry<String, TrinketInventory> inventory : group.getValue().entrySet()) {
+					TrinketInventory trinketInventory = inventory.getValue();
+					SlotType slotType = trinketInventory.getSlotType();
+					slotCount++;
+					boolean anywhereButHidden = false;
+					for (int i = 0; i < trinketInventory.size(); i++) {
+						SlotReference ref = new SlotReference(trinketInventory, i);
+						boolean res = TrinketsApi.evaluatePredicateSet(slotType.getTooltipPredicates(), self, ref, player);
+						boolean canInsert = TrinketSlot.canInsert(self, ref, player);
+						if (res && canInsert) {
+							boolean sameTranslationExists = false;
+							for (SlotType t : slots) {
+								if (t.getTranslation().getString().equals(slotType.getTranslation().getString())) {
+									sameTranslationExists = true;
+									break;
+								}
+							}
+							if (!sameTranslationExists) {
+								slots.add(slotType);
+							}
+							Multimap<Holder<Attribute>, AttributeModifier> map = TrinketModifiers.get(self, ref, player);
+
+							if (defaultModifier == null) {
+								defaultModifier = map;
+							} else if (allModifiersSame) {
+								allModifiersSame = areMapsEqual(defaultModifier, map);
+							}
+
+							boolean duplicate = false;
+							for (Map.Entry<SlotType, Multimap<Holder<Attribute>, AttributeModifier>> entry : modifiers.entrySet()) {
+								if (entry.getKey().getTranslation().getString().equals(slotType.getTranslation().getString())) {
+									if (areMapsEqual(entry.getValue(), map)) {
+										duplicate = true;
+										break;
+									}
+								}
+							}
+
+							if (!duplicate) {
+								modifiers.put(slotType, map);
+							}
+							continue outer;
+						} else if (canInsert) {
+							anywhereButHidden = true;
+						}
+					}
+					if (!anywhereButHidden) {
+						canEquipAnywhere = false;
+					}
+				}
+			}
+
+			if (canEquipAnywhere && slotCount > 1) {
+				textConsumer.accept(Component.translatable("trinkets.tooltip.slots.any").withStyle(ChatFormatting.GRAY));
+			} else if (slots.size() > 1) {
+				textConsumer.accept(Component.translatable("trinkets.tooltip.slots.list").withStyle(ChatFormatting.GRAY));
+				for (SlotType slotType : slots) {
+					textConsumer.accept(slotType.getTranslation().withStyle(ChatFormatting.BLUE));
+				}
+			} else if (slots.size() == 1) {
+				// Should only run once
+				for (SlotType slotType : slots) {
+					textConsumer.accept(Component.translatable("trinkets.tooltip.slots.single",
+								slotType.getTranslation().withStyle(ChatFormatting.BLUE)).withStyle(ChatFormatting.GRAY));
+				}
+			}
+
+			if (!modifiers.isEmpty() && showAttributeTooltip) {
+				if (allModifiersSame) {
+					if (defaultModifier != null && !defaultModifier.isEmpty()) {
+						textConsumer.accept(Component.translatable("trinkets.tooltip.attributes.all").withStyle(ChatFormatting.GRAY));
+						addAttributes(textConsumer, defaultModifier);
+					}
+				} else {
+					for (Map.Entry<SlotType, Multimap<Holder<Attribute>, AttributeModifier>> entry : modifiers.entrySet()) {
+						textConsumer.accept(Component.translatable("trinkets.tooltip.attributes.single",
+								entry.getKey().getTranslation().withStyle(ChatFormatting.BLUE)).withStyle(ChatFormatting.GRAY));
+						addAttributes(textConsumer, entry.getValue());
+					}
+				}
+			}
+		});
+	}
+
+	@Unique
+	private void addAttributes(Consumer<Component> textConsumer, Multimap<Holder<Attribute>, AttributeModifier> map) {
+		if (!map.isEmpty()) {
+			for (Map.Entry<Holder<Attribute>, AttributeModifier> entry : map.entries()) {
+				Holder<Attribute> attribute = entry.getKey();
+				AttributeModifier modifier = entry.getValue();
+				double g = modifier.amount();
+
+				if (modifier.operation() != AttributeModifier.Operation.ADD_MULTIPLIED_BASE && modifier.operation() != AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL) {
+					if (entry.getKey().equals(Attributes.KNOCKBACK_RESISTANCE)) {
+						g *= 10.0D;
+					}
+				} else {
+					g *= 100.0D;
+				}
+
+				Component text = Component.translatable(attribute.value().getDescriptionId());
+				if (attribute.isBound() && attribute.value() instanceof SlotAttributes.SlotEntityAttribute) {
+					text = Component.translatable("trinkets.tooltip.attributes.slots", text);
+				}
+				if (g > 0.0D) {
+					textConsumer.accept(Component.translatable("attribute.modifier.plus." + modifier.operation().id(),
+							ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(g), text).withStyle(ChatFormatting.BLUE));
+				} else if (g < 0.0D) {
+					g *= -1.0D;
+					textConsumer.accept(Component.translatable("attribute.modifier.take." + modifier.operation().id(),
+							ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(g), text).withStyle(ChatFormatting.RED));
+				}
+			}
+		}
+	}
+
+	// `equals` doesn't test thoroughly
+	@Unique
+	private boolean areMapsEqual(Multimap<Holder<Attribute>, AttributeModifier> map1, Multimap<Holder<Attribute>, AttributeModifier> map2) {
+		if (map1.size() != map2.size()) {
+			return false;
+		} else {
+			for (Holder<Attribute> attribute : map1.keySet()) {
+				if (!map2.containsKey(attribute)) {
+					return false;
+				}
+
+				Collection<AttributeModifier> col1 = map1.get(attribute);
+				Collection<AttributeModifier> col2 = map2.get(attribute);
+
+				if (col1.size() != col2.size()) {
+					return false;
+				} else {
+					Iterator<AttributeModifier> iter = col2.iterator();
+
+					for (AttributeModifier modifier : col1) {
+						AttributeModifier eam = iter.next();
+
+						//we can't check identifiers. EAMs will have slot-specific identifiers so fail total equality by nature.
+						if (!modifier.operation().equals(eam.operation())) {
+							return false;
+						}
+						if (modifier.amount() != eam.amount()) {
+							return false;
+						}
+					}
+				}
+			}
+		}
+		return true;
+	}
+}===== ./LivingEntityMixin.java
+package dev.emi.trinkets.mixin;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+
+import com.google.common.collect.HashMultimap;
+import com.google.common.collect.Multimap;
+import com.google.common.collect.Sets;
+
+import dev.emi.trinkets.TrinketModifiers;
+import dev.emi.trinkets.api.SlotAttributes;
+import dev.emi.trinkets.api.SlotReference;
+import dev.emi.trinkets.api.SlotType;
+import dev.emi.trinkets.api.Trinket;
+import dev.emi.trinkets.api.TrinketComponent;
+import dev.emi.trinkets.api.TrinketInventory;
+import dev.emi.trinkets.api.TrinketsApi;
+import dev.emi.trinkets.api.event.TrinketEquipCallback;
+import dev.emi.trinkets.api.event.TrinketUnequipCallback;
+import dev.emi.trinkets.payload.SyncInventoryPayload;
+import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.core.Holder;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.server.level.ServerLevel;
+import com.mojang.datafixers.util.Pair;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+import dev.emi.trinkets.TrinketPlayerScreenHandler;
+import dev.emi.trinkets.api.SlotAttributes.SlotEntityAttribute;
+import dev.emi.trinkets.api.TrinketEnums.DropRule;
+import dev.emi.trinkets.api.event.TrinketDropCallback;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeMap;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.util.Prediction;
+import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.Level;
+
+/**
+ * Trinket dropping on death, trinket EAMs, and trinket equip/unequip calls
+ *
+ * @author Emi
+ */
+@Mixin(LivingEntity.class)
+public abstract class LivingEntityMixin extends Entity {
+	@Unique
+	private final Map<String, ItemStack> lastEquippedTrinkets = new HashMap<>();
+
+	@Shadow
+	public abstract AttributeMap getAttributes();
+
+	private LivingEntityMixin() {
+		super(null, null);
+	}
+
+	@Inject(at = @At("HEAD"), method = "canFreeze", cancellable = true)
+	private void canFreeze(CallbackInfoReturnable<Boolean> cir) {
+        Optional<TrinketComponent> component = TrinketsApi.getTrinketComponent((LivingEntity) (Object) this);
+		if (component.isPresent()) {
+			for (Pair<SlotReference, ItemStack> equipped : component.get().getAllEquipped()) {
+				if (equipped.getSecond().is(ItemTags.FREEZE_IMMUNE_WEARABLES)) {
+					cir.setReturnValue(false);
+					break;
+				}
+			}
+		}
+	}
+
+	@Inject(at = @At("TAIL"), method = "dropInventory")
+	private void dropInventory(ServerLevel world, CallbackInfo info) {
+		LivingEntity entity = (LivingEntity) (Object) this;
+
+		boolean keepInv = world.getGameRules().get(GameRules.KEEP_INVENTORY);
+		TrinketsApi.getTrinketComponent(entity).ifPresent(trinkets -> trinkets.forEach((ref, stack) -> {
+			if (stack.isEmpty()) {
+				return;
+			}
+
+			DropRule dropRule = TrinketsApi.getTrinket(stack.getItem()).getDropRule(stack, ref, entity);
+
+			dropRule = TrinketDropCallback.EVENT.invoker().drop(dropRule, stack, ref, entity);
+
+			TrinketInventory inventory = ref.inventory();
+
+			if (dropRule == DropRule.DEFAULT) {
+				dropRule = inventory.getSlotType().getDropRule();
+			}
+
+			if (dropRule == DropRule.DEFAULT) {
+				if (keepInv && entity.getType() == EntityTypes.PLAYER) {
+					dropRule = DropRule.KEEP;
+				} else {
+					if (EnchantmentHelper.has(stack, EnchantmentEffectComponents.PREVENT_EQUIPMENT_DROP)) {
+						dropRule = DropRule.DESTROY;
+					} else {
+						dropRule = DropRule.DROP;
+					}
+				}
+			}
+
+			switch (dropRule) {
+				case DROP:
+					dropFromEntity(stack);
+					// Fallthrough
+				case DESTROY:
+					inventory.setStack(ref.index(), ItemStack.EMPTY);
+					break;
+				default:
+					break;
+			}
+		}));
+	}
+
+	@Unique
+	private void dropFromEntity(ItemStack stack) {
+		// Mimic player drop behavior for only players
+		if (((Entity) this) instanceof Player player) {
+			ItemEntity entity = player.drop(stack, true, Prediction.SERVER_ONLY);
+		} else if (this.level() instanceof ServerLevel serverWorld) {
+			ItemEntity entity = spawnAtLocation(serverWorld, stack);
+		}
+	}
+
+	@Inject(at = @At("TAIL"), method = "tick")
+	private void tick(CallbackInfo info) {
+		LivingEntity entity = (LivingEntity) (Object) this;
+		if (entity.isRemoved()) {
+			return;
+		}
+		TrinketsApi.getTrinketComponent(entity).ifPresent(trinkets -> {
+			Map<String, ItemStack> newlyEquippedTrinkets = new HashMap<>();
+			Map<String, ItemStack> contentUpdates = new HashMap<>();
+			trinkets.forEach((ref, stack) -> {
+				TrinketInventory inventory = ref.inventory();
+				SlotType slotType = inventory.getSlotType();
+				int index = ref.index();
+				ItemStack oldStack = getOldStack(slotType, index);
+				ItemStack newStack = inventory.getStack(index);
+				ItemStack newStackCopy = newStack.copy();
+				String newRef = slotType.getGroup() + "/" + slotType.getName() + "/" + index;
+
+				if (!ItemStack.matches(newStack, oldStack)) {
+
+					TrinketsApi.getTrinket(oldStack.getItem()).onUnequip(oldStack, ref, entity);
+					TrinketUnequipCallback.EVENT.invoker().onUnequip(oldStack, ref, entity);
+					TrinketsApi.getTrinket(newStack.getItem()).onEquip(newStack, ref, entity);
+					TrinketEquipCallback.EVENT.invoker().onEquip(newStack, ref, entity);
+
+					Level world = this.level();
+					if (!world.isClientSide()) {
+						contentUpdates.put(newRef, newStackCopy);
+
+						if (!oldStack.isEmpty()) {
+							Multimap<Holder<Attribute>, AttributeModifier> map = TrinketModifiers.get(oldStack, ref, entity);
+							Multimap<String, AttributeModifier> slotMap = HashMultimap.create();
+							Set<Holder<Attribute>> toRemove = Sets.newHashSet();
+							for (Holder<Attribute> attr : map.keySet()) {
+								if (attr.isBound() && attr.value() instanceof SlotEntityAttribute slotAttr) {
+									slotMap.putAll(slotAttr.slot, map.get(attr));
+									toRemove.add(attr);
+								}
+							}
+							for (Holder<Attribute> attr : toRemove) {
+								map.removeAll(attr);
+							}
+							//this.getAttributes().removeModifiers(map);
+							map.asMap().forEach((attribute, modifiers) -> {
+								AttributeInstance entityAttributeInstance = this.getAttributes().getInstance(attribute);
+								if (entityAttributeInstance != null) {
+									modifiers.forEach(modifier -> entityAttributeInstance.removeModifier(modifier.id()));
+								}
+							});
+
+							trinkets.removeModifiers(slotMap);
+						}
+
+						if (!newStack.isEmpty()) {
+							Multimap<Holder<Attribute>, AttributeModifier> map = TrinketModifiers.get(newStack, ref, entity);
+							Multimap<String, AttributeModifier> slotMap = HashMultimap.create();
+							Set<Holder<Attribute>> toRemove = Sets.newHashSet();
+							for (Holder<Attribute> attr : map.keySet()) {
+								if (attr.isBound() && attr.value() instanceof SlotEntityAttribute slotAttr) {
+									slotMap.putAll(slotAttr.slot, map.get(attr));
+									toRemove.add(attr);
+								}
+							}
+							for (Holder<Attribute> attr : toRemove) {
+								map.removeAll(attr);
+							}
+							//this.getAttributes().addTemporaryModifiers(map);
+							map.forEach((attribute, attributeModifier) -> {
+								AttributeInstance entityAttributeInstance = this.getAttributes().getInstance(attribute);
+								if (entityAttributeInstance != null) {
+									entityAttributeInstance.removeModifier(attributeModifier.id());
+									entityAttributeInstance.addTransientModifier(attributeModifier);
+								}
+
+							});
+							trinkets.addTemporaryModifiers(slotMap);
+						}
+					}
+				}
+				TrinketsApi.getTrinket(newStack.getItem()).tick(newStack, ref, entity);
+				ItemStack tickedStack = inventory.getStack(index);
+				// Avoid calling equip/unequip on stacks that mutate themselves
+				if (tickedStack.getItem() == newStackCopy.getItem()) {
+					newlyEquippedTrinkets.put(newRef, tickedStack.copy());
+				} else {
+					newlyEquippedTrinkets.put(newRef, newStackCopy);
+				}
+			});
+
+			Level world = this.level();
+			if (!world.isClientSide()) {
+				Set<TrinketInventory> inventoriesToSend = trinkets.getTrackingUpdates();
+
+				if (!contentUpdates.isEmpty() || !inventoriesToSend.isEmpty()) {
+                    Map<String, CompoundTag> map = new HashMap<>();
+
+					for (TrinketInventory trinketInventory : inventoriesToSend) {
+						map.put(trinketInventory.getSlotType().getId(), trinketInventory.getSyncTag());
+					}
+                    SyncInventoryPayload packet = new SyncInventoryPayload(this.getId(), contentUpdates, map);
+
+					for (ServerPlayer player : PlayerLookup.tracking(entity)) {
+						ServerPlayNetworking.send(player, packet);
+					}
+
+					if (entity instanceof ServerPlayer serverPlayer) {
+						ServerPlayNetworking.send(serverPlayer, packet);
+
+						if (!inventoriesToSend.isEmpty()) {
+							((TrinketPlayerScreenHandler) serverPlayer.inventoryMenu).trinkets$updateTrinketSlots(false);
+						}
+					}
+
+					inventoriesToSend.clear();
+				}
+			}
+
+			lastEquippedTrinkets.clear();
+			lastEquippedTrinkets.putAll(newlyEquippedTrinkets);
+		});
+	}
+
+	@Unique
+	private ItemStack getOldStack(SlotType type, int index) {
+		return lastEquippedTrinkets.getOrDefault(type.getGroup() + "/" + type.getName() + "/" + index, ItemStack.EMPTY);
+	}
+}===== ./LivingEntityRendererMixin.java
+package dev.emi.trinkets.mixin;
+
+import dev.emi.trinkets.TrinketEntityRenderState;
+import dev.emi.trinkets.TrinketFeatureRenderer;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.world.entity.LivingEntity;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.gen.Invoker;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+/**
+ * Adds the trinket feature renderer to the list of living entity features
+ *
+ * @author C4
+ * @author powerboat9
+ */
+@Environment(EnvType.CLIENT)
+@Mixin(LivingEntityRenderer.class)
+public abstract class LivingEntityRendererMixin {
+    @Invoker("addFeature")
+    public abstract boolean invokeAddFeature(RenderLayer<?, ?> feature);
+
+	@Inject(at = @At("RETURN"), method = "<init>")
+	public void init(EntityRendererProvider.Context ctx, EntityModel<?> model, float shadowRadius, CallbackInfo info) {
+        this.invokeAddFeature(new TrinketFeatureRenderer<>((RenderLayerParent) (Object) this));
+	}
+
+    @Inject(method = "updateRenderState(Lnet/minecraft/entity/LivingEntity;Lnet/minecraft/client/render/entity/state/LivingEntityRenderState;F)V", at = @At("TAIL"))
+    private void updateTrinketsRenderState(LivingEntity livingEntity, LivingEntityRenderState livingEntityRenderState, float f, CallbackInfo ci) {
+        var state = (TrinketEntityRenderState) livingEntityRenderState;
+        TrinketFeatureRenderer.update(livingEntity, livingEntityRenderState, f, state);
+    }
+}
+===== ./LivingEntityStateRenderMixin.java
+package dev.emi.trinkets.mixin;
+
+import dev.emi.trinkets.TrinketEntityRenderState;
+import dev.emi.trinkets.api.SlotReference;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.world.item.ItemStack;
+import com.mojang.datafixers.util.Pair;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+
+import java.util.List;
+
+@Environment(EnvType.CLIENT)
+@Mixin(LivingEntityRenderState.class)
+public class LivingEntityStateRenderMixin implements TrinketEntityRenderState {
+
+    @Unique
+    private List<Pair<ItemStack, SlotReference>> trinketsState;
+
+    @Override
+    public void trinkets$setState(List<Pair<ItemStack, SlotReference>> items) {
+        this.trinketsState = items;
+    }
+
+    @Override
+    public List<Pair<ItemStack, SlotReference>> trinkets$getState() {
+        return this.trinketsState;
+    }
+}
+===== ./PlayerManagerMixin.java
+package dev.emi.trinkets.mixin;
+
+
+import com.llamalad7.mixinextras.sugar.Local;
+import dev.emi.trinkets.TrinketPlayerScreenHandler;
+import dev.emi.trinkets.api.TrinketInventory;
+import dev.emi.trinkets.api.TrinketsApi;
+import dev.emi.trinkets.data.EntitySlotLoader;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
+
+import dev.emi.trinkets.payload.SyncInventoryPayload;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.Connection;
+import net.minecraft.server.players.PlayerList;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.level.ServerPlayer;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+/**
+ * Syncs slot data to player's client on login
+ *
+ * @author C4
+ */
+@Mixin(PlayerList.class)
+public abstract class PlayerManagerMixin {
+
+	@Inject(at = @At(value = "INVOKE", target = "Lnet/minecraft/server/network/ServerPlayer;onSpawn()V"), method = "onPlayerConnect")
+	private void onPlayerConnect(Connection connection, ServerPlayer player, CommonListenerCookie clientData, CallbackInfo ci) {
+		EntitySlotLoader.SERVER.sync(player);
+		((TrinketPlayerScreenHandler) player.inventoryMenu).trinkets$updateTrinketSlots(false);
+		TrinketsApi.getTrinketComponent(player).ifPresent(trinkets -> {
+			Map<String, CompoundTag> tag = new HashMap<>();
+			Set<TrinketInventory> inventoriesToSend = trinkets.getTrackingUpdates();
+
+			for (TrinketInventory trinketInventory : inventoriesToSend) {
+				tag.put(trinketInventory.getSlotType().getId(), trinketInventory.getSyncTag());
+			}
+			ServerPlayNetworking.send(player, new SyncInventoryPayload(player.getId(), Map.of(), tag));
+			inventoriesToSend.clear();
+		});
+	}
+
+	@Inject(at = @At(value = "INVOKE", target = "Lnet/minecraft/server/network/ServerPlayer;onSpawn()V"), method = "respawnPlayer")
+	private void onPlayerRespawn(ServerPlayer player, boolean alive, Entity.RemovalReason removalReason, CallbackInfoReturnable<ServerPlayer> cir, @Local(ordinal = 1) ServerPlayer newServerPlayer) {
+		((TrinketPlayerScreenHandler) newServerPlayer.inventoryMenu).trinkets$updateTrinketSlots(true);
+	}
+}===== ./PlayerScreenHandlerMixin.java
+package dev.emi.trinkets.mixin;
+
+import com.google.common.collect.ImmutableList;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+import dev.emi.trinkets.Point;
+import dev.emi.trinkets.SurvivalTrinketSlot;
+import dev.emi.trinkets.TrinketPlayerScreenHandler;
+import dev.emi.trinkets.TrinketsClient;
+import dev.emi.trinkets.api.SlotGroup;
+import dev.emi.trinkets.api.SlotReference;
+import dev.emi.trinkets.api.SlotType;
+import dev.emi.trinkets.api.TrinketComponent;
+import dev.emi.trinkets.api.TrinketInventory;
+import dev.emi.trinkets.api.TrinketsApi;
+import dev.emi.trinkets.mixin.accessor.ScreenHandlerAccessor;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.level.Level;
+
+/**
+ * Adds trinket slots to the player's screen handler
+ *
+ * @author Emi
+ */
+@Mixin(InventoryMenu.class)
+public abstract class PlayerScreenHandlerMixin extends AbstractContainerMenu implements TrinketPlayerScreenHandler {
+	@Shadow @Final
+	private Player owner;
+
+	@Unique
+	private final Map<SlotGroup, Integer> groupNums = new HashMap<>();
+	@Unique
+	private final Map<SlotGroup, Point> groupPos = new HashMap<>();
+	@Unique
+	private final Map<SlotGroup, List<Point>> slotHeights = new HashMap<>();
+	@Unique
+	private final Map<SlotGroup, List<SlotType>> slotTypes = new HashMap<>();
+	@Unique
+	private final Map<SlotGroup, Integer> slotWidths = new HashMap<>();
+	@Unique
+	private int trinketSlotStart = 0;
+	@Unique
+	private int trinketSlotEnd = 0;
+	@Unique
+	private int groupCount = 0;
+	@Unique
+	private Inventory inventory;
+
+	private PlayerScreenHandlerMixin() {
+		super(null, 0);
+	}
+
+	@Inject(at = @At("RETURN"), method = "<init>")
+	private void init(Inventory playerInv, boolean onServer, Player owner, CallbackInfo info) {
+		this.inventory = playerInv;
+		trinkets$updateTrinketSlots(true);
+	}
+
+	@Override
+	public void trinkets$updateTrinketSlots(boolean slotsChanged) {
+		TrinketsApi.getTrinketComponent(owner).ifPresent(trinkets -> {
+			if (slotsChanged) {
+				trinkets.update();
+			}
+			Map<String, SlotGroup> groups = trinkets.getGroups();
+			groupPos.clear();
+			while (trinketSlotStart < trinketSlotEnd) {
+				slots.remove(trinketSlotStart);
+				((ScreenHandlerAccessor) (this)).getTrackedStacks().remove(trinketSlotStart);
+				((ScreenHandlerAccessor) (this)).getTrackedSlots().remove(trinketSlotStart);
+				trinketSlotEnd--;
+			}
+
+			int groupNum = 1; // Start at 1 because offhand exists
+
+			for (SlotGroup group : groups.values().stream().sorted(Comparator.comparing(SlotGroup::getOrder)).toList()) {
+				if (!hasSlots(trinkets, group)) {
+					continue;
+				}
+				int id = group.getSlotId();
+				if (id != -1) {
+					if (this.slots.size() > id) {
+						Slot slot = this.slots.get(id);
+						if (!(slot instanceof SurvivalTrinketSlot)) {
+							groupPos.put(group, new Point(slot.x, slot.y));
+							groupNums.put(group, -id);
+						}
+					}
+				} else {
+					int x = 77;
+					int y;
+					if (groupNum >= 4) {
+						x = 4 - (groupNum / 4) * 18;
+						y = 8 + (groupNum % 4) * 18;
+					} else {
+						y = 62 - groupNum * 18;
+					}
+					groupPos.put(group, new Point(x, y));
+					groupNums.put(group, groupNum);
+					groupNum++;
+				}
+			}
+			groupCount = Math.max(0, groupNum - 4);
+			trinketSlotStart = slots.size();
+			slotWidths.clear();
+			slotHeights.clear();
+			slotTypes.clear();
+			for (Map.Entry<String, Map<String, TrinketInventory>> entry : trinkets.getInventory().entrySet()) {
+				String groupId = entry.getKey();
+				SlotGroup group = groups.get(groupId);
+				int groupOffset = 1;
+
+				if (group.getSlotId() != -1) {
+					groupOffset++;
+				}
+				int width = 0;
+				Point pos = trinkets$getGroupPos(group);
+				if (pos == null) {
+					continue;
+				}
+				for (Map.Entry<String, TrinketInventory> slot : entry.getValue().entrySet().stream().sorted((a, b) ->
+						Integer.compare(a.getValue().getSlotType().getOrder(), b.getValue().getSlotType().getOrder())).toList()) {
+					TrinketInventory stacks = slot.getValue();
+					if (stacks.size() == 0) {
+						continue;
+					}
+					int slotOffset = 1;
+					int x = (int) ((groupOffset / 2) * 18 * Math.pow(-1, groupOffset));
+					slotHeights.computeIfAbsent(group, (k) -> new ArrayList<>()).add(new Point(x, stacks.size()));
+					slotTypes.computeIfAbsent(group, (k) -> new ArrayList<>()).add(stacks.getSlotType());
+					for (int i = 0; i < stacks.size(); i++) {
+						int y = (int) (pos.y() + (slotOffset / 2) * 18 * Math.pow(-1, slotOffset));
+						this.addSlot(new SurvivalTrinketSlot(stacks, i, x + pos.x(), y, group, stacks.getSlotType(), i, groupOffset == 1 && i == 0));
+						slotOffset++;
+					}
+					groupOffset++;
+					width++;
+				}
+				slotWidths.put(group, width);
+			}
+
+			trinketSlotEnd = slots.size();
+		});
+	}
+
+	@Unique
+	private boolean hasSlots(TrinketComponent comp, SlotGroup group) {
+		for (TrinketInventory inv : comp.getInventory().get(group.getName()).values()) {
+			if (inv.size() > 0) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	@Override
+	public int trinkets$getGroupNum(SlotGroup group) {
+		return groupNums.getOrDefault(group, 0);
+	}
+
+	@Nullable
+	@Override
+	public Point trinkets$getGroupPos(SlotGroup group) {
+		return groupPos.get(group);
+	}
+
+	@NotNull
+	@Override
+	public List<Point> trinkets$getSlotHeights(SlotGroup group) {
+		return slotHeights.getOrDefault(group, ImmutableList.of());
+	}
+
+	@Nullable
+	@Override
+	public Point trinkets$getSlotHeight(SlotGroup group, int i) {
+		List<Point> points = this.trinkets$getSlotHeights(group);
+		return i < points.size() ? points.get(i) : null;
+	}
+
+	@NotNull
+	@Override
+	public List<SlotType> trinkets$getSlotTypes(SlotGroup group) {
+		return slotTypes.getOrDefault(group, ImmutableList.of());
+	}
+
+	@Override
+	public int trinkets$getSlotWidth(SlotGroup group) {
+		return slotWidths.getOrDefault(group, 0);
+	}
+
+	@Override
+	public int trinkets$getGroupCount() {
+		return groupCount;
+	}
+
+	@Override
+	public int trinkets$getTrinketSlotStart() {
+		return trinketSlotStart;
+	}
+
+	@Override
+	public int trinkets$getTrinketSlotEnd() {
+		return trinketSlotEnd;
+	}
+
+	@Inject(at = @At("HEAD"), method = "onClosed")
+	private void onClosed(Player player, CallbackInfo info) {
+		Level world = player.level();
+		if (world.isClientSide()) {
+			TrinketsClient.activeGroup = null;
+			TrinketsClient.activeType = null;
+			TrinketsClient.quickMoveGroup = null;
+		}
+	}
+
+	@Inject(at = @At("HEAD"), method = "quickMove", cancellable = true)
+	private void quickMove(Player player, int index, CallbackInfoReturnable<ItemStack> info) {
+		Slot slot = slots.get(index);
+
+		if (slot.hasItem()) {
+			ItemStack stack = slot.getItem();
+			if (index >= trinketSlotStart && index < trinketSlotEnd) {
+				if (!this.moveItemStackTo(stack, 9, 45, false)) {
+					info.setReturnValue(ItemStack.EMPTY);
+				} else {
+					info.setReturnValue(stack);
+				}
+			} else if (index >= 9 && index < 45) {
+				TrinketsApi.getTrinketComponent(player).ifPresent(trinkets -> {
+						for (int i = trinketSlotStart; i < trinketSlotEnd; i++) {
+							Slot s = slots.get(i);
+							if (!(s instanceof SurvivalTrinketSlot) || !s.mayPlace(stack)) {
+								continue;
+							}
+
+							SurvivalTrinketSlot ts = (SurvivalTrinketSlot) s;
+							SlotType type = ts.getType();
+							SlotReference ref = new SlotReference((TrinketInventory) ts.container, ts.getContainerSlot());
+
+							boolean res = TrinketsApi.evaluatePredicateSet(type.getQuickMovePredicates(), stack, ref, player);
+
+							if (res) {
+								if (this.moveItemStackTo(stack, i, i + 1, false)) {
+									Level world = player.level();
+									if (world.isClientSide()) {
+										TrinketsClient.quickMoveTimer = 20;
+										TrinketsClient.quickMoveGroup = TrinketsApi.getPlayerSlots(this.owner).get(type.getGroup());
+										if (ref.index() > 0) {
+											TrinketsClient.quickMoveType = type;
+										} else {
+											TrinketsClient.quickMoveType = null;
+										}
+									}
+								}
+							}
+						}
+					}
+				);
+			}
+		}
+	}
+}===== ./RecipeBookScreenMixin.java
+package dev.emi.trinkets.mixin;
+
+import dev.emi.trinkets.TrinketScreenManager;
+import net.minecraft.client.gui.screens.inventory.AbstractRecipeBookScreen;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+@Mixin(AbstractRecipeBookScreen.class)
+public class RecipeBookScreenMixin {
+    @Inject(at = @At("HEAD"), method = "isClickOutsideBounds", cancellable = true)
+    private void isClickOutsideBounds(double mouseX, double mouseY, int left, int top, int button, CallbackInfoReturnable<Boolean> info) {
+        if (TrinketScreenManager.isClickInsideTrinketBounds(mouseX, mouseY)) {
+            info.setReturnValue(false);
+        }
+    }
+}
+===== ./ServerPlayNetworkHandlerMixin.java
+package dev.emi.trinkets.mixin;
+
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.Constant;
+import org.spongepowered.asm.mixin.injection.ModifyConstant;
+
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.server.level.ServerPlayer;
+
+/**
+ * Allows mutation of trinket slots (and all other valid slots) in the creative inventory
+ * 
+ * @author Emi
+ */
+@Mixin(ServerGamePacketListenerImpl.class)
+public class ServerPlayNetworkHandlerMixin {
+	@Shadow
+	public ServerPlayer player;
+	
+	@ModifyConstant(method = "onCreativeInventoryAction", constant = @Constant(intValue = 45))
+	public int modifyCreativeSlotMax(int value) {
+		return player.inventoryMenu.slots.size();
+	}
+}
+===== ./accessor/CreativeSlotAccessor.java
+package dev.emi.trinkets.mixin.accessor;
+
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.gen.Accessor;
+
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen.SlotWrapper;
+import net.minecraft.world.inventory.Slot;
+
+/**
+ * You'll access widen this into being accessible but won't make its field accessible? Yes.
+ */
+@Mixin(SlotWrapper.class)
+public interface CreativeSlotAccessor {
+	
+	@Accessor("target")
+	public Slot getSlot();
+}
+===== ./accessor/LivingEntityAccessor.java
+package dev.emi.trinkets.mixin.accessor;
+
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.gen.Invoker;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+
+@Environment(EnvType.CLIENT)
+@Mixin(LivingEntity.class)
+public interface LivingEntityAccessor {
+	
+	@Invoker("playEquipmentBreakEffects")
+	public void invokePlayEquipmentBreakEffects(ItemStack stack);
+}
+===== ./accessor/RecipeBookScreenAccessor.java
+package dev.emi.trinkets.mixin.accessor;
+
+import net.minecraft.client.gui.screens.inventory.AbstractRecipeBookScreen;
+import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.gen.Accessor;
+
+@Mixin(AbstractRecipeBookScreen.class)
+public interface RecipeBookScreenAccessor {
+
+	@Accessor("recipeBookComponent")
+	RecipeBookComponent<?> getRecipeBook();
+}
+===== ./accessor/ScreenHandlerAccessor.java
+package dev.emi.trinkets.mixin.accessor;
+
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.RemoteSlot;
+import net.minecraft.core.NonNullList;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.gen.Accessor;
+
+@Mixin(AbstractContainerMenu.class)
+public interface ScreenHandlerAccessor {
+
+    @Accessor("lastSlots")
+    NonNullList<ItemStack> getTrackedStacks();
+
+    @Accessor("remoteSlots")
+    NonNullList<RemoteSlot> getTrackedSlots();
+}
+===== ./datafixer/Schema1460Mixin.java
+package dev.emi.trinkets.mixin.datafixer;
+
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.datafixers.types.templates.TypeTemplate;
+import net.minecraft.util.datafix.fixes.References;
+import net.minecraft.util.datafix.schemas.V1460;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+import java.util.Map;
+import java.util.function.Supplier;
+
+/**
+ * This is main schema where Minecraft defines most post-flattening data formats.
+ * Trinkets injects here adding support for basic datafixing in case of other mods supporting it or just general vanilla nbt
+ * format changes.
+ *
+ * @author Patbox
+ */
+@Mixin(V1460.class)
+public class Schema1460Mixin {
+	@Unique
+	private static Schema schema;
+
+	/*
+	 * We need to capture schema, so it is available in lambda mixins
+	 */
+	@Inject(method = "registerTypes", at = @At("HEAD"))
+	private void captureSchema(Schema schemax, Map<String, Supplier<TypeTemplate>> entityTypes, Map<String, Supplier<TypeTemplate>> blockEntityTypes, CallbackInfo ci) {
+		schema = schemax;
+	}
+
+	/*
+	 * Inject trinket's schema into player data definition (method_5260) and generic entity data definition (method_5236)
+	 * Optionals are ignored if it doesn't fit data definitions.
+	 */
+	@ModifyReturnValue(method = {"method_5260", "method_5236"}, at = @At("RETURN"))
+	private static TypeTemplate attachTrinketFixer(TypeTemplate original) {
+		// Add schema for trinkets to existing datafixers
+		return DSL.allWithRemainder(
+				// cardinal_components might not exist, so add it as an optional field.
+				DSL.optional(DSL.field("cardinal_components",
+						// trinkets:trinkets might not exist, so add it as an optional field.
+						DSL.optionalFields("trinkets:trinkets",
+								// Define it as (optional) compound list / map (Map<String, Further Definition>). Keys are slot groups.
+								DSL.optional(DSL.compoundList(
+										// Define it as (optional) compound list / map (Map<String, Further Definition>). Keys are slot types.
+										DSL.optional(DSL.compoundList(
+												// Define optional Items field, which is an optional list of ITEM_STACK. Other data is just copied over.
+												DSL.optionalFields("Items", DSL.list(References.ITEM_STACK.in(schema)))
+										))
+								))
+						)
+				)), original
+		);
+	}
+}

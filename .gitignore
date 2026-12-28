@@ -1,0 +1,37 @@
+# Python bytecode cache
+__pycache__/
+*.py[cod]
+
+# Gradle build outputs
+/.gradle/
+/work/
+/out/
+
+# Cache — contains third-party mod source and JARs not for redistribution
+/cache/
+
+# Minecraft game assets — cannot be legally redistributed
+/database/extracted/
+
+# Mod source code — third-party mods, not part of MCPort tool itself
+/ports/
+
+# Build detailed log (per-run artifact)
+build_detailed.log
+
+# OS generated
+.DS_Store
+Linux/*
+
+# Report per-mod subdirectories (these are run artifacts, not source)
+# But keep the top-level reports/ for verification evidence — see below
+
+# JAR files — not redistributable
+*.jar
+!database/mcindex_26.3.json
+!database/port_ledger.json
+!database/mappings/yarn_to_mojang_1.21.5.json
+!database/mappings/yarn_to_mojang_members_1.21.5.json
+
+# Mixinverify cache
+cache/javap_26.3/

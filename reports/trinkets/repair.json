@@ -1,0 +1,2239 @@
+{
+  "mod": "trinkets",
+  "rounds": [
+    {
+      "round": 1,
+      "exit": 1,
+      "errors": 456,
+      "fixes": 71,
+      "unresolved": 157,
+      "unresolved_kinds": {
+        "cannot find symbol (method)": 59,
+        "cannot find symbol (variable)": 26,
+        "method does not override or implement a method from a supertype": 19,
+        "invalid method reference": 9,
+        "isClientSide has private access in Level": 6,
+        "incompatible types": 6,
+        "method getString in class CompoundTag cannot be applied to given types": 5,
+        "method getInt in class CompoundTag cannot be applied to given types;": 4,
+        "cannot find symbol (class)": 3,
+        "method put in class CompoundTag cannot be applied to given types;": 3,
+        "method get in class CompoundTag cannot be applied to given types;": 3,
+        "TrinketInventory is not abstract and does not override abstract method": 1,
+        "TrinketFeatureRenderer is not abstract and does not override abstract ": 1,
+        "method createItemStack in record ItemInput cannot be applied to given ": 1,
+        "cannot access class_1297": 1,
+        "cannot access class_1657": 1,
+        "SyncSlotsPayload is not abstract and does not override abstract method": 1,
+        "SyncInventoryPayload is not abstract and does not override abstract me": 1,
+        "BreakPayload is not abstract and does not override abstract method typ": 1,
+        "LivingEntityTrinketComponent is not abstract and does not override abs": 1,
+        "method of in class NonNullList<E#2> cannot be applied to given types;": 1,
+        "method makeSound in class LivingEntity cannot be applied to given type": 1,
+        "cannot access class_2960": 1,
+        "cannot access class_437": 1,
+        "method addExclusionArea in interface EmiRegistry cannot be applied to ": 1
+      },
+      "sample_fixes": [
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/SurvivalTrinketSlot.java",
+          "line": 59,
+          "old": "isOpen",
+          "new": "isVisible",
+          "owner": "net/minecraft/client/gui/screens/recipebook/RecipeBookComponent",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/SlotType.java",
+          "line": 91,
+          "old": "of",
+          "new": "valueOf",
+          "owner": "net/minecraft/nbt/StringTag",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/SlotType.java",
+          "line": 98,
+          "old": "of",
+          "new": "valueOf",
+          "owner": "net/minecraft/nbt/StringTag",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/SlotType.java",
+          "line": 105,
+          "old": "of",
+          "new": "valueOf",
+          "owner": "net/minecraft/nbt/StringTag",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/SlotType.java",
+          "line": 124,
+          "old": "of",
+          "new": "parse",
+          "owner": "net/minecraft/resources/Identifier",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/SlotType.java",
+          "line": 132,
+          "old": "of",
+          "new": "parse",
+          "owner": "net/minecraft/resources/Identifier",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/SlotType.java",
+          "line": 140,
+          "old": "of",
+          "new": "parse",
+          "owner": "net/minecraft/resources/Identifier",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/TrinketInventory.java",
+          "line": 40,
+          "old": "ofSize",
+          "new": "withSize",
+          "owner": "net/minecraft/core/NonNullList",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/TrinketInventory.java",
+          "line": 164,
+          "old": "value",
+          "new": "amount",
+          "owner": "net/minecraft/world/entity/ai/attributes/AttributeModifier",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/TrinketInventory.java",
+          "line": 169,
+          "old": "value",
+          "new": "amount",
+          "owner": "net/minecraft/world/entity/ai/attributes/AttributeModifier",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/TrinketInventory.java",
+          "line": 173,
+          "old": "value",
+          "new": "amount",
+          "owner": "net/minecraft/world/entity/ai/attributes/AttributeModifier",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/TrinketInventory.java",
+          "line": 178,
+          "old": "ofSize",
+          "new": "withSize",
+          "owner": "net/minecraft/core/NonNullList",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/TrinketScreenManager.java",
+          "line": 19,
+          "old": "of",
+          "new": "fromNamespaceAndPath",
+          "owner": "net/minecraft/resources/Identifier",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-field",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/TrinketsClient.java",
+          "line": 34,
+          "old": "world",
+          "new": "level",
+          "owner": "net/minecraft/client/Minecraft",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-field",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/TrinketsClient.java",
+          "line": 93,
+          "old": "world",
+          "new": "level",
+          "owner": "net/minecraft/client/Minecraft",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/TrinketsMain.java",
+          "line": 67,
+          "old": "of",
+          "new": "fromNamespaceAndPath",
+          "owner": "net/minecraft/resources/Identifier",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/TrinketsNetwork.java",
+          "line": 11,
+          "old": "of",
+          "new": "fromNamespaceAndPath",
+          "owner": "net/minecraft/resources/Identifier",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/TrinketsNetwork.java",
+          "line": 12,
+          "old": "of",
+          "new": "fromNamespaceAndPath",
+          "owner": "net/minecraft/resources/Identifier",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/TrinketsNetwork.java",
+          "line": 13,
+          "old": "of",
+          "new": "fromNamespaceAndPath",
+          "owner": "net/minecraft/resources/Identifier",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/SlotAttributes.java",
+          "line": 22,
+          "old": "of",
+          "new": "direct",
+          "owner": "net/minecraft/core/Holder",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/TrinketsApi.java",
+          "line": 178,
+          "old": "of",
+          "new": "fromNamespaceAndPath",
+          "owner": "net/minecraft/resources/Identifier",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/TrinketsApi.java",
+          "line": 179,
+          "old": "of",
+          "new": "fromNamespaceAndPath",
+          "owner": "net/minecraft/resources/Identifier",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/TrinketsApi.java",
+          "line": 180,
+          "old": "of",
+          "new": "fromNamespaceAndPath",
+          "owner": "net/minecraft/resources/Identifier",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/TrinketsApi.java",
+          "line": 182,
+          "old": "of",
+          "new": "fromNamespaceAndPath",
+          "owner": "net/minecraft/resources/Identifier",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/TrinketsApi.java",
+          "line": 191,
+          "old": "of",
+          "new": "fromNamespaceAndPath",
+          "owner": "net/minecraft/resources/Identifier",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/TrinketsAttributeModifiersComponent.java",
+          "line": 33,
+          "old": "toList",
+          "new": "list",
+          "owner": "net/minecraft/network/codec/ByteBufCodecs",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/TrinketsAttributeModifiersComponent.java",
+          "line": 93,
+          "old": "registryEntry",
+          "new": "holderRegistry",
+          "owner": "net/minecraft/network/codec/ByteBufCodecs",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/client/TrinketRenderer.java",
+          "line": 59,
+          "old": "multiply",
+          "new": "mulPose",
+          "owner": "com/mojang/blaze3d/vertex/PoseStack",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/client/TrinketRenderer.java",
+          "line": 60,
+          "old": "multiply",
+          "new": "mulPose",
+          "owner": "com/mojang/blaze3d/vertex/PoseStack",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/client/TrinketRenderer.java",
+          "line": 66,
+          "old": "multiply",
+          "new": "mulPose",
+          "owner": "com/mojang/blaze3d/vertex/PoseStack",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/client/TrinketRenderer.java",
+          "line": 67,
+          "old": "multiply",
+          "new": "mulPose",
+          "owner": "com/mojang/blaze3d/vertex/PoseStack",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/client/TrinketRenderer.java",
+          "line": 80,
+          "old": "multiply",
+          "new": "mulPose",
+          "owner": "com/mojang/blaze3d/vertex/PoseStack",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-field",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/client/TrinketRenderer.java",
+          "line": 82,
+          "old": "yaw",
+          "new": "yRot",
+          "owner": "net/minecraft/client/model/geom/ModelPart",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-field",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/client/TrinketRenderer.java",
+          "line": 95,
+          "old": "yaw",
+          "new": "yRot",
+          "owner": "net/minecraft/client/model/geom/ModelPart",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-field",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/client/TrinketRenderer.java",
+          "line": 97,
+          "old": "roll",
+          "new": "zRot",
+          "owner": "net/minecraft/client/model/geom/ModelPart",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-field",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/client/TrinketRenderer.java",
+          "line": 98,
+          "old": "yaw",
+          "new": "yRot",
+          "owner": "net/minecraft/client/model/geom/ModelPart",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/client/TrinketRenderer.java",
+          "line": 99,
+          "old": "multiply",
+          "new": "mulPose",
+          "owner": "com/mojang/blaze3d/vertex/PoseStack",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-field",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/client/TrinketRenderer.java",
+          "line": 112,
+          "old": "yaw",
+          "new": "yRot",
+          "owner": "net/minecraft/client/model/geom/ModelPart",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-field",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/client/TrinketRenderer.java",
+          "line": 114,
+          "old": "roll",
+          "new": "zRot",
+          "owner": "net/minecraft/client/model/geom/ModelPart",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-field",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/client/TrinketRenderer.java",
+          "line": 115,
+          "old": "yaw",
+          "new": "yRot",
+          "owner": "net/minecraft/client/model/geom/ModelPart",
+          "callsites": 1
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "exit": 1,
+      "errors": 364,
+      "fixes": 12,
+      "unresolved": 170,
+      "unresolved_kinds": {
+        "cannot find symbol (method)": 62,
+        "cannot find symbol (variable)": 26,
+        "method does not override or implement a method from a supertype": 19,
+        "invalid method reference": 9,
+        "no suitable method found for mulPose(Quaternionf)": 9,
+        "incompatible types": 7,
+        "isClientSide has private access in Level": 6,
+        "method getString in class CompoundTag cannot be applied to given types": 5,
+        "method getInt in class CompoundTag cannot be applied to given types;": 4,
+        "cannot find symbol (class)": 3,
+        "method put in class CompoundTag cannot be applied to given types;": 3,
+        "method get in class CompoundTag cannot be applied to given types;": 3,
+        "TrinketInventory is not abstract and does not override abstract method": 1,
+        "TrinketFeatureRenderer is not abstract and does not override abstract ": 1,
+        "method createItemStack in record ItemInput cannot be applied to given ": 1,
+        "cannot access class_1297": 1,
+        "cannot access class_1657": 1,
+        "SyncSlotsPayload is not abstract and does not override abstract method": 1,
+        "SyncInventoryPayload is not abstract and does not override abstract me": 1,
+        "BreakPayload is not abstract and does not override abstract method typ": 1,
+        "LivingEntityTrinketComponent is not abstract and does not override abs": 1,
+        "method of in class NonNullList<E#2> cannot be applied to given types;": 1,
+        "method makeSound in class LivingEntity cannot be applied to given type": 1,
+        "cannot access class_2960": 1,
+        "cannot access class_437": 1
+      },
+      "sample_fixes": [
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/TrinketsApi.java",
+          "line": 180,
+          "old": "of",
+          "new": "create",
+          "owner": "net/minecraft/tags/TagKey",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/client/TrinketRenderer.java",
+          "line": 82,
+          "old": "multiply",
+          "new": "mulPose",
+          "owner": "com/mojang/blaze3d/vertex/PoseStack",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/client/TrinketRenderer.java",
+          "line": 95,
+          "old": "multiply",
+          "new": "mulPose",
+          "owner": "com/mojang/blaze3d/vertex/PoseStack",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/client/TrinketRenderer.java",
+          "line": 97,
+          "old": "multiply",
+          "new": "mulPose",
+          "owner": "com/mojang/blaze3d/vertex/PoseStack",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/client/TrinketRenderer.java",
+          "line": 98,
+          "old": "multiply",
+          "new": "mulPose",
+          "owner": "com/mojang/blaze3d/vertex/PoseStack",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/client/TrinketRenderer.java",
+          "line": 112,
+          "old": "multiply",
+          "new": "mulPose",
+          "owner": "com/mojang/blaze3d/vertex/PoseStack",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/client/TrinketRenderer.java",
+          "line": 114,
+          "old": "multiply",
+          "new": "mulPose",
+          "owner": "com/mojang/blaze3d/vertex/PoseStack",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/client/TrinketRenderer.java",
+          "line": 115,
+          "old": "multiply",
+          "new": "mulPose",
+          "owner": "com/mojang/blaze3d/vertex/PoseStack",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/client/TrinketRenderer.java",
+          "line": 130,
+          "old": "multiply",
+          "new": "mulPose",
+          "owner": "com/mojang/blaze3d/vertex/PoseStack",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/client/TrinketRenderer.java",
+          "line": 131,
+          "old": "multiply",
+          "new": "mulPose",
+          "owner": "com/mojang/blaze3d/vertex/PoseStack",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/client/TrinketRenderer.java",
+          "line": 145,
+          "old": "multiply",
+          "new": "mulPose",
+          "owner": "com/mojang/blaze3d/vertex/PoseStack",
+          "callsites": 1
+        },
+        {
+          "fix": "rename-method",
+          "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/client/TrinketRenderer.java",
+          "line": 146,
+          "old": "multiply",
+          "new": "mulPose",
+          "owner": "com/mojang/blaze3d/vertex/PoseStack",
+          "callsites": 1
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "exit": 1,
+      "errors": 362,
+      "fixes": 0,
+      "unresolved": 181,
+      "unresolved_kinds": {
+        "cannot find symbol (method)": 62,
+        "cannot find symbol (variable)": 26,
+        "no suitable method found for mulPose(Quaternionf)": 20,
+        "method does not override or implement a method from a supertype": 19,
+        "invalid method reference": 9,
+        "incompatible types": 7,
+        "isClientSide has private access in Level": 6,
+        "method getString in class CompoundTag cannot be applied to given types": 5,
+        "method getInt in class CompoundTag cannot be applied to given types;": 4,
+        "cannot find symbol (class)": 3,
+        "method put in class CompoundTag cannot be applied to given types;": 3,
+        "method get in class CompoundTag cannot be applied to given types;": 3,
+        "TrinketInventory is not abstract and does not override abstract method": 1,
+        "TrinketFeatureRenderer is not abstract and does not override abstract ": 1,
+        "method createItemStack in record ItemInput cannot be applied to given ": 1,
+        "cannot access class_1297": 1,
+        "cannot access class_1657": 1,
+        "SyncSlotsPayload is not abstract and does not override abstract method": 1,
+        "SyncInventoryPayload is not abstract and does not override abstract me": 1,
+        "BreakPayload is not abstract and does not override abstract method typ": 1,
+        "LivingEntityTrinketComponent is not abstract and does not override abs": 1,
+        "method of in class NonNullList<E#2> cannot be applied to given types;": 1,
+        "method makeSound in class LivingEntity cannot be applied to given type": 1,
+        "cannot access class_2960": 1,
+        "cannot access class_437": 1
+      },
+      "sample_fixes": []
+    }
+  ],
+  "unresolved": [
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/payload/BreakPayload.java",
+      "line": 24,
+      "msg": "cannot find symbol",
+      "source": "public Id<? extends CustomPacketPayload> getId() {",
+      "symkind": "class",
+      "symbol": "Id",
+      "location": "class BreakPayload"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/payload/SyncInventoryPayload.java",
+      "line": 24,
+      "msg": "cannot find symbol",
+      "source": "public Id<? extends CustomPacketPayload> getId() {",
+      "symkind": "class",
+      "symbol": "Id",
+      "location": "class SyncInventoryPayload"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/payload/SyncSlotsPayload.java",
+      "line": 28,
+      "msg": "cannot find symbol",
+      "source": "public Id<? extends CustomPacketPayload> getId() {",
+      "symkind": "class",
+      "symbol": "Id",
+      "location": "class SyncSlotsPayload"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/TrinketSlot.java",
+      "line": 23,
+      "msg": "cannot find symbol",
+      "source": "return TrinketsApi.getTrinket(stack.getItem()).isEquippableInSlot(stack, slotRef, entity);",
+      "symkind": "method",
+      "symbol": "isEquippableInSlot(ItemStack,SlotReference,LivingEntity)",
+      "location": "interface Trinket"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/SurvivalTrinketSlot.java",
+      "line": 38,
+      "msg": "method does not override or implement a method from a supertype",
+      "source": "@Override",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/SurvivalTrinketSlot.java",
+      "line": 43,
+      "msg": "method does not override or implement a method from a supertype",
+      "source": "@Override",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/SurvivalTrinketSlot.java",
+      "line": 50,
+      "msg": "method does not override or implement a method from a supertype",
+      "source": "@Override",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/SurvivalTrinketSlot.java",
+      "line": 54,
+      "msg": "cannot find symbol",
+      "source": "Level world = trinketInventory.getComponent().getEntity().getWorld();",
+      "symkind": "method",
+      "symbol": "getWorld()",
+      "location": "class LivingEntity"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/SurvivalTrinketSlot.java",
+      "line": 55,
+      "msg": "isClientSide has private access in Level",
+      "source": "if (world.isClientSide) {",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/SurvivalTrinketSlot.java",
+      "line": 57,
+      "msg": "cannot find symbol",
+      "source": "Screen s = client.screen;",
+      "symkind": "variable",
+      "symbol": "screen",
+      "location": "variable client of type Minecraft"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/SlotType.java",
+      "line": 114,
+      "msg": "method getString in class CompoundTag cannot be applied to given types;",
+      "source": "String group = slotData.getString(\"Group\", \"\");",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/SlotType.java",
+      "line": 115,
+      "msg": "method getString in class CompoundTag cannot be applied to given types;",
+      "source": "String name = slotData.getString(\"Name\", \"\");",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/SlotType.java",
+      "line": 116,
+      "msg": "method getInt in class CompoundTag cannot be applied to given types;",
+      "source": "int order = slotData.getInt(\"Order\", 0);",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/SlotType.java",
+      "line": 117,
+      "msg": "method getInt in class CompoundTag cannot be applied to given types;",
+      "source": "int amount = slotData.getInt(\"Amount\", 0);",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/SlotType.java",
+      "line": 118,
+      "msg": "method getString in class CompoundTag cannot be applied to given types;",
+      "source": "Identifier icon = Identifier.of(slotData.getString(\"Icon\", \"\"));",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/SlotType.java",
+      "line": 143,
+      "msg": "method getString in class CompoundTag cannot be applied to given types;",
+      "source": "String dropRuleName = slotData.getString(\"DropRule\", \"\");",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/SlotGroup.java",
+      "line": 57,
+      "msg": "method getString in class CompoundTag cannot be applied to given types;",
+      "source": "String name = groupData.getString(\"Name\", \"\");",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/SlotGroup.java",
+      "line": 58,
+      "msg": "method getInt in class CompoundTag cannot be applied to given types;",
+      "source": "int slotId = groupData.getInt(\"SlotId\", 0);",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/SlotGroup.java",
+      "line": 59,
+      "msg": "method getInt in class CompoundTag cannot be applied to given types;",
+      "source": "int order = groupData.getInt(\"Order\", 0);",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/TrinketInventory.java",
+      "line": 21,
+      "msg": "TrinketInventory is not abstract and does not override abstract method stillValid(Player) in Container",
+      "source": "public class TrinketInventory implements Container {",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/TrinketInventory.java",
+      "line": 52,
+      "msg": "method does not override or implement a method from a supertype",
+      "source": "@Override",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/TrinketInventory.java",
+      "line": 59,
+      "msg": "method does not override or implement a method from a supertype",
+      "source": "@Override",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/TrinketInventory.java",
+      "line": 75,
+      "msg": "method does not override or implement a method from a supertype",
+      "source": "@Override",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/TrinketInventory.java",
+      "line": 81,
+      "msg": "method does not override or implement a method from a supertype",
+      "source": "@Override",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/TrinketInventory.java",
+      "line": 86,
+      "msg": "method does not override or implement a method from a supertype",
+      "source": "@Override",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/TrinketInventory.java",
+      "line": 91,
+      "msg": "method does not override or implement a method from a supertype",
+      "source": "@Override",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/TrinketInventory.java",
+      "line": 97,
+      "msg": "method does not override or implement a method from a supertype",
+      "source": "@Override",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/TrinketInventory.java",
+      "line": 107,
+      "msg": "method does not override or implement a method from a supertype",
+      "source": "@Override",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/TrinketInventory.java",
+      "line": 184,
+      "msg": "cannot find symbol",
+      "source": "if (entity.getWorld() instanceof ServerLevel serverWorld) {",
+      "symkind": "method",
+      "symbol": "getWorld()",
+      "location": "variable entity of type LivingEntity"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/TrinketInventory.java",
+      "line": 185,
+      "msg": "cannot find symbol",
+      "source": "entity.dropStack(serverWorld, stack);",
+      "symkind": "method",
+      "symbol": "dropStack(ServerLevel,ItemStack)",
+      "location": "variable entity of type LivingEntity"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/TrinketInventory.java",
+      "line": 217,
+      "msg": "cannot find symbol",
+      "source": "currentInv.merge(invEntry.getValue());",
+      "symkind": "method",
+      "symbol": "merge(TrinketInventory)",
+      "location": "variable currentInv of type TrinketInventory"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/TrinketInventory.java",
+      "line": 229,
+      "msg": "method put in class CompoundTag cannot be applied to given types;",
+      "source": "nbtCompound.put(\"PersistentModifiers\", ENTITY_ATTRIBUTE_MODIFIERS_CODEC, this.persistentModifiers);",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/TrinketInventory.java",
+      "line": 239,
+      "msg": "method put in class CompoundTag cannot be applied to given types;",
+      "source": "nbtCompound.put(\"CachedModifiers\", ENTITY_ATTRIBUTE_MODIFIERS_CODEC, modifiers);",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/TrinketInventory.java",
+      "line": 246,
+      "msg": "method get in class CompoundTag cannot be applied to given types;",
+      "source": "tag.get(\"PersistentModifiers\", ENTITY_ATTRIBUTE_MODIFIERS_CODEC).ifPresent(collection -> collection.forEach(this::addPersistentModifier));",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/TrinketInventory.java",
+      "line": 250,
+      "msg": "method get in class CompoundTag cannot be applied to given types;",
+      "source": "tag.get(\"CachedModifiers\", ENTITY_ATTRIBUTE_MODIFIERS_CODEC).ifPresent(collection -> {",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/TrinketInventory.java",
+      "line": 264,
+      "msg": "method put in class CompoundTag cannot be applied to given types;",
+      "source": "nbtCompound.put(\"Modifiers\", ENTITY_ATTRIBUTE_MODIFIERS_CODEC, this.modifiers.values());",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/TrinketInventory.java",
+      "line": 274,
+      "msg": "method get in class CompoundTag cannot be applied to given types;",
+      "source": "tag.get(\"Modifiers\", ENTITY_ATTRIBUTE_MODIFIERS_CODEC).ifPresent(collection -> collection.forEach(this::addModifier));",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/TrinketFeatureRenderer.java",
+      "line": 21,
+      "msg": "TrinketFeatureRenderer is not abstract and does not override abstract method submit(PoseStack,SubmitNodeCollector,int,T,float,float) in RenderLayer",
+      "source": "public class TrinketFeatureRenderer<T extends LivingEntityRenderState, M extends EntityModel<T>> extends RenderLayer<T, M> {",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/TrinketFeatureRenderer.java",
+      "line": 38,
+      "msg": "method does not override or implement a method from a supertype",
+      "source": "@Override",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/TrinketFeatureRenderer.java",
+      "line": 41,
+      "msg": "cannot find symbol",
+      "source": "TrinketRendererRegistry.getRenderer(pair.getLeft().getItem()).ifPresent(renderer -> {",
+      "symkind": "method",
+      "symbol": "getLeft()",
+      "location": "variable pair of type Pair<ItemStack,SlotReference>"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/TrinketFeatureRenderer.java",
+      "line": 43,
+      "msg": "cannot find symbol",
+      "source": "renderer.render(pair.getLeft(), pair.getRight(), this.getParentModel(), matrices, vertexConsumers,",
+      "symkind": "method",
+      "symbol": "getLeft()",
+      "location": "variable pair of type Pair<ItemStack,SlotReference>"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/TrinketFeatureRenderer.java",
+      "line": 43,
+      "msg": "cannot find symbol",
+      "source": "renderer.render(pair.getLeft(), pair.getRight(), this.getParentModel(), matrices, vertexConsumers,",
+      "symkind": "method",
+      "symbol": "getRight()",
+      "location": "variable pair of type Pair<ItemStack,SlotReference>"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/TrinketModifiers.java",
+      "line": 21,
+      "msg": "cannot find symbol",
+      "source": "if (stack.contains(TrinketsAttributeModifiersComponent.TYPE)) {",
+      "symkind": "method",
+      "symbol": "contains(DataComponentType<TrinketsAttributeModifiersComponent>)",
+      "location": "variable stack of type ItemStack"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/TrinketModifiers.java",
+      "line": 32,
+      "msg": "cannot find symbol",
+      "source": "if (stack.contains(TrinketsAttributeModifiersComponent.TYPE)) {",
+      "symkind": "method",
+      "symbol": "contains(DataComponentType<TrinketsAttributeModifiersComponent>)",
+      "location": "variable stack of type ItemStack"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/Trinket.java",
+      "line": 110,
+      "msg": "cannot find symbol",
+      "source": "return BuiltInRegistries.SOUND_EVENT.getEntry(SoundEvents.EMPTY);",
+      "symkind": "method",
+      "symbol": "getEntry(SoundEvent)",
+      "location": "variable SOUND_EVENT of type Registry<SoundEvent>"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/TrinketScreenManager.java",
+      "line": 204,
+      "msg": "cannot find symbol",
+      "source": "context.pose().push();",
+      "symkind": "method",
+      "symbol": "push()",
+      "location": "class Matrix3x2fStack"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/TrinketScreenManager.java",
+      "line": 205,
+      "msg": "incompatible types: int cannot be converted to Matrix3x2f",
+      "source": "context.pose().translate(0, 0, 305);",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/TrinketScreenManager.java",
+      "line": 273,
+      "msg": "cannot find symbol",
+      "source": "context.pose().pop();",
+      "symkind": "method",
+      "symbol": "pop()",
+      "location": "class Matrix3x2fStack"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/TrinketScreenManager.java",
+      "line": 278,
+      "msg": "invalid method reference",
+      "source": "context.blit(RenderType::guiTextured, texture,  x, y, u, v, width, height, 256, 256);",
+      "symkind": "method",
+      "symbol": "guiTextured()",
+      "location": "class RenderType"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/TrinketScreenManager.java",
+      "line": 344,
+      "msg": "cannot find symbol",
+      "source": "if (currentScreen == null || Minecraft.getInstance().screen != currentScreen) {",
+      "symkind": "variable",
+      "symbol": "screen",
+      "location": "class Minecraft"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/TrinketsClient.java",
+      "line": 33,
+      "msg": "cannot find symbol",
+      "source": "Minecraft client = context.minecraft();",
+      "symkind": "method",
+      "symbol": "minecraft()",
+      "location": "variable context of type Context"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/TrinketsClient.java",
+      "line": 34,
+      "msg": "cannot find symbol",
+      "source": "Entity entity = client.level.getEntityById(payload.entityId());",
+      "symkind": "method",
+      "symbol": "getEntityById(int)",
+      "location": "variable level of type ClientLevel"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/TrinketsClient.java",
+      "line": 79,
+      "msg": "cannot find symbol",
+      "source": "Minecraft client = context.minecraft();",
+      "symkind": "method",
+      "symbol": "minecraft()",
+      "location": "variable context of type Context"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/TrinketsClient.java",
+      "line": 80,
+      "msg": "cannot find symbol",
+      "source": "if (client.screen instanceof TrinketScreen trinketScreen) {",
+      "symkind": "variable",
+      "symbol": "screen",
+      "location": "variable client of type Minecraft"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/TrinketsClient.java",
+      "line": 84,
+      "msg": "cannot find symbol",
+      "source": "for (AbstractClientPlayer clientWorldPlayer : player.clientLevel.getPlayers()) {",
+      "symkind": "variable",
+      "symbol": "clientLevel",
+      "location": "variable player of type LocalPlayer"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/TrinketsClient.java",
+      "line": 92,
+      "msg": "cannot find symbol",
+      "source": "Minecraft client = context.minecraft();",
+      "symkind": "method",
+      "symbol": "minecraft()",
+      "location": "variable context of type Context"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/TrinketsClient.java",
+      "line": 93,
+      "msg": "cannot find symbol",
+      "source": "Entity e = client.level.getEntityById(payload.entityId());",
+      "symkind": "method",
+      "symbol": "getEntityById(int)",
+      "location": "variable level of type ClientLevel"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/TrinketsMain.java",
+      "line": 56,
+      "msg": "cannot find symbol",
+      "source": "-> EntitySlotLoader.SERVER.sync(server.getPlayerManager().getPlayerList()));",
+      "symkind": "method",
+      "symbol": "getPlayerManager()",
+      "location": "variable server of type MinecraftServer"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/TrinketsMain.java",
+      "line": 68,
+      "msg": "cannot find symbol",
+      "source": "PayloadTypeRegistry.playS2C().register(TrinketsNetwork.BREAK, BreakPayload.CODEC);",
+      "symkind": "method",
+      "symbol": "playS2C()",
+      "location": "interface PayloadTypeRegistry"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/TrinketsMain.java",
+      "line": 69,
+      "msg": "cannot find symbol",
+      "source": "PayloadTypeRegistry.playS2C().register(TrinketsNetwork.SYNC_INVENTORY, SyncInventoryPayload.CODEC);",
+      "symkind": "method",
+      "symbol": "playS2C()",
+      "location": "interface PayloadTypeRegistry"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/TrinketsMain.java",
+      "line": 70,
+      "msg": "cannot find symbol",
+      "source": "PayloadTypeRegistry.playS2C().register(TrinketsNetwork.SYNC_SLOTS, SyncSlotsPayload.CODEC);",
+      "symkind": "method",
+      "symbol": "playS2C()",
+      "location": "interface PayloadTypeRegistry"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/TrinketsMain.java",
+      "line": 73,
+      "msg": "cannot find symbol",
+      "source": ".requires(source -> source.hasPermissionLevel(2))",
+      "symkind": "method",
+      "symbol": "hasPermissionLevel(int)",
+      "location": "variable source of type CommandSourceStack"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/TrinketsMain.java",
+      "line": 146,
+      "msg": "method createItemStack in record ItemInput cannot be applied to given types;",
+      "source": "comp.getInventory().get(group).get(slot).setStack(offset, stack.createItemStack(amount, true));",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/TrinketsMain.java",
+      "line": 166,
+      "msg": "cannot access class_1297",
+      "source": "registry.registerFor(LivingEntity.class, TrinketsApi.TRINKET_COMPONENT, LivingEntityTrinketComponent::new);",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/TrinketsMain.java",
+      "line": 167,
+      "msg": "cannot access class_1657",
+      "source": "registry.registerForPlayers(TrinketsApi.TRINKET_COMPONENT, LivingEntityTrinketComponent::new, RespawnCopyStrategy.ALWAYS_COPY);",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/payload/SyncSlotsPayload.java",
+      "line": 16,
+      "msg": "SyncSlotsPayload is not abstract and does not override abstract method type() in CustomPacketPayload",
+      "source": "public record SyncSlotsPayload(Map<EntityType<?>, Map<String, SlotGroup>> map) implements CustomPacketPayload {",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/payload/SyncSlotsPayload.java",
+      "line": 20,
+      "msg": "cannot find symbol",
+      "source": "ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING_UTF8, ByteBufCodecs.COMPOUND_TAG.xmap(SlotGroup::read, (x) -> {",
+      "symkind": "method",
+      "symbol": "xmap(SlotGroup::read,(x)->{ Com[...]bt; })",
+      "location": "variable COMPOUND_TAG of type StreamCodec<ByteBuf,CompoundTag>"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/payload/SyncSlotsPayload.java",
+      "line": 27,
+      "msg": "method does not override or implement a method from a supertype",
+      "source": "@Override",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/payload/SyncInventoryPayload.java",
+      "line": 14,
+      "msg": "SyncInventoryPayload is not abstract and does not override abstract method type() in CustomPacketPayload",
+      "source": "public record SyncInventoryPayload(int entityId, Map<String, ItemStack> contentUpdates, Map<String, CompoundTag> inventoryUpdates) implements CustomPacketPayload {",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/payload/SyncInventoryPayload.java",
+      "line": 23,
+      "msg": "method does not override or implement a method from a supertype",
+      "source": "@Override",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/payload/BreakPayload.java",
+      "line": 10,
+      "msg": "BreakPayload is not abstract and does not override abstract method type() in CustomPacketPayload",
+      "source": "public record BreakPayload(int entityId, String group, String slot, int index) implements CustomPacketPayload {",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/payload/BreakPayload.java",
+      "line": 23,
+      "msg": "method does not override or implement a method from a supertype",
+      "source": "@Override",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/LivingEntityTrinketComponent.java",
+      "line": 38,
+      "msg": "LivingEntityTrinketComponent is not abstract and does not override abstract method writeToNbt(class_2487,class_7874) in Component",
+      "source": "public class LivingEntityTrinketComponent implements TrinketComponent, AutoSyncedComponent, RespawnableComponent {",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/LivingEntityTrinketComponent.java",
+      "line": 90,
+      "msg": "cannot find symbol",
+      "source": "player.getInventory().offerOrDrop(stack);",
+      "symkind": "method",
+      "symbol": "offerOrDrop(ItemStack)",
+      "location": "class Inventory"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/LivingEntityTrinketComponent.java",
+      "line": 91,
+      "msg": "cannot find symbol",
+      "source": "} else if (this.entity.getWorld() instanceof ServerLevel serverWorld) {",
+      "symkind": "method",
+      "symbol": "getWorld()",
+      "location": "variable entity of type LivingEntity"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/LivingEntityTrinketComponent.java",
+      "line": 92,
+      "msg": "cannot find symbol",
+      "source": "this.entity.dropStack(serverWorld, stack);",
+      "symkind": "method",
+      "symbol": "dropStack(ServerLevel,ItemStack)",
+      "location": "variable entity of type LivingEntity"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/LivingEntityTrinketComponent.java",
+      "line": 195,
+      "msg": "method does not override or implement a method from a supertype",
+      "source": "@Override",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/LivingEntityTrinketComponent.java",
+      "line": 197,
+      "msg": "method of in class NonNullList<E#2> cannot be applied to given types;",
+      "source": "NonNullList<ItemStack> dropped = NonNullList.of();",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/LivingEntityTrinketComponent.java",
+      "line": 214,
+      "msg": "cannot find symbol",
+      "source": "ItemStack stack = c.isPresent() && !c.get().isEmpty() ? ItemStack.parse(lookup, c.get()).orElse(ItemStack.EMPTY) : ItemStack.EMPTY;",
+      "symkind": "method",
+      "symbol": "parse(Provider,CompoundTag)",
+      "location": "class ItemStack"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/LivingEntityTrinketComponent.java",
+      "line": 228,
+      "msg": "cannot find symbol",
+      "source": "ItemStack stack = c.isPresent() && !c.get().isEmpty() ? ItemStack.parse(lookup, c.get()).orElse(ItemStack.EMPTY) : ItemStack.EMPTY;",
+      "symkind": "method",
+      "symbol": "parse(Provider,CompoundTag)",
+      "location": "class ItemStack"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/LivingEntityTrinketComponent.java",
+      "line": 235,
+      "msg": "cannot find symbol",
+      "source": "if (this.entity.getWorld() instanceof ServerLevel serverWorld) {",
+      "symkind": "method",
+      "symbol": "getWorld()",
+      "location": "variable entity of type LivingEntity"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/LivingEntityTrinketComponent.java",
+      "line": 237,
+      "msg": "cannot find symbol",
+      "source": "this.entity.dropStack(serverWorld, itemStack);",
+      "symkind": "method",
+      "symbol": "dropStack(ServerLevel,ItemStack)",
+      "location": "variable entity of type LivingEntity"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/LivingEntityTrinketComponent.java",
+      "line": 266,
+      "msg": "method does not override or implement a method from a supertype",
+      "source": "@Override",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/LivingEntityTrinketComponent.java",
+      "line": 291,
+      "msg": "cannot find symbol",
+      "source": "ItemStack stack = c.isPresent() && !c.get().isEmpty() ? ItemStack.parse(buf.registryAccess(), c.get()).orElse(ItemStack.EMPTY) : ItemStack.EMPTY;",
+      "symkind": "method",
+      "symbol": "parse(RegistryAccess,CompoundTag)",
+      "location": "class ItemStack"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/LivingEntityTrinketComponent.java",
+      "line": 307,
+      "msg": "method does not override or implement a method from a supertype",
+      "source": "@Override",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/LivingEntityTrinketComponent.java",
+      "line": 316,
+      "msg": "cannot find symbol",
+      "source": "CompoundTag c = inv.getStack(i).isEmpty() ? new CompoundTag() : (CompoundTag) inv.getStack(i).save(lookup);",
+      "symkind": "method",
+      "symbol": "save(Provider)",
+      "location": "class ItemStack"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/LivingEntityTrinketComponent.java",
+      "line": 327,
+      "msg": "method does not override or implement a method from a supertype",
+      "source": "@Override",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/SlotAttributes.java",
+      "line": 28,
+      "msg": "invalid method reference",
+      "source": "return CACHED_IDS.computeIfAbsent(key, Identifier::of);",
+      "symkind": "method",
+      "symbol": "of(K)",
+      "location": "class Identifier"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/TrinketItem.java",
+      "line": 57,
+      "msg": "cannot find symbol",
+      "source": "user.emitGameEvent(GameEvent.EQUIP);",
+      "symkind": "method",
+      "symbol": "emitGameEvent(Reference<GameEvent>)",
+      "location": "variable user of type LivingEntity"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/TrinketItem.java",
+      "line": 58,
+      "msg": "method makeSound in class LivingEntity cannot be applied to given types;",
+      "source": "user.makeSound(soundEvent.value(), 1.0F, 1.0F);",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/TrinketsApi.java",
+      "line": 44,
+      "msg": "cannot access class_2960",
+      "source": ".getOrCreate(Identifier.of(TrinketsMain.MOD_ID, \"trinkets\"), TrinketComponent.class);",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/TrinketsApi.java",
+      "line": 79,
+      "msg": "isClientSide has private access in Level",
+      "source": "if (!world.isClientSide) {",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/TrinketsApi.java",
+      "line": 80,
+      "msg": "cannot find symbol",
+      "source": "BreakPayload packet = new BreakPayload(entity.getKey(), ref.inventory().getSlotType().getGroup(), ref.inventory().getSlotType().getName(), ref.index());",
+      "symkind": "method",
+      "symbol": "getKey()",
+      "location": "variable entity of type LivingEntity"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/TrinketsApi.java",
+      "line": 96,
+      "msg": "cannot find symbol",
+      "source": "return getEntitySlots(EntityType.PLAYER);",
+      "symkind": "variable",
+      "symbol": "PLAYER",
+      "location": "class EntityType"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/TrinketsApi.java",
+      "line": 103,
+      "msg": "cannot find symbol",
+      "source": "return getEntitySlots(world, EntityType.PLAYER);",
+      "symkind": "variable",
+      "symbol": "PLAYER",
+      "location": "class EntityType"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/TrinketsApi.java",
+      "line": 139,
+      "msg": "cannot find symbol",
+      "source": "return getEntitySlots(entity.level(), entity.kind());",
+      "symkind": "method",
+      "symbol": "kind()",
+      "location": "variable entity of type Entity"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/TrinketsApi.java",
+      "line": 184,
+      "msg": "cannot find symbol",
+      "source": "TagKey<Item> tag = TagKey.of(Registries.ITEM, Identifier.of(\"trinkets\", slot.getKey()));",
+      "symkind": "method",
+      "symbol": "getKey()",
+      "location": "variable slot of type SlotType"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/TrinketsAttributeModifiersComponent.java",
+      "line": 33,
+      "msg": "cannot find symbol",
+      "source": "Entry.PACKET_CODEC.collect(ByteBufCodecs.list()),",
+      "symkind": "method",
+      "symbol": "collect(CodecOperation<ByteBuf,Object,List<Object>>)",
+      "location": "variable PACKET_CODEC of type StreamCodec<RegistryFriendlyByteBuf,Entry>"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/TrinketsAttributeModifiersComponent.java",
+      "line": 39,
+      "msg": "cannot find symbol",
+      "source": "public static final DataComponentType<TrinketsAttributeModifiersComponent> TYPE = DataComponentType.<TrinketsAttributeModifiersComponent>builder().fromCodec(CODEC).packetCodec(PACKET_CODEC).build();",
+      "symkind": "method",
+      "symbol": "fromCodec(Codec<TrinketsAttributeModifiersComponent>)",
+      "location": "class Builder<TrinketsAttributeModifiersComponent>"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/TrinketsAttributeModifiersComponent.java",
+      "line": 88,
+      "msg": "cannot find symbol",
+      "source": "BuiltInRegistries.ATTRIBUTE.getEntryCodec().fieldOf(\"type\").forGetter(Entry::attribute),",
+      "symkind": "method",
+      "symbol": "getEntryCodec()",
+      "location": "variable ATTRIBUTE of type Registry<Attribute>"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/client/TrinketRenderer.java",
+      "line": 47,
+      "msg": "cannot find symbol",
+      "source": "bipedModel.copyPropertiesTo((HumanoidModel) model);",
+      "symkind": "method",
+      "symbol": "copyPropertiesTo(HumanoidModel)",
+      "location": "variable bipedModel of type HumanoidModel<?>"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/client/TrinketRenderer.java",
+      "line": 58,
+      "msg": "cannot find symbol",
+      "source": "matrices.multiply(Axis.ZP.rotationDegrees(model.getHead().roll));",
+      "symkind": "variable",
+      "symbol": "roll",
+      "location": "class ModelPart"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/client/TrinketRenderer.java",
+      "line": 59,
+      "msg": "no suitable method found for mulPose(Quaternionf)",
+      "source": "matrices.mulPose(Axis.YP.rotationDegrees(headYaw));",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/client/TrinketRenderer.java",
+      "line": 60,
+      "msg": "no suitable method found for mulPose(Quaternionf)",
+      "source": "matrices.mulPose(Axis.XP.rotationDegrees(-45.0F));",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/client/TrinketRenderer.java",
+      "line": 66,
+      "msg": "no suitable method found for mulPose(Quaternionf)",
+      "source": "matrices.mulPose(Axis.YP.rotationDegrees(headYaw));",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/client/TrinketRenderer.java",
+      "line": 67,
+      "msg": "no suitable method found for mulPose(Quaternionf)",
+      "source": "matrices.mulPose(Axis.XP.rotationDegrees(headPitch));",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/client/TrinketRenderer.java",
+      "line": 80,
+      "msg": "no suitable method found for mulPose(Quaternionf)",
+      "source": "matrices.mulPose(Axis.XP.rotation(model.body.xRot));",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/client/TrinketRenderer.java",
+      "line": 82,
+      "msg": "no suitable method found for mulPose(Quaternionf)",
+      "source": "matrices.mulPose(Axis.YP.rotation(model.body.yRot));",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/client/TrinketRenderer.java",
+      "line": 95,
+      "msg": "no suitable method found for mulPose(Quaternionf)",
+      "source": "matrices.mulPose(Axis.YP.rotation(model.body.yRot));",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/client/TrinketRenderer.java",
+      "line": 97,
+      "msg": "no suitable method found for mulPose(Quaternionf)",
+      "source": "matrices.mulPose(Axis.ZP.rotation(model.rightArm.zRot));",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/client/TrinketRenderer.java",
+      "line": 98,
+      "msg": "no suitable method found for mulPose(Quaternionf)",
+      "source": "matrices.mulPose(Axis.YP.rotation(model.rightArm.yRot));",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/client/TrinketRenderer.java",
+      "line": 99,
+      "msg": "no suitable method found for mulPose(Quaternionf)",
+      "source": "matrices.mulPose(Axis.XP.rotation(model.rightArm.xRot));",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/client/TrinketRenderer.java",
+      "line": 112,
+      "msg": "no suitable method found for mulPose(Quaternionf)",
+      "source": "matrices.mulPose(Axis.YP.rotation(model.body.yRot));",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/client/TrinketRenderer.java",
+      "line": 114,
+      "msg": "no suitable method found for mulPose(Quaternionf)",
+      "source": "matrices.mulPose(Axis.ZP.rotation(model.leftArm.zRot));",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/client/TrinketRenderer.java",
+      "line": 115,
+      "msg": "no suitable method found for mulPose(Quaternionf)",
+      "source": "matrices.mulPose(Axis.YP.rotation(model.leftArm.yRot));",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/client/TrinketRenderer.java",
+      "line": 116,
+      "msg": "no suitable method found for mulPose(Quaternionf)",
+      "source": "matrices.mulPose(Axis.XP.rotation(model.leftArm.xRot));",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/client/TrinketRenderer.java",
+      "line": 130,
+      "msg": "no suitable method found for mulPose(Quaternionf)",
+      "source": "matrices.mulPose(Axis.ZP.rotation(model.rightLeg.zRot));",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/client/TrinketRenderer.java",
+      "line": 131,
+      "msg": "no suitable method found for mulPose(Quaternionf)",
+      "source": "matrices.mulPose(Axis.YP.rotation(model.rightLeg.yRot));",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/client/TrinketRenderer.java",
+      "line": 132,
+      "msg": "no suitable method found for mulPose(Quaternionf)",
+      "source": "matrices.mulPose(Axis.XP.rotation(model.rightLeg.xRot));",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/client/TrinketRenderer.java",
+      "line": 145,
+      "msg": "no suitable method found for mulPose(Quaternionf)",
+      "source": "matrices.mulPose(Axis.ZP.rotation(model.leftLeg.zRot));",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/client/TrinketRenderer.java",
+      "line": 146,
+      "msg": "no suitable method found for mulPose(Quaternionf)",
+      "source": "matrices.mulPose(Axis.YP.rotation(model.leftLeg.yRot));",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/client/TrinketRenderer.java",
+      "line": 147,
+      "msg": "no suitable method found for mulPose(Quaternionf)",
+      "source": "matrices.mulPose(Axis.XP.rotation(model.leftLeg.xRot));",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/api/event/TrinketDropCallback.java",
+      "line": 14,
+      "msg": "cannot find symbol",
+      "source": "rule = listener.dropAllDeathLoot(rule, stack, ref, entity);",
+      "symkind": "method",
+      "symbol": "dropAllDeathLoot(DropRule,ItemStack,SlotReference,LivingEntity)",
+      "location": "variable listener of type TrinketDropCallback"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/compat/TrinketsEmiPlugin.java",
+      "line": 14,
+      "msg": "cannot access class_437",
+      "source": "registry.addExclusionArea(InventoryScreen.class, (screen, consumer) -> {",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/compat/TrinketsEmiPlugin.java",
+      "line": 20,
+      "msg": "method addExclusionArea in interface EmiRegistry cannot be applied to given types;",
+      "source": "registry.addExclusionArea(CreativeModeInventoryScreen.class, (screen, consumer) -> {",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/data/SlotLoader.java",
+      "line": 56,
+      "msg": "cannot find symbol",
+      "source": "JsonObject jsonObject = GsonHelper.deserialize(GSON, reader, JsonObject.class);",
+      "symkind": "method",
+      "symbol": "deserialize(Gson,InputStreamReader,Class<JsonObject>)",
+      "location": "class GsonHelper"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/data/SlotLoader.java",
+      "line": 141,
+      "msg": "invalid method reference",
+      "source": "Set<Identifier> finalValidatorPredicates = validatorPredicates.stream().map(Identifier::of).collect(Collectors.toSet());",
+      "symkind": "method",
+      "symbol": "of()",
+      "location": "class Identifier"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/data/SlotLoader.java",
+      "line": 142,
+      "msg": "invalid method reference",
+      "source": "Set<Identifier> finalQuickMovePredicates = quickMovePredicates.stream().map(Identifier::of).collect(Collectors.toSet());",
+      "symkind": "method",
+      "symbol": "of()",
+      "location": "class Identifier"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/data/SlotLoader.java",
+      "line": 143,
+      "msg": "invalid method reference",
+      "source": "Set<Identifier> finalTooltipPredicates = tooltipPredicates.stream().map(Identifier::of).collect(Collectors.toSet());",
+      "symkind": "method",
+      "symbol": "of()",
+      "location": "class Identifier"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/data/EntitySlotLoader.java",
+      "line": 63,
+      "msg": "cannot find symbol",
+      "source": "JsonObject jsonObject = GsonHelper.deserialize(GSON, reader, JsonObject.class);",
+      "symkind": "method",
+      "symbol": "deserialize(Gson,InputStreamReader,Class<JsonObject>)",
+      "location": "class GsonHelper"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/data/EntitySlotLoader.java",
+      "line": 148,
+      "msg": "cannot find symbol",
+      "source": "types.add(BuiltInRegistries.ENTITY_TYPE.getOptionalValue(Identifier.parse(entityName))",
+      "symkind": "method",
+      "symbol": "getOptionalValue(Identifier)",
+      "location": "variable ENTITY_TYPE of type DefaultedRegistry<EntityType<?>>"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/data/EntitySlotLoader.java",
+      "line": 205,
+      "msg": "cannot find symbol",
+      "source": "players.forEach(player -> ((TrinketPlayerScreenHandler) player.playerScreenHandler).trinkets$updateTrinketSlots(true));",
+      "symkind": "variable",
+      "symbol": "playerScreenHandler",
+      "location": "variable player of type CAP#1"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/ClientPlayNetworkHandlerMixin.java",
+      "line": 26,
+      "msg": "cannot find symbol",
+      "source": "((TrinketPlayerScreenHandler) clientPlayerEntity2.playerScreenHandler).trinkets$updateTrinketSlots(false);",
+      "symkind": "variable",
+      "symbol": "playerScreenHandler",
+      "location": "variable clientPlayerEntity2 of type LocalPlayer"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/CreativeInventoryScreenMixin.java",
+      "line": 62,
+      "msg": "cannot find symbol",
+      "source": "Slot slot = this.minecraft.player.playerScreenHandler.originalSlots.get(i);",
+      "symkind": "variable",
+      "symbol": "playerScreenHandler",
+      "location": "variable player of type LocalPlayer"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/CreativeInventoryScreenMixin.java",
+      "line": 72,
+      "msg": "cannot find symbol",
+      "source": "((ItemPickerMenu) this.menu).originalSlots.add(new CreativeTrinketSlot(ts, ts.getContainerSlot(), ts.x + xOff, ts.y + yOff));",
+      "symkind": "variable",
+      "symbol": "originalSlots",
+      "location": "class ItemPickerMenu"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/CreativeInventoryScreenMixin.java",
+      "line": 136,
+      "msg": "cannot find symbol",
+      "source": "return (TrinketPlayerScreenHandler) this.minecraft.player.playerScreenHandler;",
+      "symkind": "variable",
+      "symbol": "playerScreenHandler",
+      "location": "variable player of type LocalPlayer"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/CreativeInventoryScreenMixin.java",
+      "line": 170,
+      "msg": "cannot find symbol",
+      "source": "return this.x;",
+      "symkind": "variable",
+      "symbol": "x",
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/CreativeInventoryScreenMixin.java",
+      "line": 175,
+      "msg": "cannot find symbol",
+      "source": "return this.y;",
+      "symkind": "variable",
+      "symbol": "y",
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/HandledScreenMixin.java",
+      "line": 73,
+      "msg": "incompatible types: int cannot be converted to Matrix3x2f",
+      "source": "context.pose().translate(0, 0, 310);",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/HandledScreenMixin.java",
+      "line": 74,
+      "msg": "invalid method reference",
+      "source": "context.blit(RenderType::guiTextured, slotTextureId, slot.x, slot.y, 0, 0, 16, 16, 16, 16);",
+      "symkind": "method",
+      "symbol": "guiTextured()",
+      "location": "class RenderType"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/HandledScreenMixin.java",
+      "line": 76,
+      "msg": "invalid method reference",
+      "source": "context.blitSprite(RenderType::guiTextured, SLOT_HIGHLIGHT_BACK_SPRITE, this.hoveredSlot.x - 4, this.hoveredSlot.y - 4, 24, 24);",
+      "symkind": "method",
+      "symbol": "guiTextured()",
+      "location": "class RenderType"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/HandledScreenMixin.java",
+      "line": 78,
+      "msg": "incompatible types: int cannot be converted to Matrix3x2f",
+      "source": "context.pose().translate(0, 0, -310);",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/HandledScreenMixin.java",
+      "line": 80,
+      "msg": "incompatible types: int cannot be converted to Matrix3x2f",
+      "source": "context.pose().translate(0, 0, 70);",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/HandledScreenMixin.java",
+      "line": 82,
+      "msg": "invalid method reference",
+      "source": "context.blit(RenderType::guiTextured, slotTextureId, slot.x, slot.y, 0, 0, 16, 16, 16, 16);",
+      "symkind": "method",
+      "symbol": "guiTextured()",
+      "location": "class RenderType"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/HandledScreenMixin.java",
+      "line": 83,
+      "msg": "invalid method reference",
+      "source": "context.blit(RenderType::guiTextured, MORE_SLOTS, slot.x - 1, slot.y - 1, 4, 4, 18, 18, 256, 256);",
+      "symkind": "method",
+      "symbol": "guiTextured()",
+      "location": "class RenderType"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/HandledScreenMixin.java",
+      "line": 92,
+      "msg": "cannot find symbol",
+      "source": "context.pose().push();",
+      "symkind": "method",
+      "symbol": "push()",
+      "location": "class Matrix3x2fStack"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/HandledScreenMixin.java",
+      "line": 93,
+      "msg": "incompatible types: int cannot be converted to Matrix3x2f",
+      "source": "context.pose().translate(0, 0, 100 + 310 + 70 + 70 + 1);",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/HandledScreenMixin.java",
+      "line": 95,
+      "msg": "cannot find symbol",
+      "source": "context.pose().pop();",
+      "symkind": "method",
+      "symbol": "pop()",
+      "location": "class Matrix3x2fStack"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/HandledScreenMixin.java",
+      "line": 97,
+      "msg": "cannot find symbol",
+      "source": "context.pose().push();",
+      "symkind": "method",
+      "symbol": "push()",
+      "location": "class Matrix3x2fStack"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/HandledScreenMixin.java",
+      "line": 98,
+      "msg": "incompatible types: int cannot be converted to Matrix3x2f",
+      "source": "context.pose().translate(0, 0, 100 + 310 + 70 + 70 + 1);",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/HandledScreenMixin.java",
+      "line": 100,
+      "msg": "cannot find symbol",
+      "source": "context.pose().pop();",
+      "symkind": "method",
+      "symbol": "pop()",
+      "location": "class Matrix3x2fStack"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/HandledScreenMixin.java",
+      "line": 115,
+      "msg": "cannot find symbol",
+      "source": "if (((CreativeSlotAccessor) cs).getSlot().id != TrinketsClient.activeGroup.getSlotId()) {",
+      "symkind": "variable",
+      "symbol": "id",
+      "location": "class Slot"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/InventoryScreenMixin.java",
+      "line": 61,
+      "msg": "cannot find symbol",
+      "source": "return (TrinketPlayerScreenHandler) this.handler;",
+      "symkind": "variable",
+      "symbol": "handler",
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/InventoryScreenMixin.java",
+      "line": 66,
+      "msg": "cannot find symbol",
+      "source": "Point pos = ((TrinketPlayerScreenHandler) handler).trinkets$getGroupPos(group);",
+      "symkind": "variable",
+      "symbol": "handler",
+      "location": "class InventoryScreenMixin"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/InventoryScreenMixin.java",
+      "line": 75,
+      "msg": "cannot find symbol",
+      "source": "return this.focusedSlot;",
+      "symkind": "variable",
+      "symbol": "focusedSlot",
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/InventoryScreenMixin.java",
+      "line": 80,
+      "msg": "cannot find symbol",
+      "source": "return this.x;",
+      "symkind": "variable",
+      "symbol": "x",
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/InventoryScreenMixin.java",
+      "line": 85,
+      "msg": "cannot find symbol",
+      "source": "return this.y;",
+      "symkind": "variable",
+      "symbol": "y",
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/ItemStackMixin.java",
+      "line": 173,
+      "msg": "cannot find symbol",
+      "source": "textConsumer.accept(Component.translatable(\"attribute.modifier.plus.\" + modifier.operation().getId(),",
+      "symkind": "method",
+      "symbol": "getId()",
+      "location": "class Operation"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/ItemStackMixin.java",
+      "line": 177,
+      "msg": "cannot find symbol",
+      "source": "textConsumer.accept(Component.translatable(\"attribute.modifier.take.\" + modifier.operation().getId(),",
+      "symkind": "method",
+      "symbol": "getId()",
+      "location": "class Operation"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/LivingEntityMixin.java",
+      "line": 81,
+      "msg": "cannot find symbol",
+      "source": "if (equipped.getRight().is(ItemTags.FREEZE_IMMUNE_WEARABLES)) {",
+      "symkind": "method",
+      "symbol": "getRight()",
+      "location": "variable equipped of type Pair<SlotReference,ItemStack>"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/LivingEntityMixin.java",
+      "line": 93,
+      "msg": "cannot find symbol",
+      "source": "boolean keepInv = world.getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY);",
+      "symkind": "variable",
+      "symbol": "RULE_KEEPINVENTORY",
+      "location": "class GameRules"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/LivingEntityMixin.java",
+      "line": 101,
+      "msg": "cannot find symbol",
+      "source": "dropRule = TrinketDropCallback.EVENT.invoker().dropAllDeathLoot(dropRule, stack, ref, entity);",
+      "symkind": "method",
+      "symbol": "dropAllDeathLoot(DropRule,ItemStack,SlotReference,LivingEntity)",
+      "location": "interface TrinketDropCallback"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/LivingEntityMixin.java",
+      "line": 110,
+      "msg": "cannot find symbol",
+      "source": "if (keepInv && entity.kind() == EntityType.PLAYER) {",
+      "symkind": "method",
+      "symbol": "kind()",
+      "location": "variable entity of type LivingEntity"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/LivingEntityMixin.java",
+      "line": 110,
+      "msg": "cannot find symbol",
+      "source": "if (keepInv && entity.kind() == EntityType.PLAYER) {",
+      "symkind": "variable",
+      "symbol": "PLAYER",
+      "location": "class EntityType"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/LivingEntityMixin.java",
+      "line": 138,
+      "msg": "incompatible types: boolean cannot be converted to Prediction",
+      "source": "ItemEntity entity = player.drop(stack, true, false);",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/LivingEntityMixin.java",
+      "line": 140,
+      "msg": "cannot find symbol",
+      "source": "ItemEntity entity = dropStack(serverWorld, stack);",
+      "symkind": "method",
+      "symbol": "dropStack(ServerLevel,ItemStack)",
+      "location": "class LivingEntityMixin"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/LivingEntityMixin.java",
+      "line": 170,
+      "msg": "isClientSide has private access in Level",
+      "source": "if (!world.isClientSide) {",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/LivingEntityMixin.java",
+      "line": 194,
+      "msg": "cannot find symbol",
+      "source": "trinkets.removeAttributeModifiers(slotMap);",
+      "symkind": "method",
+      "symbol": "removeAttributeModifiers(Multimap<String,AttributeModifier>)",
+      "location": "variable trinkets of type TrinketComponent"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/LivingEntityMixin.java",
+      "line": 219,
+      "msg": "cannot find symbol",
+      "source": "trinkets.addTransientAttributeModifiers(slotMap);",
+      "symkind": "method",
+      "symbol": "addTransientAttributeModifiers(Multimap<String,AttributeModifier>)",
+      "location": "variable trinkets of type TrinketComponent"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/LivingEntityMixin.java",
+      "line": 234,
+      "msg": "isClientSide has private access in Level",
+      "source": "if (!world.isClientSide) {",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/LivingEntityMixin.java",
+      "line": 241,
+      "msg": "cannot find symbol",
+      "source": "map.put(trinketInventory.getSlotType().getKey(), trinketInventory.getSyncTag());",
+      "symkind": "method",
+      "symbol": "getKey()",
+      "location": "class SlotType"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/LivingEntityMixin.java",
+      "line": 243,
+      "msg": "cannot find symbol",
+      "source": "SyncInventoryPayload packet = new SyncInventoryPayload(this.getKey(), contentUpdates, map);",
+      "symkind": "method",
+      "symbol": "getKey()",
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/PlayerManagerMixin.java",
+      "line": 39,
+      "msg": "cannot find symbol",
+      "source": "((TrinketPlayerScreenHandler) player.playerScreenHandler).trinkets$updateTrinketSlots(false);",
+      "symkind": "variable",
+      "symbol": "playerScreenHandler",
+      "location": "variable player of type ServerPlayer"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/PlayerManagerMixin.java",
+      "line": 54,
+      "msg": "cannot find symbol",
+      "source": "((TrinketPlayerScreenHandler) newServerPlayer.playerScreenHandler).trinkets$updateTrinketSlots(true);",
+      "symkind": "variable",
+      "symbol": "playerScreenHandler",
+      "location": "variable newServerPlayer of type ServerPlayer"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/PlayerScreenHandlerMixin.java",
+      "line": 75,
+      "msg": "cannot find symbol",
+      "source": "this.container = playerInv;",
+      "symkind": "variable",
+      "symbol": "container",
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/PlayerScreenHandlerMixin.java",
+      "line": 168,
+      "msg": "cannot find symbol",
+      "source": "for (TrinketInventory inv : comp.getInventory().get(group.getHoverName()).values()) {",
+      "symkind": "method",
+      "symbol": "getHoverName()",
+      "location": "variable group of type SlotGroup"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/PlayerScreenHandlerMixin.java",
+      "line": 228,
+      "msg": "cannot find symbol",
+      "source": "Level world = player.getWorld();",
+      "symkind": "method",
+      "symbol": "getWorld()",
+      "location": "variable player of type Player"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/PlayerScreenHandlerMixin.java",
+      "line": 229,
+      "msg": "isClientSide has private access in Level",
+      "source": "if (world.isClientSide) {",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/PlayerScreenHandlerMixin.java",
+      "line": 264,
+      "msg": "cannot find symbol",
+      "source": "Level world = player.getWorld();",
+      "symkind": "method",
+      "symbol": "getWorld()",
+      "location": "variable player of type Player"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/PlayerScreenHandlerMixin.java",
+      "line": 265,
+      "msg": "isClientSide has private access in Level",
+      "source": "if (world.isClientSide) {",
+      "symkind": null,
+      "symbol": null,
+      "location": null
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/ServerPlayNetworkHandlerMixin.java",
+      "line": 23,
+      "msg": "cannot find symbol",
+      "source": "return player.playerScreenHandler.slots.size();",
+      "symkind": "variable",
+      "symbol": "playerScreenHandler",
+      "location": "variable player of type ServerPlayer"
+    }
+  ],
+  "unresolved_kinds": {
+    "cannot find symbol (method)": 62,
+    "cannot find symbol (variable)": 26,
+    "no suitable method found for mulPose(Quaternionf)": 20,
+    "method does not override or implement a method from a supertype": 19,
+    "invalid method reference": 9,
+    "incompatible types": 7,
+    "isClientSide has private access in Level": 6,
+    "method getString in class CompoundTag cannot be applied to given types": 5,
+    "method getInt in class CompoundTag cannot be applied to given types;": 4,
+    "cannot find symbol (class)": 3,
+    "method put in class CompoundTag cannot be applied to given types;": 3,
+    "method get in class CompoundTag cannot be applied to given types;": 3,
+    "TrinketInventory is not abstract and does not override abstract method": 1,
+    "TrinketFeatureRenderer is not abstract and does not override abstract ": 1,
+    "method createItemStack in record ItemInput cannot be applied to given ": 1,
+    "cannot access class_1297": 1,
+    "cannot access class_1657": 1,
+    "SyncSlotsPayload is not abstract and does not override abstract method": 1,
+    "SyncInventoryPayload is not abstract and does not override abstract me": 1,
+    "BreakPayload is not abstract and does not override abstract method typ": 1,
+    "LivingEntityTrinketComponent is not abstract and does not override abs": 1,
+    "method of in class NonNullList<E#2> cannot be applied to given types;": 1,
+    "method makeSound in class LivingEntity cannot be applied to given type": 1,
+    "cannot access class_2960": 1,
+    "cannot access class_437": 1
+  },
+  "status": "NEEDS_WORK"
+}

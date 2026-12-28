@@ -1,0 +1,163 @@
+[
+  {
+    "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/ClickableWidgetMixin.java",
+    "targets": [
+      "net/minecraft/client/gui/components/AbstractWidget"
+    ],
+    "findings": []
+  },
+  {
+    "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/ClientPlayNetworkHandlerMixin.java",
+    "targets": [
+      "net/minecraft/client/multiplayer/ClientPacketListener"
+    ],
+    "findings": []
+  },
+  {
+    "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/CreativeInventoryScreenMixin.java",
+    "targets": [
+      "net/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen"
+    ],
+    "findings": []
+  },
+  {
+    "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/EnchantmentDefinitionMixin.java",
+    "targets": [
+      "net/minecraft/world/item/enchantment/Enchantment$EnchantmentDefinition"
+    ],
+    "findings": [
+      {
+        "level": "CANNOT_VERIFY",
+        "kind": "at-anchor-external",
+        "line": 34,
+        "msg": "@At INVOKE target owner com/mojang/serialization/codecs/RecordCodecBuilder is outside 26.3 client jar (external library)"
+      }
+    ]
+  },
+  {
+    "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/EnchantmentHelperMixin.java",
+    "targets": [
+      "net/minecraft/world/item/enchantment/EnchantmentHelper"
+    ],
+    "findings": [
+      {
+        "level": "CANNOT_VERIFY",
+        "kind": "at-anchor-external",
+        "line": 66,
+        "msg": "@At INVOKE target owner java/util/List is outside 26.3 client jar (external library)"
+      }
+    ]
+  },
+  {
+    "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/HandledScreenMixin.java",
+    "targets": [
+      "net/minecraft/client/gui/screens/inventory/AbstractContainerScreen"
+    ],
+    "findings": [
+      {
+        "level": "INVALID",
+        "kind": "at-anchor-bytecode",
+        "line": 57,
+        "msg": "@At INVOKE target com/mojang/blaze3d/vertex/PoseStack.translate:(FFF)V not present in bytecode of net/minecraft/client/gui/screens/inventory/AbstractContainerScreen.extractSlot"
+      }
+    ]
+  },
+  {
+    "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/InventoryScreenMixin.java",
+    "targets": [
+      "net/minecraft/client/gui/screens/inventory/InventoryScreen"
+    ],
+    "findings": []
+  },
+  {
+    "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/ItemStackMixin.java",
+    "targets": [
+      "net/minecraft/world/item/ItemStack"
+    ],
+    "findings": []
+  },
+  {
+    "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/LivingEntityMixin.java",
+    "targets": [
+      "net/minecraft/world/entity/LivingEntity"
+    ],
+    "findings": []
+  },
+  {
+    "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/LivingEntityRendererMixin.java",
+    "targets": [
+      "net/minecraft/client/renderer/entity/LivingEntityRenderer"
+    ],
+    "findings": []
+  },
+  {
+    "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/LivingEntityStateRenderMixin.java",
+    "targets": [
+      "net/minecraft/client/renderer/entity/state/LivingEntityRenderState"
+    ],
+    "findings": []
+  },
+  {
+    "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/PlayerManagerMixin.java",
+    "targets": [
+      "net/minecraft/server/players/PlayerList"
+    ],
+    "findings": []
+  },
+  {
+    "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/PlayerScreenHandlerMixin.java",
+    "targets": [
+      "net/minecraft/world/inventory/InventoryMenu"
+    ],
+    "findings": []
+  },
+  {
+    "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/RecipeBookScreenMixin.java",
+    "targets": [
+      "net/minecraft/client/gui/screens/inventory/AbstractRecipeBookScreen"
+    ],
+    "findings": []
+  },
+  {
+    "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/ServerPlayNetworkHandlerMixin.java",
+    "targets": [
+      "net/minecraft/server/network/ServerGamePacketListenerImpl"
+    ],
+    "findings": []
+  },
+  {
+    "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/accessor/CreativeSlotAccessor.java",
+    "targets": [
+      "net/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen$SlotWrapper"
+    ],
+    "findings": []
+  },
+  {
+    "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/accessor/LivingEntityAccessor.java",
+    "targets": [
+      "net/minecraft/world/entity/LivingEntity"
+    ],
+    "findings": []
+  },
+  {
+    "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/accessor/RecipeBookScreenAccessor.java",
+    "targets": [
+      "net/minecraft/client/gui/screens/inventory/AbstractRecipeBookScreen"
+    ],
+    "findings": []
+  },
+  {
+    "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/accessor/ScreenHandlerAccessor.java",
+    "targets": [
+      "net/minecraft/world/inventory/AbstractContainerMenu"
+    ],
+    "findings": []
+  },
+  {
+    "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/trinkets/src/main/java/dev/emi/trinkets/mixin/datafixer/Schema1460Mixin.java",
+    "targets": [
+      "net/minecraft/util/datafix/schemas/V1460"
+    ],
+    "findings": []
+  }
+]

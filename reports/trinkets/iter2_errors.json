@@ -1,0 +1,3959 @@
+[
+ {
+  "file": "dev/emi/trinkets/CreativeTrinketSlot.java",
+  "line": 4,
+  "msg": "package net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen does not exist",
+  "src": "import net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen.CreativeSlot;",
+  "det": []
+ },
+ {
+  "file": "dev/emi/trinkets/CreativeTrinketSlot.java",
+  "line": 10,
+  "msg": "cannot find symbol",
+  "src": "public class CreativeTrinketSlot extends CreativeSlot implements TrinketSlot {",
+  "det": [
+   "symbol: class CreativeSlot"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketComponent.java",
+  "line": 10,
+  "msg": "cannot find symbol",
+  "src": "import net.minecraft.util.Pair;",
+  "det": [
+   "symbol:   class Pair",
+   "location: package net.minecraft.util"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketComponent.java",
+  "line": 61,
+  "msg": "cannot find symbol",
+  "src": "List<Pair<SlotReference, ItemStack>> getEquipped(Predicate<ItemStack> predicate);",
+  "det": [
+   "symbol:   class Pair",
+   "location: interface TrinketComponent"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketComponent.java",
+  "line": 66,
+  "msg": "cannot find symbol",
+  "src": "default List<Pair<SlotReference, ItemStack>> getEquipped(Item item) {",
+  "det": [
+   "symbol:   class Pair",
+   "location: interface TrinketComponent"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketComponent.java",
+  "line": 73,
+  "msg": "cannot find symbol",
+  "src": "default List<Pair<SlotReference, ItemStack>> getAllEquipped() {",
+  "det": [
+   "symbol:   class Pair",
+   "location: interface TrinketComponent"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketEntityRenderState.java",
+  "line": 5,
+  "msg": "cannot find symbol",
+  "src": "import net.minecraft.util.Pair;",
+  "det": [
+   "symbol:   class Pair",
+   "location: package net.minecraft.util"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketEntityRenderState.java",
+  "line": 11,
+  "msg": "cannot find symbol",
+  "src": "void trinkets$setState(List<Pair<ItemStack, SlotReference>> items);",
+  "det": [
+   "symbol:   class Pair",
+   "location: interface TrinketEntityRenderState"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketEntityRenderState.java",
+  "line": 13,
+  "msg": "cannot find symbol",
+  "src": "List<Pair<ItemStack, SlotReference>> trinkets$getState();",
+  "det": [
+   "symbol:   class Pair",
+   "location: interface TrinketEntityRenderState"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketFeatureRenderer.java",
+  "line": 15,
+  "msg": "cannot find symbol",
+  "src": "import net.minecraft.util.Pair;",
+  "det": [
+   "symbol:   class Pair",
+   "location: package net.minecraft.util"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketScreenManager.java",
+  "line": 6,
+  "msg": "package com.mojang.blaze3d.opengl does not exist",
+  "src": "import com.mojang.blaze3d.opengl.GlStateManager;",
+  "det": []
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketsMain.java",
+  "line": 5,
+  "msg": "package net.minecraft.server.command does not exist",
+  "src": "import static net.minecraft.server.command.CommandManager.argument;",
+  "det": []
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketsMain.java",
+  "line": 5,
+  "msg": "static import only from classes and interfaces",
+  "src": "import static net.minecraft.server.command.CommandManager.argument;",
+  "det": []
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketsMain.java",
+  "line": 6,
+  "msg": "package net.minecraft.server.command does not exist",
+  "src": "import static net.minecraft.server.command.CommandManager.literal;",
+  "det": []
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketsMain.java",
+  "line": 6,
+  "msg": "static import only from classes and interfaces",
+  "src": "import static net.minecraft.server.command.CommandManager.literal;",
+  "det": []
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketsNetwork.java",
+  "line": 11,
+  "msg": "cannot find symbol",
+  "src": "public static final CustomPacketPayload.Id<SyncSlotsPayload> SYNC_SLOTS = new CustomPacketPayload.Id<>(Identifier.of(TrinketsMain.MOD_ID, \"sync_slots\"));",
+  "det": [
+   "symbol:   class Id",
+   "location: interface CustomPacketPayload"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketsNetwork.java",
+  "line": 12,
+  "msg": "cannot find symbol",
+  "src": "public static final CustomPacketPayload.Id<SyncInventoryPayload> SYNC_INVENTORY = new CustomPacketPayload.Id<>(Identifier.of(TrinketsMain.MOD_ID, \"sync_inventory\"));",
+  "det": [
+   "symbol:   class Id",
+   "location: interface CustomPacketPayload"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketsNetwork.java",
+  "line": 13,
+  "msg": "cannot find symbol",
+  "src": "public static final CustomPacketPayload.Id<BreakPayload> BREAK = new CustomPacketPayload.Id<>(Identifier.of(TrinketsMain.MOD_ID, \"break\"));",
+  "det": [
+   "symbol:   class Id",
+   "location: interface CustomPacketPayload"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/payload/BreakPayload.java",
+  "line": 24,
+  "msg": "cannot find symbol",
+  "src": "public Id<? extends CustomPacketPayload> getId() {",
+  "det": [
+   "symbol:   class Id",
+   "location: class BreakPayload"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/payload/SyncInventoryPayload.java",
+  "line": 24,
+  "msg": "cannot find symbol",
+  "src": "public Id<? extends CustomPacketPayload> getId() {",
+  "det": [
+   "symbol:   class Id",
+   "location: class SyncInventoryPayload"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/payload/SyncSlotsPayload.java",
+  "line": 28,
+  "msg": "cannot find symbol",
+  "src": "public Id<? extends CustomPacketPayload> getId() {",
+  "det": [
+   "symbol:   class Id",
+   "location: class SyncSlotsPayload"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/LivingEntityTrinketComponent.java",
+  "line": 34,
+  "msg": "cannot find symbol",
+  "src": "import net.minecraft.util.Pair;",
+  "det": [
+   "symbol:   class Pair",
+   "location: package net.minecraft.util"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/LivingEntityTrinketComponent.java",
+  "line": 196,
+  "msg": "cannot find symbol",
+  "src": "public void readFromNbt(CompoundTag tag, HolderLookup.WrapperLookup lookup) {",
+  "det": [
+   "symbol:   class WrapperLookup",
+   "location: interface HolderLookup"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/LivingEntityTrinketComponent.java",
+  "line": 308,
+  "msg": "cannot find symbol",
+  "src": "public void writeToNbt(CompoundTag tag, HolderLookup.WrapperLookup lookup) {",
+  "det": [
+   "symbol:   class WrapperLookup",
+   "location: interface HolderLookup"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/LivingEntityTrinketComponent.java",
+  "line": 357,
+  "msg": "cannot find symbol",
+  "src": "public List<Pair<SlotReference, ItemStack>> getEquipped(Predicate<ItemStack> predicate) {",
+  "det": [
+   "symbol:   class Pair",
+   "location: class LivingEntityTrinketComponent"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketItem.java",
+  "line": 24,
+  "msg": "cannot find symbol",
+  "src": "public TrinketItem(Item.Settings settings) {",
+  "det": [
+   "symbol:   class Settings",
+   "location: class Item"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketsApi.java",
+  "line": 169,
+  "msg": "cannot find symbol",
+  "src": "public static Enchantment.Definition withTrinketSlots(Enchantment.Definition definition, Set<String> slots) {",
+  "det": [
+   "symbol:   class Definition",
+   "location: class Enchantment"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketsApi.java",
+  "line": 169,
+  "msg": "cannot find symbol",
+  "src": "public static Enchantment.Definition withTrinketSlots(Enchantment.Definition definition, Set<String> slots) {",
+  "det": [
+   "symbol:   class Definition",
+   "location: class Enchantment"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/compat/TrinketsEmiPlugin.java",
+  "line": 3,
+  "msg": "package dev.emi.emi.api does not exist",
+  "src": "import dev.emi.emi.api.EmiPlugin;",
+  "det": []
+ },
+ {
+  "file": "dev/emi/trinkets/compat/TrinketsEmiPlugin.java",
+  "line": 4,
+  "msg": "package dev.emi.emi.api does not exist",
+  "src": "import dev.emi.emi.api.EmiRegistry;",
+  "det": []
+ },
+ {
+  "file": "dev/emi/trinkets/compat/TrinketsEmiPlugin.java",
+  "line": 5,
+  "msg": "package dev.emi.emi.api.widget does not exist",
+  "src": "import dev.emi.emi.api.widget.Bounds;",
+  "det": []
+ },
+ {
+  "file": "dev/emi/trinkets/compat/TrinketsEmiPlugin.java",
+  "line": 10,
+  "msg": "cannot find symbol",
+  "src": "public class TrinketsEmiPlugin implements EmiPlugin {",
+  "det": [
+   "symbol: class EmiPlugin"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/compat/TrinketsEmiPlugin.java",
+  "line": 13,
+  "msg": "cannot find symbol",
+  "src": "public void register(EmiRegistry registry) {",
+  "det": [
+   "symbol:   class EmiRegistry",
+   "location: class TrinketsEmiPlugin"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/CreativeInventoryScreenMixin.java",
+  "line": 23,
+  "msg": "package net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen does not exist",
+  "src": "import net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen.CreativeScreenHandler;",
+  "det": []
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/CreativeInventoryScreenMixin.java",
+  "line": 36,
+  "msg": "cannot find symbol",
+  "src": "public abstract class CreativeInventoryScreenMixin extends AbstractContainerScreen<CreativeScreenHandler> implements TrinketScreen {",
+  "det": [
+   "symbol: class CreativeScreenHandler"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/EnchantmentDefinitionMixin.java",
+  "line": 35,
+  "msg": "cannot find symbol",
+  "src": "private static MapCodec<Enchantment.Definition> extendCodec(MapCodec<Enchantment.Definition> codec) {",
+  "det": [
+   "symbol:   class Definition",
+   "location: class Enchantment"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/EnchantmentDefinitionMixin.java",
+  "line": 35,
+  "msg": "cannot find symbol",
+  "src": "private static MapCodec<Enchantment.Definition> extendCodec(MapCodec<Enchantment.Definition> codec) {",
+  "det": [
+   "symbol:   class Definition",
+   "location: class Enchantment"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/EnchantmentHelperMixin.java",
+  "line": 39,
+  "msg": "cannot find symbol",
+  "src": "private static void forEachTrinket(LivingEntity entity, EnchantmentHelper.ContextAwareConsumer contextAwareConsumer, CallbackInfo info) {",
+  "det": [
+   "symbol:   class ContextAwareConsumer",
+   "location: class EnchantmentHelper"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/HandledScreenMixin.java",
+  "line": 25,
+  "msg": "package net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen does not exist",
+  "src": "import net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen.CreativeSlot;",
+  "det": []
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/LivingEntityMixin.java",
+  "line": 28,
+  "msg": "cannot find symbol",
+  "src": "import net.minecraft.util.Pair;",
+  "det": [
+   "symbol:   class Pair",
+   "location: package net.minecraft.util"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/LivingEntityMixin.java",
+  "line": 56,
+  "msg": "cannot find symbol",
+  "src": "import net.minecraft.world.GameRules;",
+  "det": [
+   "symbol:   class GameRules",
+   "location: package net.minecraft.world"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/LivingEntityStateRenderMixin.java",
+  "line": 9,
+  "msg": "cannot find symbol",
+  "src": "import net.minecraft.util.Pair;",
+  "det": [
+   "symbol:   class Pair",
+   "location: package net.minecraft.util"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/LivingEntityStateRenderMixin.java",
+  "line": 20,
+  "msg": "cannot find symbol",
+  "src": "private List<Pair<ItemStack, SlotReference>> trinketsState;",
+  "det": [
+   "symbol:   class Pair",
+   "location: class LivingEntityStateRenderMixin"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/LivingEntityStateRenderMixin.java",
+  "line": 23,
+  "msg": "cannot find symbol",
+  "src": "public void trinkets$setState(List<Pair<ItemStack, SlotReference>> items) {",
+  "det": [
+   "symbol:   class Pair",
+   "location: class LivingEntityStateRenderMixin"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/LivingEntityStateRenderMixin.java",
+  "line": 28,
+  "msg": "cannot find symbol",
+  "src": "public List<Pair<ItemStack, SlotReference>> trinkets$getState() {",
+  "det": [
+   "symbol:   class Pair",
+   "location: class LivingEntityStateRenderMixin"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/accessor/CreativeSlotAccessor.java",
+  "line": 6,
+  "msg": "package net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen does not exist",
+  "src": "import net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen.CreativeSlot;",
+  "det": []
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/EnchantmentDefinitionMixin.java",
+  "line": 18,
+  "msg": "cannot find symbol",
+  "src": "@Mixin(Enchantment.Definition.class)",
+  "det": [
+   "symbol:   class Definition",
+   "location: class Enchantment"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/accessor/CreativeSlotAccessor.java",
+  "line": 12,
+  "msg": "cannot find symbol",
+  "src": "@Mixin(CreativeSlot.class)",
+  "det": [
+   "symbol: class CreativeSlot"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/SurvivalTrinketSlot.java",
+  "line": 38,
+  "msg": "method does not override or implement a method from a supertype",
+  "src": "@Override",
+  "det": []
+ },
+ {
+  "file": "dev/emi/trinkets/SurvivalTrinketSlot.java",
+  "line": 43,
+  "msg": "method does not override or implement a method from a supertype",
+  "src": "@Override",
+  "det": []
+ },
+ {
+  "file": "dev/emi/trinkets/SurvivalTrinketSlot.java",
+  "line": 45,
+  "msg": "cannot find symbol",
+  "src": "ItemStack stack = this.getStack();",
+  "det": [
+   "symbol: method getStack()"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/SurvivalTrinketSlot.java",
+  "line": 50,
+  "msg": "method does not override or implement a method from a supertype",
+  "src": "@Override",
+  "det": []
+ },
+ {
+  "file": "dev/emi/trinkets/SurvivalTrinketSlot.java",
+  "line": 54,
+  "msg": "cannot find symbol",
+  "src": "Level world = trinketInventory.getComponent().getEntity().getWorld();",
+  "det": [
+   "symbol:   method getWorld()",
+   "location: class LivingEntity"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/SurvivalTrinketSlot.java",
+  "line": 55,
+  "msg": "cannot find symbol",
+  "src": "if (world.isClient) {",
+  "det": [
+   "symbol:   variable isClient",
+   "location: variable world of type Level"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/SurvivalTrinketSlot.java",
+  "line": 57,
+  "msg": "cannot find symbol",
+  "src": "Screen s = client.currentScreen;",
+  "det": [
+   "symbol:   variable currentScreen",
+   "location: variable client of type Minecraft"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/SurvivalTrinketSlot.java",
+  "line": 59,
+  "msg": "cannot find symbol",
+  "src": "if (((RecipeBookScreenAccessor) screen).getRecipeBook().isOpen()) {",
+  "det": [
+   "symbol:   method isOpen()",
+   "location: class RecipeBookComponent<CAP#1>",
+   "where CAP#1 is a fresh type-variable:",
+   "CAP#1 extends RecipeBookMenu from capture of ?"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/SlotType.java",
+  "line": 91,
+  "msg": "cannot find symbol",
+  "src": "quickMovePredicateList.add(StringTag.of(id.toString()));",
+  "det": [
+   "symbol:   method of(String)",
+   "location: class StringTag"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/SlotType.java",
+  "line": 98,
+  "msg": "cannot find symbol",
+  "src": "validatorPredicateList.add(StringTag.of(id.toString()));",
+  "det": [
+   "symbol:   method of(String)",
+   "location: class StringTag"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/SlotType.java",
+  "line": 105,
+  "msg": "cannot find symbol",
+  "src": "tooltipPredicateList.add(StringTag.of(id.toString()));",
+  "det": [
+   "symbol:   method of(String)",
+   "location: class StringTag"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/SlotType.java",
+  "line": 114,
+  "msg": "method getString in class CompoundTag cannot be applied to given types;",
+  "src": "String group = slotData.getString(\"Group\", \"\");",
+  "det": [
+   "required: String",
+   "found:    String,String",
+   "reason: actual and formal argument lists differ in length"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/SlotType.java",
+  "line": 115,
+  "msg": "method getString in class CompoundTag cannot be applied to given types;",
+  "src": "String name = slotData.getString(\"Name\", \"\");",
+  "det": [
+   "required: String",
+   "found:    String,String",
+   "reason: actual and formal argument lists differ in length"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/SlotType.java",
+  "line": 116,
+  "msg": "method getInt in class CompoundTag cannot be applied to given types;",
+  "src": "int order = slotData.getInt(\"Order\", 0);",
+  "det": [
+   "required: String",
+   "found:    String,int",
+   "reason: actual and formal argument lists differ in length"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/SlotType.java",
+  "line": 117,
+  "msg": "method getInt in class CompoundTag cannot be applied to given types;",
+  "src": "int amount = slotData.getInt(\"Amount\", 0);",
+  "det": [
+   "required: String",
+   "found:    String,int",
+   "reason: actual and formal argument lists differ in length"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/SlotType.java",
+  "line": 118,
+  "msg": "method getString in class CompoundTag cannot be applied to given types;",
+  "src": "Identifier icon = Identifier.of(slotData.getString(\"Icon\", \"\"));",
+  "det": [
+   "required: String",
+   "found:    String,String",
+   "reason: actual and formal argument lists differ in length"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/SlotType.java",
+  "line": 124,
+  "msg": "cannot find symbol",
+  "src": "quickMovePredicates.add(Identifier.of(string.value()));",
+  "det": [
+   "symbol:   method of(String)",
+   "location: class Identifier"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/SlotType.java",
+  "line": 132,
+  "msg": "cannot find symbol",
+  "src": "validatorPredicates.add(Identifier.of(string.value()));",
+  "det": [
+   "symbol:   method of(String)",
+   "location: class Identifier"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/SlotType.java",
+  "line": 140,
+  "msg": "cannot find symbol",
+  "src": "tooltipPredicates.add(Identifier.of(string.value()));",
+  "det": [
+   "symbol:   method of(String)",
+   "location: class Identifier"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/SlotType.java",
+  "line": 143,
+  "msg": "method getString in class CompoundTag cannot be applied to given types;",
+  "src": "String dropRuleName = slotData.getString(\"DropRule\", \"\");",
+  "det": [
+   "required: String",
+   "found:    String,String",
+   "reason: actual and formal argument lists differ in length"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/SlotGroup.java",
+  "line": 57,
+  "msg": "method getString in class CompoundTag cannot be applied to given types;",
+  "src": "String name = groupData.getString(\"Name\", \"\");",
+  "det": [
+   "required: String",
+   "found:    String,String",
+   "reason: actual and formal argument lists differ in length"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/SlotGroup.java",
+  "line": 58,
+  "msg": "method getInt in class CompoundTag cannot be applied to given types;",
+  "src": "int slotId = groupData.getInt(\"SlotId\", 0);",
+  "det": [
+   "required: String",
+   "found:    String,int",
+   "reason: actual and formal argument lists differ in length"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/SlotGroup.java",
+  "line": 59,
+  "msg": "method getInt in class CompoundTag cannot be applied to given types;",
+  "src": "int order = groupData.getInt(\"Order\", 0);",
+  "det": [
+   "required: String",
+   "found:    String,int",
+   "reason: actual and formal argument lists differ in length"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/SlotGroup.java",
+  "line": 63,
+  "msg": "cannot find symbol",
+  "src": "for (String id : typesTag.getKeys()) {",
+  "det": [
+   "symbol:   method getKeys()",
+   "location: variable typesTag of type CompoundTag"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketInventory.java",
+  "line": 21,
+  "msg": "TrinketInventory is not abstract and does not override abstract method stillValid(Player) in Container",
+  "src": "public class TrinketInventory implements Container {",
+  "det": []
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketInventory.java",
+  "line": 40,
+  "msg": "cannot find symbol",
+  "src": "this.stacks = NonNullList.ofSize(this.baseSize, ItemStack.EMPTY);",
+  "det": [
+   "symbol:   method ofSize(int,ItemStack)",
+   "location: class NonNullList"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketInventory.java",
+  "line": 52,
+  "msg": "method does not override or implement a method from a supertype",
+  "src": "@Override",
+  "det": []
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketInventory.java",
+  "line": 59,
+  "msg": "method does not override or implement a method from a supertype",
+  "src": "@Override",
+  "det": []
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketInventory.java",
+  "line": 75,
+  "msg": "method does not override or implement a method from a supertype",
+  "src": "@Override",
+  "det": []
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketInventory.java",
+  "line": 81,
+  "msg": "method does not override or implement a method from a supertype",
+  "src": "@Override",
+  "det": []
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketInventory.java",
+  "line": 83,
+  "msg": "cannot find symbol",
+  "src": "return ContainerHelper.splitStack(stacks, slot, amount);",
+  "det": [
+   "symbol:   method splitStack(NonNullList<ItemStack>,int,int)",
+   "location: class ContainerHelper"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketInventory.java",
+  "line": 86,
+  "msg": "method does not override or implement a method from a supertype",
+  "src": "@Override",
+  "det": []
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketInventory.java",
+  "line": 88,
+  "msg": "cannot find symbol",
+  "src": "return ContainerHelper.removeStack(stacks, slot);",
+  "det": [
+   "symbol:   method removeStack(NonNullList<ItemStack>,int)",
+   "location: class ContainerHelper"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketInventory.java",
+  "line": 91,
+  "msg": "method does not override or implement a method from a supertype",
+  "src": "@Override",
+  "det": []
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketInventory.java",
+  "line": 97,
+  "msg": "method does not override or implement a method from a supertype",
+  "src": "@Override",
+  "det": []
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketInventory.java",
+  "line": 107,
+  "msg": "method does not override or implement a method from a supertype",
+  "src": "@Override",
+  "det": []
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketInventory.java",
+  "line": 164,
+  "msg": "cannot find symbol",
+  "src": "baseSize += mod.value();",
+  "det": [
+   "symbol:   method value()",
+   "location: variable mod of type AttributeModifier"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketInventory.java",
+  "line": 169,
+  "msg": "cannot find symbol",
+  "src": "size += this.baseSize * mod.value();",
+  "det": [
+   "symbol:   method value()",
+   "location: variable mod of type AttributeModifier"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketInventory.java",
+  "line": 173,
+  "msg": "cannot find symbol",
+  "src": "size *= mod.value();",
+  "det": [
+   "symbol:   method value()",
+   "location: variable mod of type AttributeModifier"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketInventory.java",
+  "line": 178,
+  "msg": "cannot find symbol",
+  "src": "NonNullList<ItemStack> newStacks = NonNullList.ofSize((int) size, ItemStack.EMPTY);",
+  "det": [
+   "symbol:   method ofSize(int,ItemStack)",
+   "location: class NonNullList"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketInventory.java",
+  "line": 184,
+  "msg": "cannot find symbol",
+  "src": "if (entity.getWorld() instanceof ServerLevel serverWorld) {",
+  "det": [
+   "symbol:   method getWorld()",
+   "location: variable entity of type LivingEntity"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketInventory.java",
+  "line": 185,
+  "msg": "cannot find symbol",
+  "src": "entity.dropStack(serverWorld, stack);",
+  "det": [
+   "symbol:   method dropStack(ServerLevel,ItemStack)",
+   "location: variable entity of type LivingEntity"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketInventory.java",
+  "line": 229,
+  "msg": "method put in class CompoundTag cannot be applied to given types;",
+  "src": "nbtCompound.put(\"PersistentModifiers\", ENTITY_ATTRIBUTE_MODIFIERS_CODEC, this.persistentModifiers);",
+  "det": [
+   "required: String,Tag",
+   "found:    String,Codec<Collection<AttributeModifier>>,Set<AttributeModifier>",
+   "reason: actual and formal argument lists differ in length"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketInventory.java",
+  "line": 239,
+  "msg": "method put in class CompoundTag cannot be applied to given types;",
+  "src": "nbtCompound.put(\"CachedModifiers\", ENTITY_ATTRIBUTE_MODIFIERS_CODEC, modifiers);",
+  "det": [
+   "required: String,Tag",
+   "found:    String,Codec<Collection<AttributeModifier>>,Set<AttributeModifier>",
+   "reason: actual and formal argument lists differ in length"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketInventory.java",
+  "line": 246,
+  "msg": "method get in class CompoundTag cannot be applied to given types;",
+  "src": "tag.get(\"PersistentModifiers\", ENTITY_ATTRIBUTE_MODIFIERS_CODEC).ifPresent(collection -> collection.forEach(this::addPersistentModifier));",
+  "det": [
+   "required: String",
+   "found:    String,Codec<Collection<AttributeModifier>>",
+   "reason: actual and formal argument lists differ in length"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketInventory.java",
+  "line": 250,
+  "msg": "method get in class CompoundTag cannot be applied to given types;",
+  "src": "tag.get(\"CachedModifiers\", ENTITY_ATTRIBUTE_MODIFIERS_CODEC).ifPresent(collection -> {",
+  "det": [
+   "required: String",
+   "found:    String,Codec<Collection<AttributeModifier>>",
+   "reason: actual and formal argument lists differ in length"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketInventory.java",
+  "line": 264,
+  "msg": "method put in class CompoundTag cannot be applied to given types;",
+  "src": "nbtCompound.put(\"Modifiers\", ENTITY_ATTRIBUTE_MODIFIERS_CODEC, this.modifiers.values());",
+  "det": [
+   "required: String,Tag",
+   "found:    String,Codec<Collection<AttributeModifier>>,Collection<AttributeModifier>",
+   "reason: actual and formal argument lists differ in length"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketInventory.java",
+  "line": 274,
+  "msg": "method get in class CompoundTag cannot be applied to given types;",
+  "src": "tag.get(\"Modifiers\", ENTITY_ATTRIBUTE_MODIFIERS_CODEC).ifPresent(collection -> collection.forEach(this::addModifier));",
+  "det": [
+   "required: String",
+   "found:    String,Codec<Collection<AttributeModifier>>",
+   "reason: actual and formal argument lists differ in length"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketFeatureRenderer.java",
+  "line": 21,
+  "msg": "TrinketFeatureRenderer is not abstract and does not override abstract method submit(PoseStack,SubmitNodeCollector,int,T,float,float) in RenderLayer",
+  "src": "public class TrinketFeatureRenderer<T extends LivingEntityRenderState, M extends EntityModel<T>> extends RenderLayer<T, M> {",
+  "det": [
+   "where T is a type-variable:",
+   "T extends LivingEntityRenderState declared in class TrinketFeatureRenderer"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketFeatureRenderer.java",
+  "line": 32,
+  "msg": "cannot find symbol",
+  "src": "List<Pair<ItemStack, SlotReference>> items = new ArrayList<>();",
+  "det": [
+   "symbol:   class Pair",
+   "location: class TrinketFeatureRenderer<T,M>",
+   "where T,M are type-variables:",
+   "T extends LivingEntityRenderState declared in class TrinketFeatureRenderer",
+   "M extends EntityModel<T> declared in class TrinketFeatureRenderer"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketFeatureRenderer.java",
+  "line": 33,
+  "msg": "cannot find symbol",
+  "src": "component.get().forEach((slotReference, stack) -> items.add(new Pair<>(stack, slotReference)));",
+  "det": [
+   "symbol:   class Pair",
+   "location: class TrinketFeatureRenderer<T,M>",
+   "where T,M are type-variables:",
+   "T extends LivingEntityRenderState declared in class TrinketFeatureRenderer",
+   "M extends EntityModel<T> declared in class TrinketFeatureRenderer"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketFeatureRenderer.java",
+  "line": 38,
+  "msg": "method does not override or implement a method from a supertype",
+  "src": "@Override",
+  "det": []
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketFeatureRenderer.java",
+  "line": 42,
+  "msg": "cannot find symbol",
+  "src": "matrices.push();",
+  "det": [
+   "symbol:   method push()",
+   "location: variable matrices of type PoseStack"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketFeatureRenderer.java",
+  "line": 43,
+  "msg": "cannot find symbol",
+  "src": "renderer.render(pair.getFirst(), pair.getSecond(), this.getContextModel(), matrices, vertexConsumers,",
+  "det": [
+   "symbol: method getContextModel()"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketFeatureRenderer.java",
+  "line": 45,
+  "msg": "cannot find symbol",
+  "src": "matrices.pop();",
+  "det": [
+   "symbol:   method pop()",
+   "location: variable matrices of type PoseStack"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketModifiers.java",
+  "line": 21,
+  "msg": "cannot find symbol",
+  "src": "if (stack.contains(TrinketsAttributeModifiersComponent.TYPE)) {",
+  "det": [
+   "symbol:   method contains(DataComponentType<TrinketsAttributeModifiersComponent>)",
+   "location: variable stack of type ItemStack"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketModifiers.java",
+  "line": 32,
+  "msg": "cannot find symbol",
+  "src": "if (stack.contains(TrinketsAttributeModifiersComponent.TYPE)) {",
+  "det": [
+   "symbol:   method contains(DataComponentType<TrinketsAttributeModifiersComponent>)",
+   "location: variable stack of type ItemStack"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/Trinket.java",
+  "line": 82,
+  "msg": "cannot find symbol",
+  "src": "return !EnchantmentHelper.hasAnyEnchantmentsWith(stack, EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE) || (entity instanceof Player player && player.isCreative());",
+  "det": [
+   "symbol:   method hasAnyEnchantmentsWith(ItemStack,DataComponentType<Unit>)",
+   "location: class EnchantmentHelper"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/Trinket.java",
+  "line": 110,
+  "msg": "cannot find symbol",
+  "src": "return BuiltInRegistries.SOUND_EVENT.getEntry(SoundEvents.INTENTIONALLY_EMPTY);",
+  "det": [
+   "symbol:   variable INTENTIONALLY_EMPTY",
+   "location: class SoundEvents"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketScreenManager.java",
+  "line": 19,
+  "msg": "cannot find symbol",
+  "src": "private static final Identifier MORE_SLOTS = Identifier.of(\"trinkets\", \"textures/gui/more_slots.png\");",
+  "det": [
+   "symbol:   method of(String,String)",
+   "location: class Identifier"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketScreenManager.java",
+  "line": 203,
+  "msg": "cannot find symbol",
+  "src": "GlStateManager._enableDepthTest();",
+  "det": [
+   "symbol:   variable GlStateManager",
+   "location: class TrinketScreenManager"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketScreenManager.java",
+  "line": 204,
+  "msg": "cannot find symbol",
+  "src": "context.getMatrices().push();",
+  "det": [
+   "symbol:   method getMatrices()",
+   "location: variable context of type GuiGraphicsExtractor"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketScreenManager.java",
+  "line": 205,
+  "msg": "cannot find symbol",
+  "src": "context.getMatrices().translate(0, 0, 305);",
+  "det": [
+   "symbol:   method getMatrices()",
+   "location: variable context of type GuiGraphicsExtractor"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketScreenManager.java",
+  "line": 273,
+  "msg": "cannot find symbol",
+  "src": "context.getMatrices().pop();",
+  "det": [
+   "symbol:   method getMatrices()",
+   "location: variable context of type GuiGraphicsExtractor"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketScreenManager.java",
+  "line": 274,
+  "msg": "cannot find symbol",
+  "src": "GlStateManager._disableDepthTest();",
+  "det": [
+   "symbol:   variable GlStateManager",
+   "location: class TrinketScreenManager"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketScreenManager.java",
+  "line": 278,
+  "msg": "invalid method reference",
+  "src": "context.drawTexture(RenderType::getGuiTextured, texture,  x, y, u, v, width, height, 256, 256);",
+  "det": [
+   "cannot find symbol",
+   "symbol:   method getGuiTextured()",
+   "location: class RenderType"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketScreenManager.java",
+  "line": 344,
+  "msg": "cannot find symbol",
+  "src": "if (currentScreen == null || Minecraft.getInstance().currentScreen != currentScreen) {",
+  "det": [
+   "symbol:   variable currentScreen",
+   "location: class Minecraft"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketsClient.java",
+  "line": 34,
+  "msg": "cannot find symbol",
+  "src": "Entity entity = client.world.getEntityById(payload.entityId());",
+  "det": [
+   "symbol:   variable world",
+   "location: variable client of type Minecraft"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketsClient.java",
+  "line": 34,
+  "msg": "cannot find symbol",
+  "src": "Entity entity = client.world.getEntityById(payload.entityId());",
+  "det": [
+   "symbol:   method entityId()",
+   "location: variable payload of type CustomPacketPayload"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketsClient.java",
+  "line": 37,
+  "msg": "cannot find symbol",
+  "src": "for (Map.Entry<String, CompoundTag> entry : payload.inventoryUpdates().entrySet()) {",
+  "det": [
+   "symbol:   method inventoryUpdates()",
+   "location: variable payload of type CustomPacketPayload"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketsClient.java",
+  "line": 50,
+  "msg": "cannot find symbol",
+  "src": "if (entity instanceof Player && ((Player) entity).playerScreenHandler instanceof TrinketPlayerScreenHandler screenHandler) {",
+  "det": [
+   "symbol:   variable playerScreenHandler",
+   "location: class Player"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketsClient.java",
+  "line": 55,
+  "msg": "cannot find symbol",
+  "src": "for (Map.Entry<String, ItemStack> entry : payload.contentUpdates().entrySet()) {",
+  "det": [
+   "symbol:   method contentUpdates()",
+   "location: variable payload of type CustomPacketPayload"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketsClient.java",
+  "line": 73,
+  "msg": "cannot find symbol",
+  "src": "EntitySlotLoader.CLIENT.setSlots(payload.map());",
+  "det": [
+   "symbol:   method map()",
+   "location: variable payload of type CustomPacketPayload"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketsClient.java",
+  "line": 77,
+  "msg": "cannot find symbol",
+  "src": "((TrinketPlayerScreenHandler) player.playerScreenHandler).trinkets$updateTrinketSlots(true);",
+  "det": [
+   "symbol:   variable playerScreenHandler",
+   "location: variable player of type LocalPlayer"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketsClient.java",
+  "line": 80,
+  "msg": "cannot find symbol",
+  "src": "if (client.currentScreen instanceof TrinketScreen trinketScreen) {",
+  "det": [
+   "symbol:   variable currentScreen",
+   "location: variable client of type Minecraft"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketsClient.java",
+  "line": 84,
+  "msg": "cannot find symbol",
+  "src": "for (AbstractClientPlayer clientWorldPlayer : player.clientWorld.getPlayers()) {",
+  "det": [
+   "symbol:   variable clientWorld",
+   "location: variable player of type LocalPlayer"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketsClient.java",
+  "line": 85,
+  "msg": "cannot find symbol",
+  "src": "((TrinketPlayerScreenHandler) clientWorldPlayer.playerScreenHandler).trinkets$updateTrinketSlots(true);",
+  "det": [
+   "symbol:   variable playerScreenHandler",
+   "location: variable clientWorldPlayer of type AbstractClientPlayer"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketsClient.java",
+  "line": 93,
+  "msg": "cannot find symbol",
+  "src": "Entity e = client.world.getEntityById(payload.entityId());",
+  "det": [
+   "symbol:   variable world",
+   "location: variable client of type Minecraft"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketsClient.java",
+  "line": 93,
+  "msg": "cannot find symbol",
+  "src": "Entity e = client.world.getEntityById(payload.entityId());",
+  "det": [
+   "symbol:   method entityId()",
+   "location: variable payload of type CustomPacketPayload"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketsClient.java",
+  "line": 96,
+  "msg": "cannot find symbol",
+  "src": "Map<String, TrinketInventory> groupMap = comp.getInventory().get(payload.group());",
+  "det": [
+   "symbol:   method group()",
+   "location: variable payload of type CustomPacketPayload"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketsClient.java",
+  "line": 98,
+  "msg": "cannot find symbol",
+  "src": "TrinketInventory inv = groupMap.get(payload.slot());",
+  "det": [
+   "symbol:   method slot()",
+   "location: variable payload of type CustomPacketPayload"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketsClient.java",
+  "line": 99,
+  "msg": "cannot find symbol",
+  "src": "if (payload.index() < inv.size()) {",
+  "det": [
+   "symbol:   method index()",
+   "location: variable payload of type CustomPacketPayload"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketsClient.java",
+  "line": 100,
+  "msg": "cannot find symbol",
+  "src": "ItemStack stack = inv.getStack(payload.index());",
+  "det": [
+   "symbol:   method index()",
+   "location: variable payload of type CustomPacketPayload"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketsClient.java",
+  "line": 101,
+  "msg": "cannot find symbol",
+  "src": "SlotReference ref = new SlotReference(inv, payload.index());",
+  "det": [
+   "symbol:   method index()",
+   "location: variable payload of type CustomPacketPayload"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketsMain.java",
+  "line": 56,
+  "msg": "cannot find symbol",
+  "src": "-> EntitySlotLoader.SERVER.sync(server.getPlayerManager().getPlayerList()));",
+  "det": [
+   "symbol:   method getPlayerManager()",
+   "location: variable server of type MinecraftServer"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketsMain.java",
+  "line": 58,
+  "msg": "cannot find symbol",
+  "src": "ItemStack stack = player.getStackInHand(hand);",
+  "det": [
+   "symbol:   method getStackInHand(InteractionHand)",
+   "location: variable player of type Player"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketsMain.java",
+  "line": 67,
+  "msg": "cannot find symbol",
+  "src": "Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, Identifier.of(MOD_ID, \"attribute_modifiers\"), TrinketsAttributeModifiersComponent.TYPE);",
+  "det": [
+   "symbol:   method of(String,String)",
+   "location: class Identifier"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketsMain.java",
+  "line": 68,
+  "msg": "cannot find symbol",
+  "src": "PayloadTypeRegistry.playS2C().register(TrinketsNetwork.BREAK, BreakPayload.CODEC);",
+  "det": [
+   "symbol:   method playS2C()",
+   "location: interface PayloadTypeRegistry"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketsMain.java",
+  "line": 69,
+  "msg": "cannot find symbol",
+  "src": "PayloadTypeRegistry.playS2C().register(TrinketsNetwork.SYNC_INVENTORY, SyncInventoryPayload.CODEC);",
+  "det": [
+   "symbol:   method playS2C()",
+   "location: interface PayloadTypeRegistry"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketsMain.java",
+  "line": 70,
+  "msg": "cannot find symbol",
+  "src": "PayloadTypeRegistry.playS2C().register(TrinketsNetwork.SYNC_SLOTS, SyncSlotsPayload.CODEC);",
+  "det": [
+   "symbol:   method playS2C()",
+   "location: interface PayloadTypeRegistry"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketsMain.java",
+  "line": 72,
+  "msg": "cannot find symbol",
+  "src": "dispatcher.register(literal(\"trinkets\")",
+  "det": [
+   "symbol:   method literal(String)",
+   "location: class TrinketsMain"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketsMain.java",
+  "line": 75,
+  "msg": "cannot find symbol",
+  "src": "literal(\"set\")",
+  "det": [
+   "symbol:   method literal(String)",
+   "location: class TrinketsMain"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketsMain.java",
+  "line": 77,
+  "msg": "cannot find symbol",
+  "src": "argument(\"group\", string())",
+  "det": [
+   "symbol:   method argument(String,StringArgumentType)",
+   "location: class TrinketsMain"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketsMain.java",
+  "line": 79,
+  "msg": "cannot find symbol",
+  "src": "argument(\"slot\", string())",
+  "det": [
+   "symbol:   method argument(String,StringArgumentType)",
+   "location: class TrinketsMain"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketsMain.java",
+  "line": 81,
+  "msg": "cannot find symbol",
+  "src": "argument(\"offset\", integer(0))",
+  "det": [
+   "symbol:   method argument(String,IntegerArgumentType)",
+   "location: class TrinketsMain"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketsMain.java",
+  "line": 83,
+  "msg": "cannot find symbol",
+  "src": "argument(\"stack\", ItemArgument.itemStack(registry))",
+  "det": [
+   "symbol:   method itemStack(CommandBuildContext)",
+   "location: class ItemArgument"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketsMain.java",
+  "line": 94,
+  "msg": "cannot find symbol",
+  "src": "argument(\"count\", integer(1))",
+  "det": [
+   "symbol:   method argument(String,IntegerArgumentType)",
+   "location: class TrinketsMain"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketsMain.java",
+  "line": 106,
+  "msg": "cannot find symbol",
+  "src": "literal(\"clear\")",
+  "det": [
+   "symbol:   method literal(String)",
+   "location: class TrinketsMain"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketsMain.java",
+  "line": 146,
+  "msg": "cannot find symbol",
+  "src": "comp.getInventory().get(group).get(slot).setStack(offset, stack.createStack(amount, true));",
+  "det": [
+   "symbol:   method createStack(int,boolean)",
+   "location: variable stack of type ItemInput"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketsMain.java",
+  "line": 149,
+  "msg": "cannot find symbol",
+  "src": "context.getSource().sendError(Component.literal(offset + \" offset does not exist for slot\"));",
+  "det": [
+   "symbol:   method sendError(MutableComponent)",
+   "location: class CommandSourceStack"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketsMain.java",
+  "line": 152,
+  "msg": "cannot find symbol",
+  "src": "context.getSource().sendError(Component.literal(slot + \" does not exist\"));",
+  "det": [
+   "symbol:   method sendError(MutableComponent)",
+   "location: class CommandSourceStack"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketsMain.java",
+  "line": 155,
+  "msg": "cannot find symbol",
+  "src": "context.getSource().sendError(Component.literal(group + \" does not exist\"));",
+  "det": [
+   "symbol:   method sendError(MutableComponent)",
+   "location: class CommandSourceStack"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketsNetwork.java",
+  "line": 11,
+  "msg": "cannot find symbol",
+  "src": "public static final CustomPacketPayload.Id<SyncSlotsPayload> SYNC_SLOTS = new CustomPacketPayload.Id<>(Identifier.of(TrinketsMain.MOD_ID, \"sync_slots\"));",
+  "det": [
+   "symbol:   class Id",
+   "location: interface CustomPacketPayload"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketsNetwork.java",
+  "line": 11,
+  "msg": "cannot find symbol",
+  "src": "public static final CustomPacketPayload.Id<SyncSlotsPayload> SYNC_SLOTS = new CustomPacketPayload.Id<>(Identifier.of(TrinketsMain.MOD_ID, \"sync_slots\"));",
+  "det": [
+   "symbol:   method of(String,String)",
+   "location: class Identifier"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketsNetwork.java",
+  "line": 12,
+  "msg": "cannot find symbol",
+  "src": "public static final CustomPacketPayload.Id<SyncInventoryPayload> SYNC_INVENTORY = new CustomPacketPayload.Id<>(Identifier.of(TrinketsMain.MOD_ID, \"sync_inventory\"));",
+  "det": [
+   "symbol:   class Id",
+   "location: interface CustomPacketPayload"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketsNetwork.java",
+  "line": 12,
+  "msg": "cannot find symbol",
+  "src": "public static final CustomPacketPayload.Id<SyncInventoryPayload> SYNC_INVENTORY = new CustomPacketPayload.Id<>(Identifier.of(TrinketsMain.MOD_ID, \"sync_inventory\"));",
+  "det": [
+   "symbol:   method of(String,String)",
+   "location: class Identifier"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketsNetwork.java",
+  "line": 13,
+  "msg": "cannot find symbol",
+  "src": "public static final CustomPacketPayload.Id<BreakPayload> BREAK = new CustomPacketPayload.Id<>(Identifier.of(TrinketsMain.MOD_ID, \"break\"));",
+  "det": [
+   "symbol:   class Id",
+   "location: interface CustomPacketPayload"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/TrinketsNetwork.java",
+  "line": 13,
+  "msg": "cannot find symbol",
+  "src": "public static final CustomPacketPayload.Id<BreakPayload> BREAK = new CustomPacketPayload.Id<>(Identifier.of(TrinketsMain.MOD_ID, \"break\"));",
+  "det": [
+   "symbol:   method of(String,String)",
+   "location: class Identifier"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/payload/SyncSlotsPayload.java",
+  "line": 16,
+  "msg": "SyncSlotsPayload is not abstract and does not override abstract method type() in CustomPacketPayload",
+  "src": "public record SyncSlotsPayload(Map<EntityType<?>, Map<String, SlotGroup>> map) implements CustomPacketPayload {",
+  "det": []
+ },
+ {
+  "file": "dev/emi/trinkets/payload/SyncSlotsPayload.java",
+  "line": 19,
+  "msg": "cannot find symbol",
+  "src": "ByteBufCodecs.registryValue(Registries.ENTITY_TYPE),",
+  "det": [
+   "symbol:   method registryValue(ResourceKey<Registry<EntityType<?>>>)",
+   "location: interface ByteBufCodecs"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/payload/SyncSlotsPayload.java",
+  "line": 20,
+  "msg": "cannot find symbol",
+  "src": "ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING, ByteBufCodecs.NBT_COMPOUND.xmap(SlotGroup::read, (x) -> {",
+  "det": [
+   "symbol:   variable STRING",
+   "location: interface ByteBufCodecs"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/payload/SyncSlotsPayload.java",
+  "line": 20,
+  "msg": "cannot find symbol",
+  "src": "ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING, ByteBufCodecs.NBT_COMPOUND.xmap(SlotGroup::read, (x) -> {",
+  "det": [
+   "symbol:   variable NBT_COMPOUND",
+   "location: interface ByteBufCodecs"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/payload/SyncSlotsPayload.java",
+  "line": 27,
+  "msg": "method does not override or implement a method from a supertype",
+  "src": "@Override",
+  "det": []
+ },
+ {
+  "file": "dev/emi/trinkets/payload/SyncInventoryPayload.java",
+  "line": 14,
+  "msg": "SyncInventoryPayload is not abstract and does not override abstract method type() in CustomPacketPayload",
+  "src": "public record SyncInventoryPayload(int entityId, Map<String, ItemStack> contentUpdates, Map<String, CompoundTag> inventoryUpdates) implements CustomPacketPayload {",
+  "det": []
+ },
+ {
+  "file": "dev/emi/trinkets/payload/SyncInventoryPayload.java",
+  "line": 18,
+  "msg": "cannot find symbol",
+  "src": "ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING, ItemStack.OPTIONAL_PACKET_CODEC),",
+  "det": [
+   "symbol:   variable STRING",
+   "location: interface ByteBufCodecs"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/payload/SyncInventoryPayload.java",
+  "line": 18,
+  "msg": "cannot find symbol",
+  "src": "ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING, ItemStack.OPTIONAL_PACKET_CODEC),",
+  "det": [
+   "symbol:   variable OPTIONAL_PACKET_CODEC",
+   "location: class ItemStack"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/payload/SyncInventoryPayload.java",
+  "line": 20,
+  "msg": "cannot find symbol",
+  "src": "ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING, ByteBufCodecs.NBT_COMPOUND),",
+  "det": [
+   "symbol:   variable STRING",
+   "location: interface ByteBufCodecs"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/payload/SyncInventoryPayload.java",
+  "line": 20,
+  "msg": "cannot find symbol",
+  "src": "ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING, ByteBufCodecs.NBT_COMPOUND),",
+  "det": [
+   "symbol:   variable NBT_COMPOUND",
+   "location: interface ByteBufCodecs"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/payload/SyncInventoryPayload.java",
+  "line": 23,
+  "msg": "method does not override or implement a method from a supertype",
+  "src": "@Override",
+  "det": []
+ },
+ {
+  "file": "dev/emi/trinkets/payload/BreakPayload.java",
+  "line": 10,
+  "msg": "BreakPayload is not abstract and does not override abstract method type() in CustomPacketPayload",
+  "src": "public record BreakPayload(int entityId, String group, String slot, int index) implements CustomPacketPayload {",
+  "det": []
+ },
+ {
+  "file": "dev/emi/trinkets/payload/BreakPayload.java",
+  "line": 14,
+  "msg": "cannot find symbol",
+  "src": "ByteBufCodecs.STRING,",
+  "det": [
+   "symbol:   variable STRING",
+   "location: interface ByteBufCodecs"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/payload/BreakPayload.java",
+  "line": 16,
+  "msg": "cannot find symbol",
+  "src": "ByteBufCodecs.STRING,",
+  "det": [
+   "symbol:   variable STRING",
+   "location: interface ByteBufCodecs"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/payload/BreakPayload.java",
+  "line": 23,
+  "msg": "method does not override or implement a method from a supertype",
+  "src": "@Override",
+  "det": []
+ },
+ {
+  "file": "dev/emi/trinkets/api/LivingEntityTrinketComponent.java",
+  "line": 38,
+  "msg": "LivingEntityTrinketComponent is not abstract and does not override abstract method writeData(ValueOutput) in CardinalComponent",
+  "src": "public class LivingEntityTrinketComponent implements TrinketComponent, AutoSyncedComponent, RespawnableComponent {",
+  "det": []
+ },
+ {
+  "file": "dev/emi/trinkets/api/LivingEntityTrinketComponent.java",
+  "line": 90,
+  "msg": "cannot find symbol",
+  "src": "player.getInventory().offerOrDrop(stack);",
+  "det": [
+   "symbol:   method offerOrDrop(ItemStack)",
+   "location: class Inventory"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/LivingEntityTrinketComponent.java",
+  "line": 91,
+  "msg": "cannot find symbol",
+  "src": "} else if (this.entity.getWorld() instanceof ServerLevel serverWorld) {",
+  "det": [
+   "symbol:   method getWorld()",
+   "location: variable entity of type LivingEntity"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/LivingEntityTrinketComponent.java",
+  "line": 92,
+  "msg": "cannot find symbol",
+  "src": "this.entity.dropStack(serverWorld, stack);",
+  "det": [
+   "symbol:   method dropStack(ServerLevel,ItemStack)",
+   "location: variable entity of type LivingEntity"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/LivingEntityTrinketComponent.java",
+  "line": 195,
+  "msg": "method does not override or implement a method from a supertype",
+  "src": "@Override",
+  "det": []
+ },
+ {
+  "file": "dev/emi/trinkets/api/LivingEntityTrinketComponent.java",
+  "line": 197,
+  "msg": "method of in class NonNullList<E#2> cannot be applied to given types;",
+  "src": "NonNullList<ItemStack> dropped = NonNullList.of();",
+  "det": [
+   "required: E#1,E#1[]",
+   "found:    no arguments",
+   "reason: cannot infer type-variable(s) E#1",
+   "(actual and formal argument lists differ in length)",
+   "where E#1,E#2 are type-variables:",
+   "E#1 extends Object declared in method <E#1>of(E#1,E#1...)",
+   "E#2 extends Object declared in class NonNullList"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/LivingEntityTrinketComponent.java",
+  "line": 198,
+  "msg": "cannot find symbol",
+  "src": "for (String groupKey : tag.getKeys()) {",
+  "det": [
+   "symbol:   method getKeys()",
+   "location: variable tag of type CompoundTag"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/LivingEntityTrinketComponent.java",
+  "line": 203,
+  "msg": "cannot find symbol",
+  "src": "for (String slotKey : groupTag.getKeys()) {",
+  "det": [
+   "symbol:   method getKeys()",
+   "location: variable groupTag of type CompoundTag"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/LivingEntityTrinketComponent.java",
+  "line": 223,
+  "msg": "cannot find symbol",
+  "src": "for (String slotKey : groupTag.getKeys()) {",
+  "det": [
+   "symbol:   method getKeys()",
+   "location: variable groupTag of type CompoundTag"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/LivingEntityTrinketComponent.java",
+  "line": 235,
+  "msg": "cannot find symbol",
+  "src": "if (this.entity.getWorld() instanceof ServerLevel serverWorld) {",
+  "det": [
+   "symbol:   method getWorld()",
+   "location: variable entity of type LivingEntity"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/LivingEntityTrinketComponent.java",
+  "line": 237,
+  "msg": "cannot find symbol",
+  "src": "this.entity.dropStack(serverWorld, itemStack);",
+  "det": [
+   "symbol:   method dropStack(ServerLevel,ItemStack)",
+   "location: variable entity of type LivingEntity"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/LivingEntityTrinketComponent.java",
+  "line": 245,
+  "msg": "cannot find symbol",
+  "src": "if (entityAttribute.hasKeyAndValue() && entityAttribute.value() instanceof SlotAttributes.SlotEntityAttribute slotEntityAttribute) {",
+  "det": [
+   "symbol:   method hasKeyAndValue()",
+   "location: variable entityAttribute of type Holder<Attribute>"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/LivingEntityTrinketComponent.java",
+  "line": 272,
+  "msg": "cannot find symbol",
+  "src": "for (String groupKey : tag.getKeys()) {",
+  "det": [
+   "symbol:   method getKeys()",
+   "location: variable tag of type CompoundTag"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/LivingEntityTrinketComponent.java",
+  "line": 280,
+  "msg": "cannot find symbol",
+  "src": "for (String slotKey : groupTag.getKeys()) {",
+  "det": [
+   "symbol:   method getKeys()",
+   "location: variable groupTag of type CompoundTag"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/LivingEntityTrinketComponent.java",
+  "line": 291,
+  "msg": "cannot find symbol",
+  "src": "ItemStack stack = c.isPresent() && !c.get().isEmpty() ? ItemStack.fromNbt(buf.getRegistryManager(), c.get()).orElse(ItemStack.EMPTY) : ItemStack.EMPTY;",
+  "det": [
+   "symbol:   method getRegistryManager()",
+   "location: variable buf of type RegistryFriendlyByteBuf"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/LivingEntityTrinketComponent.java",
+  "line": 302,
+  "msg": "cannot find symbol",
+  "src": "((TrinketPlayerScreenHandler) player.playerScreenHandler).trinkets$updateTrinketSlots(false);",
+  "det": [
+   "symbol:   variable playerScreenHandler",
+   "location: variable player of type Player"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/LivingEntityTrinketComponent.java",
+  "line": 307,
+  "msg": "method does not override or implement a method from a supertype",
+  "src": "@Override",
+  "det": []
+ },
+ {
+  "file": "dev/emi/trinkets/api/LivingEntityTrinketComponent.java",
+  "line": 331,
+  "msg": "cannot find symbol",
+  "src": "this.writeToNbt(tag, buf.getRegistryManager());",
+  "det": [
+   "symbol:   method getRegistryManager()",
+   "location: variable buf of type RegistryFriendlyByteBuf"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/LivingEntityTrinketComponent.java",
+  "line": 358,
+  "msg": "cannot find symbol",
+  "src": "List<Pair<SlotReference, ItemStack>> list = new ArrayList<>();",
+  "det": [
+   "symbol:   class Pair",
+   "location: class LivingEntityTrinketComponent"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/LivingEntityTrinketComponent.java",
+  "line": 361,
+  "msg": "cannot find symbol",
+  "src": "list.add(new Pair<>(slotReference, itemStack));",
+  "det": [
+   "symbol:   class Pair",
+   "location: class LivingEntityTrinketComponent"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/SlotAttributes.java",
+  "line": 22,
+  "msg": "cannot find symbol",
+  "src": "CACHED_ATTRIBUTES.putIfAbsent(slot, Holder.of(new SlotEntityAttribute(slot)));",
+  "det": [
+   "symbol:   method of(SlotEntityAttribute)",
+   "location: interface Holder"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/SlotAttributes.java",
+  "line": 28,
+  "msg": "invalid method reference",
+  "src": "return CACHED_IDS.computeIfAbsent(key, Identifier::of);",
+  "det": [
+   "cannot find symbol",
+   "symbol:   method of(K)",
+   "location: class Identifier",
+   "where K is a type-variable:",
+   "K extends Object declared in interface Map"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketItem.java",
+  "line": 31,
+  "msg": "cannot find symbol",
+  "src": "ItemStack stack = user.getStackInHand(hand);",
+  "det": [
+   "symbol:   method getStackInHand(InteractionHand)",
+   "location: variable user of type Player"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketItem.java",
+  "line": 57,
+  "msg": "cannot find symbol",
+  "src": "user.emitGameEvent(GameEvent.EQUIP);",
+  "det": [
+   "symbol:   method emitGameEvent(Reference<GameEvent>)",
+   "location: variable user of type LivingEntity"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketsApi.java",
+  "line": 44,
+  "msg": "cannot find symbol",
+  "src": ".getOrCreate(Identifier.of(TrinketsMain.MOD_ID, \"trinkets\"), TrinketComponent.class);",
+  "det": [
+   "symbol:   method of(String,String)",
+   "location: class Identifier"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketsApi.java",
+  "line": 78,
+  "msg": "cannot find symbol",
+  "src": "Level world = entity.getWorld();",
+  "det": [
+   "symbol:   method getWorld()",
+   "location: variable entity of type LivingEntity"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketsApi.java",
+  "line": 79,
+  "msg": "cannot find symbol",
+  "src": "if (!world.isClient) {",
+  "det": [
+   "symbol:   variable isClient",
+   "location: variable world of type Level"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketsApi.java",
+  "line": 96,
+  "msg": "cannot find symbol",
+  "src": "return getEntitySlots(EntityType.PLAYER);",
+  "det": [
+   "symbol:   variable PLAYER",
+   "location: class EntityType"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketsApi.java",
+  "line": 103,
+  "msg": "cannot find symbol",
+  "src": "return getEntitySlots(world, EntityType.PLAYER);",
+  "det": [
+   "symbol:   variable PLAYER",
+   "location: class EntityType"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketsApi.java",
+  "line": 129,
+  "msg": "cannot find symbol",
+  "src": "EntitySlotLoader loader = world.isClient() ? EntitySlotLoader.CLIENT : EntitySlotLoader.SERVER;",
+  "det": [
+   "symbol:   method isClient()",
+   "location: variable world of type Level"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketsApi.java",
+  "line": 139,
+  "msg": "cannot find symbol",
+  "src": "return getEntitySlots(entity.getWorld(), entity.getType());",
+  "det": [
+   "symbol:   method getWorld()",
+   "location: variable entity of type Entity"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketsApi.java",
+  "line": 170,
+  "msg": "cannot find symbol",
+  "src": "Enchantment.Definition def = new Enchantment.Definition(definition.supportedItems(), definition.primaryItems(), definition.weight(), definition.maxLevel(),",
+  "det": [
+   "symbol:   class Definition",
+   "location: class Enchantment"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketsApi.java",
+  "line": 170,
+  "msg": "cannot find symbol",
+  "src": "Enchantment.Definition def = new Enchantment.Definition(definition.supportedItems(), definition.primaryItems(), definition.weight(), definition.maxLevel(),",
+  "det": [
+   "symbol:   class Definition",
+   "location: class Enchantment"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketsApi.java",
+  "line": 178,
+  "msg": "cannot find symbol",
+  "src": "TrinketsApi.registerTrinketPredicate(Identifier.of(\"trinkets\", \"all\"), (stack, ref, entity) -> TriState.TRUE);",
+  "det": [
+   "symbol:   method of(String,String)",
+   "location: class Identifier"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketsApi.java",
+  "line": 179,
+  "msg": "cannot find symbol",
+  "src": "TrinketsApi.registerTrinketPredicate(Identifier.of(\"trinkets\", \"none\"), (stack, ref, entity) -> TriState.FALSE);",
+  "det": [
+   "symbol:   method of(String,String)",
+   "location: class Identifier"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketsApi.java",
+  "line": 180,
+  "msg": "cannot find symbol",
+  "src": "TagKey<Item> trinketsAll = TagKey.of(Registries.ITEM, Identifier.of(\"trinkets\", \"all\"));",
+  "det": [
+   "symbol:   method of(String,String)",
+   "location: class Identifier"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketsApi.java",
+  "line": 182,
+  "msg": "cannot find symbol",
+  "src": "TrinketsApi.registerTrinketPredicate(Identifier.of(\"trinkets\", \"tag\"), (stack, ref, entity) -> {",
+  "det": [
+   "symbol:   method of(String,String)",
+   "location: class Identifier"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketsApi.java",
+  "line": 184,
+  "msg": "cannot find symbol",
+  "src": "TagKey<Item> tag = TagKey.of(Registries.ITEM, Identifier.of(\"trinkets\", slot.getId()));",
+  "det": [
+   "symbol:   method of(String,String)",
+   "location: class Identifier"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketsApi.java",
+  "line": 186,
+  "msg": "cannot find symbol",
+  "src": "if (stack.isIn(tag) || stack.isIn(trinketsAll)) {",
+  "det": [
+   "symbol:   method isIn(TagKey<Item>)",
+   "location: variable stack of type ItemStack"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketsApi.java",
+  "line": 186,
+  "msg": "cannot find symbol",
+  "src": "if (stack.isIn(tag) || stack.isIn(trinketsAll)) {",
+  "det": [
+   "symbol:   method isIn(TagKey<Item>)",
+   "location: variable stack of type ItemStack"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketsApi.java",
+  "line": 191,
+  "msg": "cannot find symbol",
+  "src": "TrinketsApi.registerTrinketPredicate(Identifier.of(\"trinkets\", \"relevant\"), (stack, ref, entity) -> {",
+  "det": [
+   "symbol:   method of(String,String)",
+   "location: class Identifier"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketsAttributeModifiersComponent.java",
+  "line": 35,
+  "msg": "cannot find symbol",
+  "src": "ByteBufCodecs.BOOLEAN,",
+  "det": [
+   "symbol:   variable BOOLEAN",
+   "location: interface ByteBufCodecs"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketsAttributeModifiersComponent.java",
+  "line": 33,
+  "msg": "cannot find symbol",
+  "src": "Entry.PACKET_CODEC.collect(ByteBufCodecs.toList()),",
+  "det": [
+   "symbol:   method toList()",
+   "location: interface ByteBufCodecs"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketsAttributeModifiersComponent.java",
+  "line": 39,
+  "msg": "cannot find symbol",
+  "src": "public static final DataComponentType<TrinketsAttributeModifiersComponent> TYPE = DataComponentType.<TrinketsAttributeModifiersComponent>builder().codec(CODEC).packetCodec(PACKET_CODEC).build();",
+  "det": [
+   "symbol:   method codec(Codec<TrinketsAttributeModifiersComponent>)",
+   "location: class Builder<TrinketsAttributeModifiersComponent>"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketsAttributeModifiersComponent.java",
+  "line": 88,
+  "msg": "cannot find symbol",
+  "src": "BuiltInRegistries.ATTRIBUTE.getEntryCodec().fieldOf(\"type\").forGetter(Entry::attribute),",
+  "det": [
+   "symbol:   method getEntryCodec()",
+   "location: variable ATTRIBUTE of type Registry<Attribute>"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketsAttributeModifiersComponent.java",
+  "line": 95,
+  "msg": "cannot find symbol",
+  "src": "AttributeModifier.PACKET_CODEC,",
+  "det": [
+   "symbol:   variable PACKET_CODEC",
+   "location: class AttributeModifier"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketsAttributeModifiersComponent.java",
+  "line": 93,
+  "msg": "cannot find symbol",
+  "src": "ByteBufCodecs.registryEntry(Registries.ATTRIBUTE),",
+  "det": [
+   "symbol:   method registryEntry(ResourceKey<Registry<Attribute>>)",
+   "location: interface ByteBufCodecs"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/TrinketsAttributeModifiersComponent.java",
+  "line": 97,
+  "msg": "cannot find symbol",
+  "src": "ByteBufCodecs.optional(ByteBufCodecs.STRING),",
+  "det": [
+   "symbol:   variable STRING",
+   "location: interface ByteBufCodecs"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 57,
+  "msg": "cannot find symbol",
+  "src": "if (state.isSwimming || state.isGliding) {",
+  "det": [
+   "symbol:   variable isSwimming",
+   "location: variable state of type HumanoidRenderState"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 57,
+  "msg": "cannot find symbol",
+  "src": "if (state.isSwimming || state.isGliding) {",
+  "det": [
+   "symbol:   variable isGliding",
+   "location: variable state of type HumanoidRenderState"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 58,
+  "msg": "cannot find symbol",
+  "src": "matrices.multiply(Axis.POSITIVE_Z.rotationDegrees(model.getHead().roll));",
+  "det": [
+   "symbol:   variable roll",
+   "location: class ModelPart"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 58,
+  "msg": "cannot find symbol",
+  "src": "matrices.multiply(Axis.POSITIVE_Z.rotationDegrees(model.getHead().roll));",
+  "det": [
+   "symbol:   variable POSITIVE_Z",
+   "location: interface Axis"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 59,
+  "msg": "cannot find symbol",
+  "src": "matrices.multiply(Axis.POSITIVE_Y.rotationDegrees(headYaw));",
+  "det": [
+   "symbol:   variable POSITIVE_Y",
+   "location: interface Axis"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 60,
+  "msg": "cannot find symbol",
+  "src": "matrices.multiply(Axis.POSITIVE_X.rotationDegrees(-45.0F));",
+  "det": [
+   "symbol:   variable POSITIVE_X",
+   "location: interface Axis"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 63,
+  "msg": "cannot find symbol",
+  "src": "if (state.isInSneakingPose || state.isInPose(Pose.SITTING)) {",
+  "det": [
+   "symbol:   variable isInSneakingPose",
+   "location: variable state of type HumanoidRenderState"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 63,
+  "msg": "cannot find symbol",
+  "src": "if (state.isInSneakingPose || state.isInPose(Pose.SITTING)) {",
+  "det": [
+   "symbol:   method isInPose(Pose)",
+   "location: variable state of type HumanoidRenderState"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 66,
+  "msg": "cannot find symbol",
+  "src": "matrices.multiply(Axis.POSITIVE_Y.rotationDegrees(headYaw));",
+  "det": [
+   "symbol:   variable POSITIVE_Y",
+   "location: interface Axis"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 67,
+  "msg": "cannot find symbol",
+  "src": "matrices.multiply(Axis.POSITIVE_X.rotationDegrees(headPitch));",
+  "det": [
+   "symbol:   variable POSITIVE_X",
+   "location: interface Axis"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 78,
+  "msg": "cannot find symbol",
+  "src": "if (state.isInSneakingPose && !state.isInPose(Pose.SITTING) && !state.isSwimming) {",
+  "det": [
+   "symbol:   variable isInSneakingPose",
+   "location: variable state of type HumanoidRenderState"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 78,
+  "msg": "cannot find symbol",
+  "src": "if (state.isInSneakingPose && !state.isInPose(Pose.SITTING) && !state.isSwimming) {",
+  "det": [
+   "symbol:   method isInPose(Pose)",
+   "location: variable state of type HumanoidRenderState"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 78,
+  "msg": "cannot find symbol",
+  "src": "if (state.isInSneakingPose && !state.isInPose(Pose.SITTING) && !state.isSwimming) {",
+  "det": [
+   "symbol:   variable isSwimming",
+   "location: variable state of type HumanoidRenderState"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 80,
+  "msg": "cannot find symbol",
+  "src": "matrices.multiply(Axis.POSITIVE_X.rotation(model.body.pitch));",
+  "det": [
+   "symbol:   variable pitch",
+   "location: variable body of type ModelPart"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 80,
+  "msg": "cannot find symbol",
+  "src": "matrices.multiply(Axis.POSITIVE_X.rotation(model.body.pitch));",
+  "det": [
+   "symbol:   variable POSITIVE_X",
+   "location: interface Axis"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 82,
+  "msg": "cannot find symbol",
+  "src": "matrices.multiply(Axis.POSITIVE_Y.rotation(model.body.yaw));",
+  "det": [
+   "symbol:   variable yaw",
+   "location: variable body of type ModelPart"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 82,
+  "msg": "cannot find symbol",
+  "src": "matrices.multiply(Axis.POSITIVE_Y.rotation(model.body.yaw));",
+  "det": [
+   "symbol:   variable POSITIVE_Y",
+   "location: interface Axis"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 92,
+  "msg": "cannot find symbol",
+  "src": "if (state.isInSneakingPose && !state.isInPose(Pose.SITTING) && !state.isSwimming) {",
+  "det": [
+   "symbol:   variable isInSneakingPose",
+   "location: variable state of type HumanoidRenderState"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 92,
+  "msg": "cannot find symbol",
+  "src": "if (state.isInSneakingPose && !state.isInPose(Pose.SITTING) && !state.isSwimming) {",
+  "det": [
+   "symbol:   method isInPose(Pose)",
+   "location: variable state of type HumanoidRenderState"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 92,
+  "msg": "cannot find symbol",
+  "src": "if (state.isInSneakingPose && !state.isInPose(Pose.SITTING) && !state.isSwimming) {",
+  "det": [
+   "symbol:   variable isSwimming",
+   "location: variable state of type HumanoidRenderState"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 95,
+  "msg": "cannot find symbol",
+  "src": "matrices.multiply(Axis.POSITIVE_Y.rotation(model.body.yaw));",
+  "det": [
+   "symbol:   variable yaw",
+   "location: variable body of type ModelPart"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 95,
+  "msg": "cannot find symbol",
+  "src": "matrices.multiply(Axis.POSITIVE_Y.rotation(model.body.yaw));",
+  "det": [
+   "symbol:   variable POSITIVE_Y",
+   "location: interface Axis"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 97,
+  "msg": "cannot find symbol",
+  "src": "matrices.multiply(Axis.POSITIVE_Z.rotation(model.rightArm.roll));",
+  "det": [
+   "symbol:   variable roll",
+   "location: variable rightArm of type ModelPart"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 97,
+  "msg": "cannot find symbol",
+  "src": "matrices.multiply(Axis.POSITIVE_Z.rotation(model.rightArm.roll));",
+  "det": [
+   "symbol:   variable POSITIVE_Z",
+   "location: interface Axis"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 98,
+  "msg": "cannot find symbol",
+  "src": "matrices.multiply(Axis.POSITIVE_Y.rotation(model.rightArm.yaw));",
+  "det": [
+   "symbol:   variable yaw",
+   "location: variable rightArm of type ModelPart"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 98,
+  "msg": "cannot find symbol",
+  "src": "matrices.multiply(Axis.POSITIVE_Y.rotation(model.rightArm.yaw));",
+  "det": [
+   "symbol:   variable POSITIVE_Y",
+   "location: interface Axis"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 99,
+  "msg": "cannot find symbol",
+  "src": "matrices.multiply(Axis.POSITIVE_X.rotation(model.rightArm.pitch));",
+  "det": [
+   "symbol:   variable pitch",
+   "location: variable rightArm of type ModelPart"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 99,
+  "msg": "cannot find symbol",
+  "src": "matrices.multiply(Axis.POSITIVE_X.rotation(model.rightArm.pitch));",
+  "det": [
+   "symbol:   variable POSITIVE_X",
+   "location: interface Axis"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 109,
+  "msg": "cannot find symbol",
+  "src": "if (state.isInSneakingPose && !state.isInPose(Pose.SITTING) && !state.isSwimming) {",
+  "det": [
+   "symbol:   variable isInSneakingPose",
+   "location: variable state of type HumanoidRenderState"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 109,
+  "msg": "cannot find symbol",
+  "src": "if (state.isInSneakingPose && !state.isInPose(Pose.SITTING) && !state.isSwimming) {",
+  "det": [
+   "symbol:   method isInPose(Pose)",
+   "location: variable state of type HumanoidRenderState"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 109,
+  "msg": "cannot find symbol",
+  "src": "if (state.isInSneakingPose && !state.isInPose(Pose.SITTING) && !state.isSwimming) {",
+  "det": [
+   "symbol:   variable isSwimming",
+   "location: variable state of type HumanoidRenderState"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 112,
+  "msg": "cannot find symbol",
+  "src": "matrices.multiply(Axis.POSITIVE_Y.rotation(model.body.yaw));",
+  "det": [
+   "symbol:   variable yaw",
+   "location: variable body of type ModelPart"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 112,
+  "msg": "cannot find symbol",
+  "src": "matrices.multiply(Axis.POSITIVE_Y.rotation(model.body.yaw));",
+  "det": [
+   "symbol:   variable POSITIVE_Y",
+   "location: interface Axis"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 114,
+  "msg": "cannot find symbol",
+  "src": "matrices.multiply(Axis.POSITIVE_Z.rotation(model.leftArm.roll));",
+  "det": [
+   "symbol:   variable roll",
+   "location: variable leftArm of type ModelPart"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 114,
+  "msg": "cannot find symbol",
+  "src": "matrices.multiply(Axis.POSITIVE_Z.rotation(model.leftArm.roll));",
+  "det": [
+   "symbol:   variable POSITIVE_Z",
+   "location: interface Axis"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 115,
+  "msg": "cannot find symbol",
+  "src": "matrices.multiply(Axis.POSITIVE_Y.rotation(model.leftArm.yaw));",
+  "det": [
+   "symbol:   variable yaw",
+   "location: variable leftArm of type ModelPart"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 115,
+  "msg": "cannot find symbol",
+  "src": "matrices.multiply(Axis.POSITIVE_Y.rotation(model.leftArm.yaw));",
+  "det": [
+   "symbol:   variable POSITIVE_Y",
+   "location: interface Axis"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 116,
+  "msg": "cannot find symbol",
+  "src": "matrices.multiply(Axis.POSITIVE_X.rotation(model.leftArm.pitch));",
+  "det": [
+   "symbol:   variable pitch",
+   "location: variable leftArm of type ModelPart"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 116,
+  "msg": "cannot find symbol",
+  "src": "matrices.multiply(Axis.POSITIVE_X.rotation(model.leftArm.pitch));",
+  "det": [
+   "symbol:   variable POSITIVE_X",
+   "location: interface Axis"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 126,
+  "msg": "cannot find symbol",
+  "src": "if (state.isInSneakingPose && !state.isInPose(Pose.SITTING) && !state.isSwimming) {",
+  "det": [
+   "symbol:   variable isInSneakingPose",
+   "location: variable state of type HumanoidRenderState"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 126,
+  "msg": "cannot find symbol",
+  "src": "if (state.isInSneakingPose && !state.isInPose(Pose.SITTING) && !state.isSwimming) {",
+  "det": [
+   "symbol:   method isInPose(Pose)",
+   "location: variable state of type HumanoidRenderState"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 126,
+  "msg": "cannot find symbol",
+  "src": "if (state.isInSneakingPose && !state.isInPose(Pose.SITTING) && !state.isSwimming) {",
+  "det": [
+   "symbol:   variable isSwimming",
+   "location: variable state of type HumanoidRenderState"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 130,
+  "msg": "cannot find symbol",
+  "src": "matrices.multiply(Axis.POSITIVE_Z.rotation(model.rightLeg.roll));",
+  "det": [
+   "symbol:   variable roll",
+   "location: variable rightLeg of type ModelPart"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 130,
+  "msg": "cannot find symbol",
+  "src": "matrices.multiply(Axis.POSITIVE_Z.rotation(model.rightLeg.roll));",
+  "det": [
+   "symbol:   variable POSITIVE_Z",
+   "location: interface Axis"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 131,
+  "msg": "cannot find symbol",
+  "src": "matrices.multiply(Axis.POSITIVE_Y.rotation(model.rightLeg.yaw));",
+  "det": [
+   "symbol:   variable yaw",
+   "location: variable rightLeg of type ModelPart"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 131,
+  "msg": "cannot find symbol",
+  "src": "matrices.multiply(Axis.POSITIVE_Y.rotation(model.rightLeg.yaw));",
+  "det": [
+   "symbol:   variable POSITIVE_Y",
+   "location: interface Axis"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 132,
+  "msg": "cannot find symbol",
+  "src": "matrices.multiply(Axis.POSITIVE_X.rotation(model.rightLeg.pitch));",
+  "det": [
+   "symbol:   variable pitch",
+   "location: variable rightLeg of type ModelPart"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 132,
+  "msg": "cannot find symbol",
+  "src": "matrices.multiply(Axis.POSITIVE_X.rotation(model.rightLeg.pitch));",
+  "det": [
+   "symbol:   variable POSITIVE_X",
+   "location: interface Axis"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 141,
+  "msg": "cannot find symbol",
+  "src": "if (state.isInSneakingPose && !state.isInPose(Pose.SITTING) && !state.isSwimming) {",
+  "det": [
+   "symbol:   variable isInSneakingPose",
+   "location: variable state of type HumanoidRenderState"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 141,
+  "msg": "cannot find symbol",
+  "src": "if (state.isInSneakingPose && !state.isInPose(Pose.SITTING) && !state.isSwimming) {",
+  "det": [
+   "symbol:   method isInPose(Pose)",
+   "location: variable state of type HumanoidRenderState"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 141,
+  "msg": "cannot find symbol",
+  "src": "if (state.isInSneakingPose && !state.isInPose(Pose.SITTING) && !state.isSwimming) {",
+  "det": [
+   "symbol:   variable isSwimming",
+   "location: variable state of type HumanoidRenderState"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 145,
+  "msg": "cannot find symbol",
+  "src": "matrices.multiply(Axis.POSITIVE_Z.rotation(model.leftLeg.roll));",
+  "det": [
+   "symbol:   variable roll",
+   "location: variable leftLeg of type ModelPart"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 145,
+  "msg": "cannot find symbol",
+  "src": "matrices.multiply(Axis.POSITIVE_Z.rotation(model.leftLeg.roll));",
+  "det": [
+   "symbol:   variable POSITIVE_Z",
+   "location: interface Axis"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 146,
+  "msg": "cannot find symbol",
+  "src": "matrices.multiply(Axis.POSITIVE_Y.rotation(model.leftLeg.yaw));",
+  "det": [
+   "symbol:   variable yaw",
+   "location: variable leftLeg of type ModelPart"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 146,
+  "msg": "cannot find symbol",
+  "src": "matrices.multiply(Axis.POSITIVE_Y.rotation(model.leftLeg.yaw));",
+  "det": [
+   "symbol:   variable POSITIVE_Y",
+   "location: interface Axis"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 147,
+  "msg": "cannot find symbol",
+  "src": "matrices.multiply(Axis.POSITIVE_X.rotation(model.leftLeg.pitch));",
+  "det": [
+   "symbol:   variable pitch",
+   "location: variable leftLeg of type ModelPart"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/api/client/TrinketRenderer.java",
+  "line": 147,
+  "msg": "cannot find symbol",
+  "src": "matrices.multiply(Axis.POSITIVE_X.rotation(model.leftLeg.pitch));",
+  "det": [
+   "symbol:   variable POSITIVE_X",
+   "location: interface Axis"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/compat/TrinketsEmiPlugin.java",
+  "line": 12,
+  "msg": "method does not override or implement a method from a supertype",
+  "src": "@Override",
+  "det": []
+ },
+ {
+  "file": "dev/emi/trinkets/compat/TrinketsEmiPlugin.java",
+  "line": 16,
+  "msg": "cannot find symbol",
+  "src": "consumer.accept(new Bounds(rect2i.getX(), rect2i.getY(), rect2i.getWidth(),",
+  "det": [
+   "symbol:   class Bounds",
+   "location: class TrinketsEmiPlugin"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/compat/TrinketsEmiPlugin.java",
+  "line": 22,
+  "msg": "cannot find symbol",
+  "src": "consumer.accept(new Bounds(rect2i.getX(), rect2i.getY(), rect2i.getWidth(),",
+  "det": [
+   "symbol:   class Bounds",
+   "location: class TrinketsEmiPlugin"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/compat/TrinketsExclusionAreas.java",
+  "line": 18,
+  "msg": "cannot find symbol",
+  "src": "!creativeInventoryScreen.isInventoryTabSelected()) {",
+  "det": [
+   "symbol:   method isInventoryTabSelected()",
+   "location: variable creativeInventoryScreen of type CreativeModeInventoryScreen"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/data/SlotLoader.java",
+  "line": 37,
+  "msg": "cannot find symbol",
+  "src": "static final Identifier ID = Identifier.of(TrinketsMain.MOD_ID, \"slots\");",
+  "det": [
+   "symbol:   method of(String,String)",
+   "location: class Identifier"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/data/SlotLoader.java",
+  "line": 48,
+  "msg": "cannot find symbol",
+  "src": "for (Map.Entry<Identifier, List<Resource>> entry : resourceManager.findAllResources(dataType, id -> id.getPath().endsWith(\".json\")).entrySet()) {",
+  "det": [
+   "symbol:   method findAllResources(String,(id)->id.g[...]son\"))",
+   "location: variable resourceManager of type ResourceManager"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/data/SlotLoader.java",
+  "line": 55,
+  "msg": "cannot find symbol",
+  "src": "InputStreamReader reader = new InputStreamReader(resource.getInputStream());",
+  "det": [
+   "symbol:   method getInputStream()",
+   "location: variable resource of type Resource"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/data/SlotLoader.java",
+  "line": 56,
+  "msg": "cannot find symbol",
+  "src": "JsonObject jsonObject = GsonHelper.deserialize(GSON, reader, JsonObject.class);",
+  "det": [
+   "symbol:   method deserialize(Gson,InputStreamReader,Class<JsonObject>)",
+   "location: class GsonHelper"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/data/SlotLoader.java",
+  "line": 108,
+  "msg": "cannot find symbol",
+  "src": "slotId = GsonHelper.getInt(jsonObject, \"slot_id\", slotId);",
+  "det": [
+   "symbol:   method getInt(JsonObject,String,int)",
+   "location: class GsonHelper"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/data/SlotLoader.java",
+  "line": 109,
+  "msg": "cannot find symbol",
+  "src": "order = GsonHelper.getInt(jsonObject, \"order\", order);",
+  "det": [
+   "symbol:   method getInt(JsonObject,String,int)",
+   "location: class GsonHelper"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/data/SlotLoader.java",
+  "line": 126,
+  "msg": "cannot find symbol",
+  "src": "private static final Set<Identifier> DEFAULT_QUICK_MOVE_PREDICATES = ImmutableSet.of(Identifier.of(\"trinkets\", \"all\"));",
+  "det": [
+   "symbol:   method of(String,String)",
+   "location: class Identifier"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/data/SlotLoader.java",
+  "line": 127,
+  "msg": "cannot find symbol",
+  "src": "private static final Set<Identifier> DEFAULT_VALIDATOR_PREDICATES = ImmutableSet.of(Identifier.of(\"trinkets\", \"tag\"));",
+  "det": [
+   "symbol:   method of(String,String)",
+   "location: class Identifier"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/data/SlotLoader.java",
+  "line": 128,
+  "msg": "cannot find symbol",
+  "src": "private static final Set<Identifier> DEFAULT_TOOLTIP_PREDICATES = ImmutableSet.of(Identifier.of(\"trinkets\", \"all\"));",
+  "det": [
+   "symbol:   method of(String,String)",
+   "location: class Identifier"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/data/SlotLoader.java",
+  "line": 139,
+  "msg": "cannot find symbol",
+  "src": "Identifier finalIcon = Identifier.of(icon);",
+  "det": [
+   "symbol:   method of(String)",
+   "location: class Identifier"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/data/SlotLoader.java",
+  "line": 140,
+  "msg": "cannot find symbol",
+  "src": "finalIcon = Identifier.of(finalIcon.getNamespace(), \"textures/\" + finalIcon.getPath() + \".png\");",
+  "det": [
+   "symbol:   method of(String,String)",
+   "location: class Identifier"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/data/SlotLoader.java",
+  "line": 141,
+  "msg": "invalid method reference",
+  "src": "Set<Identifier> finalValidatorPredicates = validatorPredicates.stream().map(Identifier::of).collect(Collectors.toSet());",
+  "det": [
+   "cannot find symbol",
+   "symbol:   method of()",
+   "location: class Identifier"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/data/SlotLoader.java",
+  "line": 142,
+  "msg": "invalid method reference",
+  "src": "Set<Identifier> finalQuickMovePredicates = quickMovePredicates.stream().map(Identifier::of).collect(Collectors.toSet());",
+  "det": [
+   "cannot find symbol",
+   "symbol:   method of()",
+   "location: class Identifier"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/data/SlotLoader.java",
+  "line": 143,
+  "msg": "invalid method reference",
+  "src": "Set<Identifier> finalTooltipPredicates = tooltipPredicates.stream().map(Identifier::of).collect(Collectors.toSet());",
+  "det": [
+   "cannot find symbol",
+   "symbol:   method of()",
+   "location: class Identifier"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/data/SlotLoader.java",
+  "line": 161,
+  "msg": "cannot find symbol",
+  "src": "boolean replace = GsonHelper.getBoolean(jsonObject, \"replace\", false);",
+  "det": [
+   "symbol:   method getBoolean(JsonObject,String,boolean)",
+   "location: class GsonHelper"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/data/SlotLoader.java",
+  "line": 163,
+  "msg": "cannot find symbol",
+  "src": "order = GsonHelper.getInt(jsonObject, \"order\", order);",
+  "det": [
+   "symbol:   method getInt(JsonObject,String,int)",
+   "location: class GsonHelper"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/data/SlotLoader.java",
+  "line": 165,
+  "msg": "cannot find symbol",
+  "src": "int jsonAmount = GsonHelper.getInt(jsonObject, \"amount\", amount);",
+  "det": [
+   "symbol:   method getInt(JsonObject,String,int)",
+   "location: class GsonHelper"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/data/SlotLoader.java",
+  "line": 168,
+  "msg": "cannot find symbol",
+  "src": "icon = GsonHelper.getString(jsonObject, \"icon\", icon);",
+  "det": [
+   "symbol:   method getString(JsonObject,String,String)",
+   "location: class GsonHelper"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/data/SlotLoader.java",
+  "line": 170,
+  "msg": "cannot find symbol",
+  "src": "JsonArray jsonQuickMovePredicates = GsonHelper.getArray(jsonObject, \"quick_move_predicates\", new JsonArray());",
+  "det": [
+   "symbol:   method getArray(JsonObject,String,JsonArray)",
+   "location: class GsonHelper"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/data/SlotLoader.java",
+  "line": 183,
+  "msg": "cannot find symbol",
+  "src": "String jsonDropRule = GsonHelper.getString(jsonObject, \"drop_rule\", dropRule).toUpperCase();",
+  "det": [
+   "symbol:   method getString(JsonObject,String,String)",
+   "location: class GsonHelper"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/data/SlotLoader.java",
+  "line": 188,
+  "msg": "cannot find symbol",
+  "src": "JsonArray jsonValidatorPredicates = GsonHelper.getArray(jsonObject, \"validator_predicates\", new JsonArray());",
+  "det": [
+   "symbol:   method getArray(JsonObject,String,JsonArray)",
+   "location: class GsonHelper"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/data/SlotLoader.java",
+  "line": 201,
+  "msg": "cannot find symbol",
+  "src": "JsonArray jsonTooltipPredicates = GsonHelper.getArray(jsonObject, \"tooltip_predicates\", new JsonArray());",
+  "det": [
+   "symbol:   method getArray(JsonObject,String,JsonArray)",
+   "location: class GsonHelper"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/data/EntitySlotLoader.java",
+  "line": 46,
+  "msg": "cannot find symbol",
+  "src": "private static final Identifier ID = Identifier.of(TrinketsMain.MOD_ID, \"entities\");",
+  "det": [
+   "symbol:   method of(String,String)",
+   "location: class Identifier"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/data/EntitySlotLoader.java",
+  "line": 55,
+  "msg": "cannot find symbol",
+  "src": "for (Map.Entry<Identifier, List<Resource>> entry : resourceManager.findAllResources(dataType, id -> id.getPath().endsWith(\".json\")).entrySet()) {",
+  "det": [
+   "symbol:   method findAllResources(String,(id)->id.g[...]son\"))",
+   "location: variable resourceManager of type ResourceManager"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/data/EntitySlotLoader.java",
+  "line": 62,
+  "msg": "cannot find symbol",
+  "src": "InputStreamReader reader = new InputStreamReader(resource.getInputStream());",
+  "det": [
+   "symbol:   method getInputStream()",
+   "location: variable resource of type Resource"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/data/EntitySlotLoader.java",
+  "line": 63,
+  "msg": "cannot find symbol",
+  "src": "JsonObject jsonObject = GsonHelper.deserialize(GSON, reader, JsonObject.class);",
+  "det": [
+   "symbol:   method deserialize(Gson,InputStreamReader,Class<JsonObject>)",
+   "location: class GsonHelper"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/data/EntitySlotLoader.java",
+  "line": 68,
+  "msg": "cannot find symbol",
+  "src": "boolean replace = GsonHelper.getBoolean(jsonObject, \"replace\", false);",
+  "det": [
+   "symbol:   method getBoolean(JsonObject,String,boolean)",
+   "location: class GsonHelper"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/data/EntitySlotLoader.java",
+  "line": 69,
+  "msg": "cannot find symbol",
+  "src": "JsonArray assignedSlots = GsonHelper.getArray(jsonObject, \"slots\", new JsonArray());",
+  "det": [
+   "symbol:   method getArray(JsonObject,String,JsonArray)",
+   "location: class GsonHelper"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/data/EntitySlotLoader.java",
+  "line": 88,
+  "msg": "cannot find symbol",
+  "src": "JsonArray entities = GsonHelper.getArray(jsonObject, \"entities\", new JsonArray());",
+  "det": [
+   "symbol:   method getArray(JsonObject,String,JsonArray)",
+   "location: class GsonHelper"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/data/EntitySlotLoader.java",
+  "line": 97,
+  "msg": "cannot find symbol",
+  "src": "id = \"#\" + Identifier.of(name.substring(1));",
+  "det": [
+   "symbol:   method of(String)",
+   "location: class Identifier"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/data/EntitySlotLoader.java",
+  "line": 99,
+  "msg": "cannot find symbol",
+  "src": "id = Identifier.of(name).toString();",
+  "det": [
+   "symbol:   method of(String)",
+   "location: class Identifier"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/data/EntitySlotLoader.java",
+  "line": 148,
+  "msg": "cannot find symbol",
+  "src": "types.add(BuiltInRegistries.ENTITY_TYPE.getOptionalValue(Identifier.of(entityName))",
+  "det": [
+   "symbol:   method of(String)",
+   "location: class Identifier"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/data/EntitySlotLoader.java",
+  "line": 205,
+  "msg": "cannot find symbol",
+  "src": "players.forEach(player -> ((TrinketPlayerScreenHandler) player.playerScreenHandler).trinkets$updateTrinketSlots(true));",
+  "det": [
+   "symbol:   variable playerScreenHandler",
+   "location: variable player of type CAP#1",
+   "where CAP#1 is a fresh type-variable:",
+   "CAP#1 extends ServerPlayer from capture of ? extends ServerPlayer"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/ClientPlayNetworkHandlerMixin.java",
+  "line": 24,
+  "msg": "cannot find symbol",
+  "src": "if (packet.hasFlag(ClientboundRespawnPacket.KEEP_ATTRIBUTES)) {",
+  "det": [
+   "symbol:   variable KEEP_ATTRIBUTES",
+   "location: class ClientboundRespawnPacket"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/ClientPlayNetworkHandlerMixin.java",
+  "line": 26,
+  "msg": "cannot find symbol",
+  "src": "((TrinketPlayerScreenHandler) clientPlayerEntity2.playerScreenHandler).trinkets$updateTrinketSlots(false);",
+  "det": [
+   "symbol:   variable playerScreenHandler",
+   "location: variable clientPlayerEntity2 of type LocalPlayer"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/CreativeInventoryScreenMixin.java",
+  "line": 62,
+  "msg": "cannot find symbol",
+  "src": "Slot slot = this.client.player.playerScreenHandler.slots.get(i);",
+  "det": [
+   "symbol: variable client"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/CreativeInventoryScreenMixin.java",
+  "line": 64,
+  "msg": "cannot find symbol",
+  "src": "SlotGroup group = TrinketsApi.getPlayerSlots(this.client.player).get(ts.getType().getGroup());",
+  "det": [
+   "symbol: variable client"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/CreativeInventoryScreenMixin.java",
+  "line": 72,
+  "msg": "cannot find symbol",
+  "src": "((CreativeScreenHandler) this.handler).slots.add(new CreativeTrinketSlot(ts, ts.getIndex(), ts.x + xOff, ts.y + yOff));",
+  "det": [
+   "symbol:   method getIndex()",
+   "location: variable ts of type SurvivalTrinketSlot"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/CreativeInventoryScreenMixin.java",
+  "line": 72,
+  "msg": "cannot find symbol",
+  "src": "((CreativeScreenHandler) this.handler).slots.add(new CreativeTrinketSlot(ts, ts.getIndex(), ts.x + xOff, ts.y + yOff));",
+  "det": [
+   "symbol:   class CreativeScreenHandler",
+   "location: class CreativeInventoryScreenMixin"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/CreativeInventoryScreenMixin.java",
+  "line": 72,
+  "msg": "cannot find symbol",
+  "src": "((CreativeScreenHandler) this.handler).slots.add(new CreativeTrinketSlot(ts, ts.getIndex(), ts.x + xOff, ts.y + yOff));",
+  "det": [
+   "symbol: variable handler"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/CreativeInventoryScreenMixin.java",
+  "line": 136,
+  "msg": "cannot find symbol",
+  "src": "return (TrinketPlayerScreenHandler) this.client.player.playerScreenHandler;",
+  "det": [
+   "symbol: variable client"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/CreativeInventoryScreenMixin.java",
+  "line": 165,
+  "msg": "cannot find symbol",
+  "src": "return this.focusedSlot;",
+  "det": [
+   "symbol: variable focusedSlot"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/CreativeInventoryScreenMixin.java",
+  "line": 170,
+  "msg": "cannot find symbol",
+  "src": "return this.x;",
+  "det": [
+   "symbol: variable x"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/CreativeInventoryScreenMixin.java",
+  "line": 175,
+  "msg": "cannot find symbol",
+  "src": "return this.y;",
+  "det": [
+   "symbol: variable y"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/EnchantmentDefinitionMixin.java",
+  "line": 41,
+  "msg": "cannot find symbol",
+  "src": ").apply(instance, (Enchantment.Definition def, Set<String> slots) -> {",
+  "det": [
+   "symbol:   class Definition",
+   "location: class Enchantment"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/EnchantmentHelperMixin.java",
+  "line": 51,
+  "msg": "cannot find symbol",
+  "src": "for (Object2IntMap.Entry<Holder<Enchantment>> entry : enchantments.getEnchantmentEntries()) {",
+  "det": [
+   "symbol:   method getEnchantmentEntries()",
+   "location: variable enchantments of type ItemEnchantments"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/EnchantmentHelperMixin.java",
+  "line": 73,
+  "msg": "cannot find symbol",
+  "src": "ItemEnchantments enchantments = stack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.DEFAULT);",
+  "det": [
+   "symbol:   variable DEFAULT",
+   "location: class ItemEnchantments"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/EnchantmentHelperMixin.java",
+  "line": 74,
+  "msg": "cannot find symbol",
+  "src": "for(Object2IntMap.Entry<Holder<Enchantment>> entry : enchantments.getEnchantmentEntries()) {",
+  "det": [
+   "symbol:   method getEnchantmentEntries()",
+   "location: variable enchantments of type ItemEnchantments"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/EnchantmentHelperMixin.java",
+  "line": 79,
+  "msg": "cannot find symbol",
+  "src": "if (registryEntry.value().effects().contains(componentType)",
+  "det": [
+   "symbol:   method contains(DataComponentType<CAP#1>)",
+   "location: interface DataComponentMap",
+   "where CAP#1 is a fresh type-variable:",
+   "CAP#1 extends Object from capture of ?"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/HandledScreenMixin.java",
+  "line": 42,
+  "msg": "cannot find symbol",
+  "src": "private static final Identifier MORE_SLOTS = Identifier.of(\"trinkets\", \"textures/gui/more_slots.png\");",
+  "det": [
+   "symbol:   method of(String,String)",
+   "location: class Identifier"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/HandledScreenMixin.java",
+  "line": 44,
+  "msg": "cannot find symbol",
+  "src": "private static final Identifier BLANK_BACK = Identifier.of(\"trinkets\", \"textures/gui/blank_back.png\");",
+  "det": [
+   "symbol:   method of(String,String)",
+   "location: class Identifier"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/HandledScreenMixin.java",
+  "line": 64,
+  "msg": "cannot find symbol",
+  "src": "assert this.client != null;",
+  "det": [
+   "symbol: variable client"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/HandledScreenMixin.java",
+  "line": 67,
+  "msg": "cannot find symbol",
+  "src": "if (!slot.getStack().isEmpty() || slotTextureId == null) {",
+  "det": [
+   "symbol:   method getStack()",
+   "location: variable slot of type Slot"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/HandledScreenMixin.java",
+  "line": 73,
+  "msg": "cannot find symbol",
+  "src": "context.getMatrices().translate(0, 0, 310);",
+  "det": [
+   "symbol:   method getMatrices()",
+   "location: variable context of type GuiGraphicsExtractor"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/HandledScreenMixin.java",
+  "line": 74,
+  "msg": "invalid method reference",
+  "src": "context.drawTexture(RenderType::getGuiTextured, slotTextureId, slot.x, slot.y, 0, 0, 16, 16, 16, 16);",
+  "det": [
+   "cannot find symbol",
+   "symbol:   method getGuiTextured()",
+   "location: class RenderType"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/HandledScreenMixin.java",
+  "line": 75,
+  "msg": "cannot find symbol",
+  "src": "if (this.focusedSlot == slot && this.focusedSlot.canBeHighlighted()) {",
+  "det": [
+   "symbol:   method canBeHighlighted()",
+   "location: variable focusedSlot of type Slot"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/HandledScreenMixin.java",
+  "line": 76,
+  "msg": "invalid method reference",
+  "src": "context.drawGuiTexture(RenderType::getGuiTextured, SLOT_HIGHLIGHT_BACK_TEXTURE, this.focusedSlot.x - 4, this.focusedSlot.y - 4, 24, 24);",
+  "det": [
+   "cannot find symbol",
+   "symbol:   method getGuiTextured()",
+   "location: class RenderType"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/HandledScreenMixin.java",
+  "line": 78,
+  "msg": "cannot find symbol",
+  "src": "context.getMatrices().translate(0, 0, -310);",
+  "det": [
+   "symbol:   method getMatrices()",
+   "location: variable context of type GuiGraphicsExtractor"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/HandledScreenMixin.java",
+  "line": 80,
+  "msg": "cannot find symbol",
+  "src": "context.getMatrices().translate(0, 0, 70);",
+  "det": [
+   "symbol:   method getMatrices()",
+   "location: variable context of type GuiGraphicsExtractor"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/HandledScreenMixin.java",
+  "line": 82,
+  "msg": "invalid method reference",
+  "src": "context.drawTexture(RenderType::getGuiTextured, slotTextureId, slot.x, slot.y, 0, 0, 16, 16, 16, 16);",
+  "det": [
+   "cannot find symbol",
+   "symbol:   method getGuiTextured()",
+   "location: class RenderType"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/HandledScreenMixin.java",
+  "line": 83,
+  "msg": "invalid method reference",
+  "src": "context.drawTexture(RenderType::getGuiTextured, MORE_SLOTS, slot.x - 1, slot.y - 1, 4, 4, 18, 18, 256, 256);",
+  "det": [
+   "cannot find symbol",
+   "symbol:   method getGuiTextured()",
+   "location: class RenderType"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/HandledScreenMixin.java",
+  "line": 92,
+  "msg": "cannot find symbol",
+  "src": "context.getMatrices().push();",
+  "det": [
+   "symbol:   method getMatrices()",
+   "location: variable context of type GuiGraphicsExtractor"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/HandledScreenMixin.java",
+  "line": 93,
+  "msg": "cannot find symbol",
+  "src": "context.getMatrices().translate(0, 0, 100 + 310 + 70 + 70 + 1);",
+  "det": [
+   "symbol:   method getMatrices()",
+   "location: variable context of type GuiGraphicsExtractor"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/HandledScreenMixin.java",
+  "line": 95,
+  "msg": "cannot find symbol",
+  "src": "context.getMatrices().pop();",
+  "det": [
+   "symbol:   method getMatrices()",
+   "location: variable context of type GuiGraphicsExtractor"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/HandledScreenMixin.java",
+  "line": 97,
+  "msg": "cannot find symbol",
+  "src": "context.getMatrices().push();",
+  "det": [
+   "symbol:   method getMatrices()",
+   "location: variable context of type GuiGraphicsExtractor"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/HandledScreenMixin.java",
+  "line": 98,
+  "msg": "cannot find symbol",
+  "src": "context.getMatrices().translate(0, 0, 100 + 310 + 70 + 70 + 1);",
+  "det": [
+   "symbol:   method getMatrices()",
+   "location: variable context of type GuiGraphicsExtractor"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/HandledScreenMixin.java",
+  "line": 100,
+  "msg": "cannot find symbol",
+  "src": "context.getMatrices().pop();",
+  "det": [
+   "symbol:   method getMatrices()",
+   "location: variable context of type GuiGraphicsExtractor"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/HandledScreenMixin.java",
+  "line": 114,
+  "msg": "cannot find symbol",
+  "src": "if (slot instanceof CreativeSlot cs) {",
+  "det": [
+   "symbol:   class CreativeSlot",
+   "location: class HandledScreenMixin"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/HandledScreenMixin.java",
+  "line": 115,
+  "msg": "cannot find symbol",
+  "src": "if (((CreativeSlotAccessor) cs).getSlot().id != TrinketsClient.activeGroup.getSlotId()) {",
+  "det": [
+   "symbol:   variable id",
+   "location: class Slot"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/HandledScreenMixin.java",
+  "line": 118,
+  "msg": "cannot find symbol",
+  "src": "} else if (slot.id != TrinketsClient.activeGroup.getSlotId()) {",
+  "det": [
+   "symbol:   variable id",
+   "location: variable slot of type Slot"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/InventoryScreenMixin.java",
+  "line": 61,
+  "msg": "cannot find symbol",
+  "src": "return (TrinketPlayerScreenHandler) this.handler;",
+  "det": [
+   "symbol: variable handler"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/InventoryScreenMixin.java",
+  "line": 66,
+  "msg": "cannot find symbol",
+  "src": "Point pos = ((TrinketPlayerScreenHandler) handler).trinkets$getGroupPos(group);",
+  "det": [
+   "symbol:   variable handler",
+   "location: class InventoryScreenMixin"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/InventoryScreenMixin.java",
+  "line": 75,
+  "msg": "cannot find symbol",
+  "src": "return this.focusedSlot;",
+  "det": [
+   "symbol: variable focusedSlot"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/InventoryScreenMixin.java",
+  "line": 80,
+  "msg": "cannot find symbol",
+  "src": "return this.x;",
+  "det": [
+   "symbol: variable x"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/InventoryScreenMixin.java",
+  "line": 85,
+  "msg": "cannot find symbol",
+  "src": "return this.y;",
+  "det": [
+   "symbol: variable y"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/InventoryScreenMixin.java",
+  "line": 90,
+  "msg": "cannot find symbol",
+  "src": "return ((RecipeBookScreenAccessor) this).getRecipeBook().isOpen();",
+  "det": [
+   "symbol:   method isOpen()",
+   "location: class RecipeBookComponent<CAP#1>",
+   "where CAP#1 is a fresh type-variable:",
+   "CAP#1 extends RecipeBookMenu from capture of ?"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/ItemStackMixin.java",
+  "line": 53,
+  "msg": "cannot find symbol",
+  "src": "boolean showAttributeTooltip = displayComponent.shouldDisplay(TrinketsAttributeModifiersComponent.TYPE);",
+  "det": [
+   "symbol:   method shouldDisplay(DataComponentType<TrinketsAttributeModifiersComponent>)",
+   "location: variable displayComponent of type TooltipDisplay"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/ItemStackMixin.java",
+  "line": 121,
+  "msg": "cannot find symbol",
+  "src": "textConsumer.accept(Component.translatable(\"trinkets.tooltip.slots.any\").formatted(ChatFormatting.GRAY));",
+  "det": [
+   "symbol:   method formatted(ChatFormatting)",
+   "location: class MutableComponent"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/ItemStackMixin.java",
+  "line": 123,
+  "msg": "cannot find symbol",
+  "src": "textConsumer.accept(Component.translatable(\"trinkets.tooltip.slots.list\").formatted(ChatFormatting.GRAY));",
+  "det": [
+   "symbol:   method formatted(ChatFormatting)",
+   "location: class MutableComponent"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/ItemStackMixin.java",
+  "line": 125,
+  "msg": "cannot find symbol",
+  "src": "textConsumer.accept(slotType.getTranslation().formatted(ChatFormatting.BLUE));",
+  "det": [
+   "symbol:   method formatted(ChatFormatting)",
+   "location: class MutableComponent"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/ItemStackMixin.java",
+  "line": 131,
+  "msg": "cannot find symbol",
+  "src": "slotType.getTranslation().formatted(ChatFormatting.BLUE)).formatted(ChatFormatting.GRAY));",
+  "det": [
+   "symbol:   method formatted(ChatFormatting)",
+   "location: class MutableComponent"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/ItemStackMixin.java",
+  "line": 138,
+  "msg": "cannot find symbol",
+  "src": "textConsumer.accept(Component.translatable(\"trinkets.tooltip.attributes.all\").formatted(ChatFormatting.GRAY));",
+  "det": [
+   "symbol:   method formatted(ChatFormatting)",
+   "location: class MutableComponent"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/ItemStackMixin.java",
+  "line": 144,
+  "msg": "cannot find symbol",
+  "src": "entry.getKey().getTranslation().formatted(ChatFormatting.BLUE)).formatted(ChatFormatting.GRAY));",
+  "det": [
+   "symbol:   method formatted(ChatFormatting)",
+   "location: class MutableComponent"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/ItemStackMixin.java",
+  "line": 158,
+  "msg": "cannot find symbol",
+  "src": "double g = modifier.value();",
+  "det": [
+   "symbol:   method value()",
+   "location: variable modifier of type AttributeModifier"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/ItemStackMixin.java",
+  "line": 168,
+  "msg": "cannot find symbol",
+  "src": "Component text = Component.translatable(attribute.value().getTranslationKey());",
+  "det": [
+   "symbol:   method getTranslationKey()",
+   "location: class Attribute"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/ItemStackMixin.java",
+  "line": 169,
+  "msg": "cannot find symbol",
+  "src": "if (attribute.hasKeyAndValue() && attribute.value() instanceof SlotAttributes.SlotEntityAttribute) {",
+  "det": [
+   "symbol:   method hasKeyAndValue()",
+   "location: variable attribute of type Holder<Attribute>"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/ItemStackMixin.java",
+  "line": 173,
+  "msg": "cannot find symbol",
+  "src": "textConsumer.accept(Component.translatable(\"attribute.modifier.plus.\" + modifier.operation().getId(),",
+  "det": [
+   "symbol:   method getId()",
+   "location: class Operation"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/ItemStackMixin.java",
+  "line": 174,
+  "msg": "cannot find symbol",
+  "src": "ItemAttributeModifiers.DECIMAL_FORMAT.format(g), text).formatted(ChatFormatting.BLUE));",
+  "det": [
+   "symbol:   variable DECIMAL_FORMAT",
+   "location: class ItemAttributeModifiers"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/ItemStackMixin.java",
+  "line": 177,
+  "msg": "cannot find symbol",
+  "src": "textConsumer.accept(Component.translatable(\"attribute.modifier.take.\" + modifier.operation().getId(),",
+  "det": [
+   "symbol:   method getId()",
+   "location: class Operation"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/ItemStackMixin.java",
+  "line": 178,
+  "msg": "cannot find symbol",
+  "src": "ItemAttributeModifiers.DECIMAL_FORMAT.format(g), text).formatted(ChatFormatting.RED));",
+  "det": [
+   "symbol:   variable DECIMAL_FORMAT",
+   "location: class ItemAttributeModifiers"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/ItemStackMixin.java",
+  "line": 210,
+  "msg": "cannot find symbol",
+  "src": "if (modifier.value() != eam.value()) {",
+  "det": [
+   "symbol:   method value()",
+   "location: variable modifier of type AttributeModifier"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/ItemStackMixin.java",
+  "line": 210,
+  "msg": "cannot find symbol",
+  "src": "if (modifier.value() != eam.value()) {",
+  "det": [
+   "symbol:   method value()",
+   "location: variable eam of type AttributeModifier"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/LivingEntityMixin.java",
+  "line": 80,
+  "msg": "cannot find symbol",
+  "src": "for (Pair<SlotReference, ItemStack> equipped : component.get().getAllEquipped()) {",
+  "det": [
+   "symbol:   class Pair",
+   "location: class LivingEntityMixin"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/LivingEntityMixin.java",
+  "line": 93,
+  "msg": "cannot find symbol",
+  "src": "boolean keepInv = world.getGameRules().getBoolean(GameRules.KEEP_INVENTORY);",
+  "det": [
+   "symbol:   variable GameRules",
+   "location: class LivingEntityMixin"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/LivingEntityMixin.java",
+  "line": 110,
+  "msg": "cannot find symbol",
+  "src": "if (keepInv && entity.getType() == EntityType.PLAYER) {",
+  "det": [
+   "symbol:   variable PLAYER",
+   "location: class EntityType"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/LivingEntityMixin.java",
+  "line": 113,
+  "msg": "cannot find symbol",
+  "src": "if (EnchantmentHelper.hasAnyEnchantmentsWith(stack, EnchantmentEffectComponents.PREVENT_EQUIPMENT_DROP)) {",
+  "det": [
+   "symbol:   method hasAnyEnchantmentsWith(ItemStack,DataComponentType<Unit>)",
+   "location: class EnchantmentHelper"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/LivingEntityMixin.java",
+  "line": 138,
+  "msg": "cannot find symbol",
+  "src": "ItemEntity entity = player.dropItem(stack, true, false);",
+  "det": [
+   "symbol:   method dropItem(ItemStack,boolean,boolean)",
+   "location: variable player of type Player"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/LivingEntityMixin.java",
+  "line": 139,
+  "msg": "cannot find symbol",
+  "src": "} else if (this.getWorld() instanceof ServerLevel serverWorld) {",
+  "det": [
+   "symbol: method getWorld()"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/LivingEntityMixin.java",
+  "line": 140,
+  "msg": "cannot find symbol",
+  "src": "ItemEntity entity = dropStack(serverWorld, stack);",
+  "det": [
+   "symbol:   method dropStack(ServerLevel,ItemStack)",
+   "location: class LivingEntityMixin"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/LivingEntityMixin.java",
+  "line": 162,
+  "msg": "cannot find symbol",
+  "src": "if (!ItemStack.areEqual(newStack, oldStack)) {",
+  "det": [
+   "symbol:   method areEqual(ItemStack,ItemStack)",
+   "location: class ItemStack"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/LivingEntityMixin.java",
+  "line": 169,
+  "msg": "cannot find symbol",
+  "src": "Level world = this.getWorld();",
+  "det": [
+   "symbol: method getWorld()"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/LivingEntityMixin.java",
+  "line": 170,
+  "msg": "cannot find symbol",
+  "src": "if (!world.isClient) {",
+  "det": [
+   "symbol:   variable isClient",
+   "location: variable world of type Level"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/LivingEntityMixin.java",
+  "line": 178,
+  "msg": "cannot find symbol",
+  "src": "if (attr.hasKeyAndValue() && attr.value() instanceof SlotEntityAttribute slotAttr) {",
+  "det": [
+   "symbol:   method hasKeyAndValue()",
+   "location: variable attr of type Holder<Attribute>"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/LivingEntityMixin.java",
+  "line": 188,
+  "msg": "cannot find symbol",
+  "src": "AttributeInstance entityAttributeInstance = this.getAttributes().getCustomInstance(attribute);",
+  "det": [
+   "symbol:   method getCustomInstance(Holder<Attribute>)",
+   "location: class AttributeMap"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/LivingEntityMixin.java",
+  "line": 202,
+  "msg": "cannot find symbol",
+  "src": "if (attr.hasKeyAndValue() && attr.value() instanceof SlotEntityAttribute slotAttr) {",
+  "det": [
+   "symbol:   method hasKeyAndValue()",
+   "location: variable attr of type Holder<Attribute>"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/LivingEntityMixin.java",
+  "line": 212,
+  "msg": "cannot find symbol",
+  "src": "AttributeInstance entityAttributeInstance = this.getAttributes().getCustomInstance(attribute);",
+  "det": [
+   "symbol:   method getCustomInstance(Holder<Attribute>)",
+   "location: class AttributeMap"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/LivingEntityMixin.java",
+  "line": 215,
+  "msg": "cannot find symbol",
+  "src": "entityAttributeInstance.addTemporaryModifier(attributeModifier);",
+  "det": [
+   "symbol:   method addTemporaryModifier(AttributeModifier)",
+   "location: variable entityAttributeInstance of type AttributeInstance"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/LivingEntityMixin.java",
+  "line": 233,
+  "msg": "cannot find symbol",
+  "src": "Level world = this.getWorld();",
+  "det": [
+   "symbol: method getWorld()"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/LivingEntityMixin.java",
+  "line": 234,
+  "msg": "cannot find symbol",
+  "src": "if (!world.isClient) {",
+  "det": [
+   "symbol:   variable isClient",
+   "location: variable world of type Level"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/LivingEntityMixin.java",
+  "line": 253,
+  "msg": "cannot find symbol",
+  "src": "((TrinketPlayerScreenHandler) serverPlayer.playerScreenHandler).trinkets$updateTrinketSlots(false);",
+  "det": [
+   "symbol:   variable playerScreenHandler",
+   "location: variable serverPlayer of type ServerPlayer"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/PlayerManagerMixin.java",
+  "line": 39,
+  "msg": "cannot find symbol",
+  "src": "((TrinketPlayerScreenHandler) player.playerScreenHandler).trinkets$updateTrinketSlots(false);",
+  "det": [
+   "symbol:   variable playerScreenHandler",
+   "location: variable player of type ServerPlayer"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/PlayerManagerMixin.java",
+  "line": 54,
+  "msg": "cannot find symbol",
+  "src": "((TrinketPlayerScreenHandler) newServerPlayer.playerScreenHandler).trinkets$updateTrinketSlots(true);",
+  "det": [
+   "symbol:   variable playerScreenHandler",
+   "location: variable newServerPlayer of type ServerPlayer"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/PlayerScreenHandlerMixin.java",
+  "line": 228,
+  "msg": "cannot find symbol",
+  "src": "Level world = player.getWorld();",
+  "det": [
+   "symbol:   method getWorld()",
+   "location: variable player of type Player"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/PlayerScreenHandlerMixin.java",
+  "line": 229,
+  "msg": "cannot find symbol",
+  "src": "if (world.isClient) {",
+  "det": [
+   "symbol:   variable isClient",
+   "location: variable world of type Level"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/PlayerScreenHandlerMixin.java",
+  "line": 240,
+  "msg": "cannot find symbol",
+  "src": "if (slot.hasStack()) {",
+  "det": [
+   "symbol:   method hasStack()",
+   "location: variable slot of type Slot"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/PlayerScreenHandlerMixin.java",
+  "line": 241,
+  "msg": "cannot find symbol",
+  "src": "ItemStack stack = slot.getStack();",
+  "det": [
+   "symbol:   method getStack()",
+   "location: variable slot of type Slot"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/PlayerScreenHandlerMixin.java",
+  "line": 243,
+  "msg": "cannot find symbol",
+  "src": "if (!this.insertItem(stack, 9, 45, false)) {",
+  "det": [
+   "symbol: method insertItem(ItemStack,int,int,boolean)"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/PlayerScreenHandlerMixin.java",
+  "line": 252,
+  "msg": "cannot find symbol",
+  "src": "if (!(s instanceof SurvivalTrinketSlot) || !s.canInsert(stack)) {",
+  "det": [
+   "symbol:   method canInsert(ItemStack)",
+   "location: variable s of type Slot"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/PlayerScreenHandlerMixin.java",
+  "line": 258,
+  "msg": "cannot find symbol",
+  "src": "SlotReference ref = new SlotReference((TrinketInventory) ts.inventory, ts.getIndex());",
+  "det": [
+   "symbol:   variable inventory",
+   "location: variable ts of type SurvivalTrinketSlot"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/PlayerScreenHandlerMixin.java",
+  "line": 258,
+  "msg": "cannot find symbol",
+  "src": "SlotReference ref = new SlotReference((TrinketInventory) ts.inventory, ts.getIndex());",
+  "det": [
+   "symbol:   method getIndex()",
+   "location: variable ts of type SurvivalTrinketSlot"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/PlayerScreenHandlerMixin.java",
+  "line": 263,
+  "msg": "cannot find symbol",
+  "src": "if (this.insertItem(stack, i, i + 1, false)) {",
+  "det": [
+   "symbol: method insertItem(ItemStack,int,int,boolean)"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/PlayerScreenHandlerMixin.java",
+  "line": 264,
+  "msg": "cannot find symbol",
+  "src": "Level world = player.getWorld();",
+  "det": [
+   "symbol:   method getWorld()",
+   "location: variable player of type Player"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/PlayerScreenHandlerMixin.java",
+  "line": 265,
+  "msg": "cannot find symbol",
+  "src": "if (world.isClient) {",
+  "det": [
+   "symbol:   variable isClient",
+   "location: variable world of type Level"
+  ]
+ },
+ {
+  "file": "dev/emi/trinkets/mixin/ServerPlayNetworkHandlerMixin.java",
+  "line": 23,
+  "msg": "cannot find symbol",
+  "src": "return player.playerScreenHandler.slots.size();",
+  "det": [
+   "symbol:   variable playerScreenHandler",
+   "location: variable player of type ServerPlayer"
+  ]
+ }
+]

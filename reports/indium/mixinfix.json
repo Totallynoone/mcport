@@ -1,0 +1,134 @@
+{
+  "changed_files": 1,
+  "files": 2,
+  "method_targets": 0,
+  "at_targets": 0,
+  "accessors": 0,
+  "mixins": 0,
+  "shadow_renames": 0,
+  "desc_updates": 0,
+  "unresolved": 13,
+  "unresolved_items": [
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/indium/src/main/java/link/infra/indium/mixin/renderer/AccessAmbientOcclusionCalculator.java",
+      "line": 32,
+      "kind": "accessor",
+      "name": "brightness",
+      "targets": [
+        "net/minecraft/client/renderer/block/ModelBlockRenderer"
+      ],
+      "reason": "no 26.3 target for 'brightness' (candidates: none)"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/indium/src/main/java/link/infra/indium/mixin/renderer/AccessAmbientOcclusionCalculator.java",
+      "line": 32,
+      "kind": "accessor",
+      "name": "indium$brightness",
+      "targets": [
+        "net/minecraft/client/renderer/block/ModelBlockRenderer"
+      ],
+      "reason": "no 26.3 target for 'indium$brightness' (candidates: none)"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/indium/src/main/java/link/infra/indium/mixin/renderer/AccessAmbientOcclusionCalculator.java",
+      "line": 35,
+      "kind": "accessor",
+      "name": "light",
+      "targets": [
+        "net/minecraft/client/renderer/block/ModelBlockRenderer"
+      ],
+      "reason": "no 26.3 target for 'light' (candidates: none)"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/indium/src/main/java/link/infra/indium/mixin/renderer/AccessAmbientOcclusionCalculator.java",
+      "line": 35,
+      "kind": "accessor",
+      "name": "indium$light",
+      "targets": [
+        "net/minecraft/client/renderer/block/ModelBlockRenderer"
+      ],
+      "reason": "no 26.3 target for 'indium$light' (candidates: none)"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/indium/src/main/java/link/infra/indium/mixin/renderer/AccessAmbientOcclusionCalculator.java",
+      "line": 38,
+      "kind": "invoker",
+      "name": "apply",
+      "targets": [
+        "net/minecraft/client/renderer/block/ModelBlockRenderer"
+      ],
+      "reason": "no 26.3 target for 'apply' (candidates: none)"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/indium/src/main/java/link/infra/indium/mixin/renderer/AccessAmbientOcclusionCalculator.java",
+      "line": 38,
+      "kind": "invoker",
+      "name": "indium$apply",
+      "targets": [
+        "net/minecraft/client/renderer/block/ModelBlockRenderer"
+      ],
+      "reason": "no 26.3 target for 'indium$apply' (candidates: none)"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/indium/src/main/java/link/infra/indium/mixin/renderer/ItemRendererAccessor.java",
+      "line": 24,
+      "kind": "mixin-target",
+      "name": "ItemRenderer.class",
+      "targets": [],
+      "reason": "cannot resolve @Mixin target 'ItemRenderer.class'"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/indium/src/main/java/link/infra/indium/mixin/renderer/MixinBlockModelRenderer.java",
+      "line": 45,
+      "kind": "shadow-method",
+      "name": "getQuadDimensions",
+      "targets": [
+        "net/minecraft/client/renderer/block/ModelBlockRenderer"
+      ],
+      "reason": "no 26.3 target for 'getQuadDimensions' (candidates: none)"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/indium/src/main/java/link/infra/indium/mixin/renderer/MixinBlockModelRenderer.java",
+      "line": 48,
+      "kind": "method-target",
+      "name": "render(Lnet/minecraft/world/BlockRenderView;Lnet/minecraft/client/render/model/BakedModel;Lnet/minecraft/block/BlockState;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumer;ZLnet/minecraft/util/math/random/Random;JI)V",
+      "targets": [
+        "net/minecraft/client/renderer/block/ModelBlockRenderer"
+      ],
+      "reason": "descriptor has unmapped classes: ['net/minecraft/client/render/model/BakedModel']"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/indium/src/main/java/link/infra/indium/mixin/renderer/MixinItemRenderer.java",
+      "line": 38,
+      "kind": "mixin-target",
+      "name": "ItemRenderer.class",
+      "targets": [],
+      "reason": "cannot resolve @Mixin target 'ItemRenderer.class'"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/indium/src/main/java/link/infra/indium/mixin/sodium/AccessBlockRenderer.java",
+      "line": 9,
+      "kind": "mixin-target",
+      "name": "BlockRenderer.class",
+      "targets": [],
+      "reason": "cannot resolve @Mixin target 'BlockRenderer.class'"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/indium/src/main/java/link/infra/indium/mixin/sodium/MixinBlockRenderCache.java",
+      "line": 16,
+      "kind": "mixin-target",
+      "name": "BlockRenderCache.class",
+      "targets": [],
+      "reason": "cannot resolve @Mixin target 'BlockRenderCache.class'"
+    },
+    {
+      "file": "/data/user/0/ai.antigem/files/home/projects/mcport/ports/indium/src/main/java/link/infra/indium/mixin/sodium/MixinChunkBuilderMeshingTask.java",
+      "line": 22,
+      "kind": "mixin-target",
+      "name": "ChunkBuilderMeshingTask.class",
+      "targets": [],
+      "reason": "cannot resolve @Mixin target 'ChunkBuilderMeshingTask.class'"
+    }
+  ],
+  "changes": []
+}
