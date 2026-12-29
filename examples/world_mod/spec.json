@@ -1,0 +1,105 @@
+{
+  "schema_version": 2,
+  "mod_id": "world_mod",
+  "mod_name": "World Mod",
+  "version": "1.0.0",
+  "mc_version": "26.3",
+  "description": "Adds world-generation blocks, a full custom tool set, block/item tags, a command and a config",
+  "authors": [
+    {
+      "name": "MCPort AI"
+    }
+  ],
+  "license": "MIT",
+  "maven_group": "com.example",
+  "features": [
+    {
+      "name": "item",
+      "class_name": "WorldGemHandler",
+      "item_name": "world_gem",
+      "stack_size": 32,
+      "rarity": "epic",
+      "creative_tab": "ingredients"
+    },
+    {
+      "name": "block",
+      "class_name": "WorldStoneHandler",
+      "block_name": "world_stone",
+      "hardness": 1.5,
+      "resistance": 6.0,
+      "sound": "stone",
+      "creative_tab": "natural_blocks"
+    },
+    {
+      "name": "block",
+      "class_name": "WorldCrystalHandler",
+      "block_name": "world_crystal_block",
+      "hardness": 4.0,
+      "resistance": 12.0,
+      "sound": "glass",
+      "light_level": 7,
+      "creative_tab": "building_blocks"
+    },
+    {
+      "name": "tool_set",
+      "material_name": "world",
+      "tier": "diamond",
+      "display_prefix": "World",
+      "palette": [
+        "#6fe0b8",
+        "#1f6b57",
+        "#d9fff3",
+        "#123d33"
+      ],
+      "recipes": false,
+      "creative_tab": "tools_and_utilities",
+      "rarity": "rare"
+    },
+    {
+      "name": "tag",
+      "class_name": "WorldBlockTagHandler",
+      "tag_name": "world_stone",
+      "kind": "block",
+      "values": [
+        "world_stone",
+        "minecraft:stone"
+      ]
+    },
+    {
+      "name": "command",
+      "class_name": "WorldCommandHandler",
+      "command_name": "worldmod",
+      "permission": "none",
+      "actions": [
+        {
+          "type": "message",
+          "text": "World Mod is active"
+        }
+      ]
+    },
+    {
+      "name": "config",
+      "class_name": "WorldConfigHandler",
+      "settings": [
+        {
+          "key": "world_seed_offset",
+          "type": "int",
+          "default": 0,
+          "description": "Seed offset"
+        },
+        {
+          "key": "feature_enabled",
+          "type": "bool",
+          "default": true,
+          "description": "Enable world features"
+        },
+        {
+          "key": "world_label",
+          "type": "string",
+          "default": "world",
+          "description": "World label"
+        }
+      ]
+    }
+  ]
+}

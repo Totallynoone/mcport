@@ -1,0 +1,19 @@
+{
+  "schema_version": 2,
+  "mod_id": "amber_kit",
+  "mod_name": "Amber Kit",
+  "version": "1.0.0",
+  "mc_version": "26.3",
+  "description": "Unseen acceptance spec: amber item, block, smelting recipe, command, config, creature entity",
+  "authors": [{"name": "MCPort AI"}],
+  "license": "MIT",
+  "maven_group": "com.example",
+  "features": [
+    {"name": "item", "class_name": "AmberItemHandler", "item_name": "amber_shard", "stack_size": 16, "rarity": "rare", "creative_tab": "ingredients"},
+    {"name": "block", "class_name": "AmberBlockHandler", "block_name": "amber_block", "hardness": 2.5, "resistance": 9.0, "light_level": 10, "creative_tab": "building_blocks"},
+    {"name": "recipe", "class_name": "AmberRecipeHandler", "recipe_name": "amber_block_smelting", "type": "smelting", "ingredient": "amber_shard", "result": "amber_block", "count": 1, "cookingtime": 200, "experience": 0.35},
+    {"name": "command", "class_name": "AmberCommandHandler", "command_name": "amber", "permission": "none", "actions": [{"type": "message", "text": "Amber Kit ready"}]},
+    {"name": "config", "class_name": "AmberConfigHandler", "settings": [{"key": "amber_glow", "type": "bool", "default": true, "description": "Enable glow"}, {"key": "amber_radius", "type": "int", "default": 8, "min": 1, "max": 32, "description": "Effect radius"}]},
+    {"name": "entity", "class_name": "AmberSpiritHandler", "entity_name": "amber_spirit", "category": "creature", "display_name": "Amber Spirit", "width": 0.5, "height": 1.2, "health": 16.0, "speed": 0.3, "ai": "passive", "spawn_egg": true, "natural_spawn": false}
+  ]
+}

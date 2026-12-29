@@ -269,8 +269,7 @@ def _gen_item_class(ir: ModIR, feature: FeatureIR) -> str:
     ]
     if p["tool"] is not None:
         imports.append("net.minecraft.world.item.ToolMaterial")
-    if p["rarity"] != "common":
-        imports.append("net.minecraft.world.item.Rarity")
+    imports.append("net.minecraft.world.item.Rarity")
     if p["food"] is not None:
         imports += [
             "net.minecraft.world.food.FoodProperties",
@@ -1035,7 +1034,11 @@ def _gen_client_sources(ir: ModIR) -> dict[str, str]:
         "net.fabricmc.api.ClientModInitializer",
         "net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry",
         "net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry",
+        ir.package + "." + ir.initializer_class,
     ]
+    for feature in render_entities:
+        handler = feature.class_name or (pascal_case(feature.params["entity_name"]) + "EntityHandler")
+        imports.append(ir.package + "." + handler)
     lines = _class_header(pkg, imports, "public class " + init_cls + " implements ClientModInitializer {")
     lines.append("    @Override")
     lines.append("    public void onInitializeClient() {")
@@ -1067,6 +1070,7 @@ def _gen_client_sources(ir: ModIR) -> dict[str, str]:
             "net.minecraft.resources.Identifier",
             ir.package + "." + handler,
             ir.package + "." + impl,
+            ir.package + "." + ir.initializer_class,
         ]
         rlines = _class_header(
             pkg,

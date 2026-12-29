@@ -1,0 +1,21 @@
+{
+  "schema_version": 2,
+  "mod_id": "dungeonmod",
+  "mod_name": "Dungeon Mod",
+  "version": "1.0.0",
+  "mc_version": "26.3",
+  "description": "Adds dungeon-themed blocks, a boss spawn egg entity, custom spawn rules, a command and configuration",
+  "authors": [{"name": "MCPort AI"}],
+  "license": "MIT",
+  "maven_group": "com.example",
+  "features": [
+    {"name": "item", "class_name": "DungeonItemHandler", "item_name": "dungeon_key", "stack_size": 16, "rarity": "rare", "creative_tab": "ingredients"},
+    {"name": "block", "class_name": "DungeonPortalBlockHandler", "block_name": "dungeon_portal", "hardness": 3.0, "resistance": 8.0, "sound": "stone", "light_level": 12, "creative_tab": "building_blocks"},
+    {"name": "block", "class_name": "DungeonBrickHandler", "block_name": "dungeon_brick", "hardness": 2.0, "resistance": 6.0, "sound": "stone", "creative_tab": "building_blocks"},
+    {"name": "recipe", "class_name": "DungeonBrickRecipeHandler", "recipe_name": "dungeon_brick_from_stone", "type": "shapeless", "ingredients": ["minecraft:stone", "minecraft:iron_ingot"], "result": "dungeon_brick", "count": 2, "group": "dungeon"},
+    {"name": "command", "class_name": "DungeonCommandHandler", "command_name": "dungeon", "permission": "moderator", "actions": [{"type": "message", "text": "Dungeon command executed"}], "subcommands": [{"name": "reset", "description": "Reset dungeon", "actions": [{"type": "message", "text": "Dungeon reset"}]}]},
+    {"name": "config", "class_name": "DungeonConfigHandler", "settings": [{"key": "dungeon_size", "type": "int", "default": 32, "min": 4, "max": 128, "description": "Dungeon size in blocks"}, {"key": "boss_enabled", "type": "bool", "default": true, "description": "Boss spawn enabled"}, {"key": "loot_chance", "type": "float", "default": 0.25, "description": "Loot drop chance"}]},
+    {"name": "entity", "class_name": "BossSpriteHandler", "entity_name": "dungeon_boss", "category": "monster", "display_name": "Dungeon Boss", "width": 1.2, "height": 2.4, "health": 300.0, "speed": 0.3, "attack_damage": 12.0, "follow_range": 48.0, "armor": 8.0, "spawn_egg": true, "spawn_egg_colors": ["#5d3a1a", "#d4a017"], "natural_spawn": {"enabled": true, "weight": 15, "min": 1, "max": 2, "biome": "overworld"}, "ai": "hostile", "persistent": true},
+    {"name": "tag", "class_name": "DungeonTagHandler", "tag_name": "spawnable", "kind": "item", "values": ["dungeon_key"]}
+  ]
+}

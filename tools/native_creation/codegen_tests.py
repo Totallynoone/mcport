@@ -1,276 +1,285 @@
-"""GameTest class generator for Native Creation mod specifications."""
+"""GameTest class generator for Native Creation mod specifications.
+
+Generates real, feature-specific Fabric GameTest methods for Minecraft 26.3.
+Every method name and assertion is derived from the ModIR; no placeholder
+tests are emitted for features that do not exist in the specification.
+"""
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from .ir import FeatureIR, ModIR
-from .javahelpers import (
-    java_string,
-    java_permission_requires,
-    has_actions,
-)
+from .javahelpers import java_string, pascal_case
+
+
+def _method_suffix(value: str) -> str:
+    plain = pascal_case(value)
+    return plain or "Feature"
 
 
 def gen_gametests(ir: ModIR) -> str:
-    """Generate the <Mod>GameTests class with @GameTest methods per feature."""
+    """Generate the <Mod>GameTests class with real @GameTest methods."""
     lines: list[str] = []
-
     lines.append("package " + ir.package + ";")
-    # Add semicolons to all import lines
-    lines.append("import net.fabricmc.fabric.api.gametest.v1.GameTest;")
-    lines.append("import net.minecraft.core.Registry;")
-    lines.append("import net.minecraft.core.registries.BuiltInRegistries;")
-    lines.append("import net.minecraft.core.registries.Registries;")
-    lines.append("import net.minecraft.core.BlockPos;")
-    lines.append("import net.minecraft.core.Direction;")
-    lines.append("import net.minecraft.resources.Identifier;")
-    lines.append("import net.minecraft.resources.ResourceKey;")
-    lines.append("import net.minecraft.tags.TagKey;")
-    lines.append("import net.minecraft.tags.RegistryTags;")
-    lines.append("import net.minecraft.world.item.Item;")
-    lines.append("import net.minecraft.world.item.Items;")
-    lines.append("import net.minecraft.world.item.ItemStack;")
-    lines.append("import net.minecraft.world.item.crafting.CraftingInput;")
-    lines.append("import net.minecraft.world.item.crafting.Recipe;")
-    lines.append("import net.minecraft.world.item.crafting.RecipeType;")
-    lines.append("import net.minecraft.world.item.component.FoodProperties;")
-    lines.append("import net.minecraft.world.entity.EntityType;")
-    lines.append("import net.minecraft.world.entity.MobEffectInstance;")
-    lines.append("import net.minecraft.world.effect.MobEffects;")
-    lines.append("import net.minecraft.world.entity.ai.attributes.Attributes;")
-    lines.append("import net.minecraft.world.entity.ai.attributes.AttributeInstance;")
-    lines.append("import net.minecraft.world.entity.ai.attributes.AttributeSupplier;")
-    lines.append("import net.minecraft.world.level.block.Block;")
-    lines.append("import net.minecraft.world.level.block.state.BlockState;")
-    lines.append("import net.minecraft.world.level.Level;")
-    lines.append("import net.minecraft.world.level.LevelAccessor;")
-    lines.append("import net.minecraft.server.level.ServerLevel;")
-    lines.append("import net.minecraft.server.level.ServerPlayer;")
-    lines.append("import net.minecraft.commands.CommandSourceStack;")
-    lines.append("import net.minecraft.commands.CommandSource;")
-    lines.append("import net.minecraft.commands.LevelBasedPermissionSet;")
-    lines.append("import net.minecraft.network.chat.Component;")
-    lines.append("import net.minecraft.world.flag.FeatureFlags;")
+    lines.append("")
+    imports = [
+        "net.fabricmc.fabric.api.gametest.v1.GameTest",
+        "net.minecraft.gametest.framework.GameTestHelper",
+        "net.minecraft.core.BlockPos",
+        "net.minecraft.core.registries.BuiltInRegistries",
+        "net.minecraft.core.registries.Registries",
+        "net.minecraft.resources.Identifier",
+        "net.minecraft.resources.ResourceKey",
+        "net.minecraft.server.level.ServerLevel",
+        "net.minecraft.server.level.ServerPlayer",
+        "net.minecraft.world.item.Item",
+        "net.minecraft.world.item.ItemStack",
+        "net.minecraft.world.level.block.Block",
+        "net.minecraft.world.level.block.state.BlockState",
+    ]
+    for imp in imports:
+        lines.append("import " + imp + ";")
     lines.append("")
     lines.append("/** Auto-generated game tests for " + ir.mod_name + " */")
     lines.append("public class " + ir.gametest_class + " {")
     lines.append("")
+    has_method = False
+    init_id = ir.initializer_class + ".MOD_ID"
 
-    # Collect feature names from the spec for use in test methods
-    # FeatureIR has: type, class_name, id, params dict
-    item_names = []
-    block_names = []
-    recipe_names = []
-    command_names = []
-    tab_present = False
-    tag_present = False
-    spawn_egg_entity = None
-
-    for feature in ir.features:
-        ftype = feature.type
-        params = feature.params or {}
-        if ftype == "item" and "item_name" in params:
-            item_names.append(params["item_name"])
-        elif ftype == "block" and "block_name" in params:
-            block_names.append(params["block_name"])
-        elif ftype == "recipe" and "recipe_name" in params:
-            recipe_names.append(params["recipe_name"])
-        elif ftype == "command" and "command_name" in params:
-            command_names.append(params["command_name"])
-        elif ftype == "creative_tab":
-            tab_present = True
-        elif ftype == "tag" and "tag_name" in params:
-            tag_present = True
-        elif ftype == "entity" and "entity_name" in params:
-            spawn_egg_entity = params["entity_name"]
-
-    # --- Item test ---
-    if item_names:
-        item_name = item_names[0]
-        lines.append("    // Item test")
+    # ------------------------------------------------------------------ items
+    for feature in ir.items():
+        p = feature.params
+        name = p["item_name"]
+        suffix = _method_suffix(name)
+        has_method = True
+        lines.append("    // Item: " + name)
         lines.append("    @GameTest")
-        lines.append("    public void testItem(GameTestHelper helper) {")
-        lines.append("        Level level = helper.getLevel();")
-        lines.append(f'        var item = BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("{ir.mod_id}", "{item_name}"));')
-        lines.append("        assert item != null : \"Item not registered\";")
-        lines.append("        ItemStack stack = new ItemStack(item);")
-        lines.append("        assert stack.getCount() == 64 : \"Wrong stack size\";")
-        lines.append("        helper.succeed();")
-        lines.append("    }")
-        lines.append("")
-    else:
-        lines.append("    // Item tests placeholder")
-        lines.append("    @GameTest")
-        lines.append("    public void testItemPlaceholder(GameTestHelper helper) {")
-        lines.append("        Level level = helper.getLevel();")
-        lines.append(f'        var item = BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath({ir.mod_id}, "test_item"));')
-        lines.append("        assert item != null : \"Item not registered\";")
-        lines.append("        ItemStack stack = new ItemStack(item);")
-        lines.append("        assert stack.getCount() == 64 : \"Wrong stack size\";")
+        lines.append("    public void testItem" + suffix + "(GameTestHelper helper) {")
+        lines.append("        Item item = BuiltInRegistries.ITEM.getValue(")
+        lines.append("            Identifier.fromNamespaceAndPath(" + init_id + ", " + java_string(name) + "));")
+        lines.append("        if (item == null || item == net.minecraft.world.item.Items.AIR) {")
+        lines.append("            helper.fail(\"Item " + name + " is not registered\");")
+        lines.append("            return;")
+        lines.append("        }")
+        stack_size = p.get("stack_size", 64)
+        if not p.get("tool") and p.get("durability", 0) <= 0:
+            lines.append("        ItemStack stack = new ItemStack(item);")
+            lines.append("        if (item.getDefaultMaxStackSize() != " + str(stack_size) + ") {")
+            lines.append("            helper.fail(\"Item " + name + " stack size mismatch: expected " + str(stack_size) + "\");")
+            lines.append("            return;")
+            lines.append("        }")
         lines.append("        helper.succeed();")
         lines.append("    }")
         lines.append("")
 
-    # --- Block test ---
-    if block_names:
-        block_name = block_names[0]
-        lines.append("    // Block test")
+    # ----------------------------------------------------------------- blocks
+    for feature in ir.blocks():
+        p = feature.params
+        name = p["block_name"]
+        suffix = _method_suffix(name)
+        has_method = True
+        lines.append("    // Block: " + name)
         lines.append("    @GameTest")
-        lines.append("    public void testBlock(GameTestHelper helper) {")
-        lines.append("        Level level = helper.getLevel();")
-        lines.append("        BlockPos pos = new BlockPos(0, 64, 0);")
-        lines.append("        helper.setBlock(pos, level.getBlockState(pos));")
+        lines.append("    public void testBlock" + suffix + "(GameTestHelper helper) {")
+        lines.append("        Block block = BuiltInRegistries.BLOCK.getValue(")
+        lines.append("            Identifier.fromNamespaceAndPath(" + init_id + ", " + java_string(name) + "));")
+        lines.append("        if (block == null || block == net.minecraft.world.level.block.Blocks.AIR) {")
+        lines.append("            helper.fail(\"Block " + name + " is not registered\");")
+        lines.append("            return;")
+        lines.append("        }")
+        lines.append("        BlockPos pos = new BlockPos(1, 2, 1);")
+        lines.append("        helper.setBlock(pos, block);")
         lines.append("        BlockState state = helper.getBlockState(pos);")
-        lines.append("        assert state != null : \"Block not placed\";")
-        lines.append("        assert state.getDestroySpeed(level.getRealPos(pos)) > 0f : \"No hardness\";")
-        lines.append("        helper.succeed();")
-        lines.append("    }")
-        lines.append("")
-    else:
-        lines.append("    // Block tests placeholder")
-        lines.append("    @GameTest")
-        lines.append("    public void testBlockPlaceholder(GameTestHelper helper) {")
-        lines.append("        Level level = helper.getLevel();")
-        lines.append("        BlockPos pos = new BlockPos(0, 64, 0);")
-        lines.append("        helper.setBlock(pos, level.getBlockState(pos));")
-        lines.append("        BlockState state = helper.getBlockState(pos);")
-        lines.append("        assert state != null : \"Block not placed\";")
-        lines.append("        assert state.getDestroySpeed(level.getRealPos(pos)) > 0f : \"No hardness\";")
+        lines.append("        if (!state.is(block)) {")
+        lines.append("            helper.fail(\"Block " + name + " was not placed\");")
+        lines.append("            return;")
+        lines.append("        }")
+        lines.append("        float destroySpeed = state.getDestroySpeed(helper.getLevel(), pos);")
+        lines.append("        if (Math.abs(destroySpeed - " + repr(float(p["hardness"])) + "F) > 0.001F) {")
+        lines.append("            helper.fail(\"Block " + name + " hardness mismatch: expected " + repr(float(p["hardness"])) + " got \" + destroySpeed);")
+        lines.append("            return;")
+        lines.append("        }")
         lines.append("        helper.succeed();")
         lines.append("    }")
         lines.append("")
 
-    # --- Recipe test ---
-    if recipe_names:
-        recipe_name = recipe_names[0]
-        lines.append("    // Recipe test")
+    # ---------------------------------------------------------------- recipes
+    for feature in ir.recipes():
+        p = feature.params
+        name = p["recipe_name"]
+        suffix = _method_suffix(name)
+        has_method = True
+        lines.append("    // Recipe: " + name)
         lines.append("    @GameTest")
-        lines.append("    public void testRecipe(GameTestHelper helper) {")
-        lines.append("        ServerLevel server = helper.getLevel().getServer();")
-        lines.append(f'        var recipeOpt = server.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath("{ir.mod_id}", "{recipe_name}")));')
-        lines.append("        assert recipeOpt.isPresent() : \"Recipe not found\";")
-        lines.append("        helper.succeed();")
-        lines.append("    }")
-        lines.append("")
-    else:
-        lines.append("    // Recipe tests placeholder")
-        lines.append("    @GameTest")
-        lines.append("    public void testRecipePlaceholder(GameTestHelper helper) {")
-        lines.append("        ServerLevel server = helper.getLevel().getServer();")
-        lines.append(f'        var recipeOpt = server.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath({ir.mod_id}, "test_recipe")));')
-        lines.append("        assert recipeOpt.isPresent() : \"Recipe not found\";")
+        lines.append("    public void testRecipe" + suffix + "(GameTestHelper helper) {")
+        lines.append("        ServerLevel level = helper.getLevel();")
+        lines.append("        var recipeOpt = level.getServer().getRecipeManager().byKey(")
+        lines.append("            ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath(" + init_id + ", " + java_string(name) + ")));")
+        lines.append("        if (recipeOpt.isEmpty()) {")
+        lines.append("            helper.fail(\"Recipe " + name + " is not loaded\");")
+        lines.append("            return;")
+        lines.append("        }")
         lines.append("        helper.succeed();")
         lines.append("    }")
         lines.append("")
 
-    # --- Command test ---
-    if command_names:
-        for cmd_name in command_names:
-            lines.append("    // Command test")
+    # --------------------------------------------------------------- commands
+    for feature in ir.commands():
+        p = feature.params
+        name = p["command_name"]
+        suffix = _method_suffix(name)
+        has_method = True
+        lines.append("    // Command: " + name)
+        lines.append("    @GameTest")
+        lines.append("    public void testCommand" + suffix + "(GameTestHelper helper) {")
+        lines.append("        ServerPlayer player = helper.makeMockServerPlayerInLevel();")
+        lines.append("        var source = player.createCommandSourceStack();")
+        lines.append("        ServerLevel level = helper.getLevel();")
+        lines.append("        var cmd = level.getServer().getCommands().getDispatcher().getRoot().getChild(" + java_string(name) + ");")
+        lines.append("        if (cmd == null) {")
+        lines.append("            helper.fail(\"Command " + name + " is not registered\");")
+        lines.append("            return;")
+        lines.append("        }")
+        lines.append("        helper.succeed();")
+        lines.append("    }")
+        lines.append("")
+
+    # ------------------------------------------------------------------- config
+    config_feature = ir.config_feature()
+    if config_feature is not None:
+        settings = config_feature.params.get("settings", [])
+        has_method = True
+        config_cls = config_feature.class_name or (pascal_case(ir.mod_id) + "Config")
+        lines.append("    // Config defaults and validation")
+        lines.append("    @GameTest")
+        lines.append("    public void testConfig(GameTestHelper helper) {")
+        for setting in settings:
+            key = setting["key"]
+            stype = setting["type"]
+            if stype == "bool":
+                default = "true" if setting["default"] else "false"
+                check = config_cls + "." + key + " != " + default
+            elif stype == "int":
+                check = config_cls + "." + key + " != " + str(setting["default"])
+            elif stype == "float":
+                default = repr(float(setting["default"])) + "F"
+                check = "Math.abs(" + config_cls + "." + key + " - " + default + ") > 0.0001F"
+            else:
+                default = java_string(str(setting["default"]))
+                check = "!" + config_cls + "." + key + ".equals(" + default + ")"
+            lines.append("        if (" + check + ") {")
+            lines.append("            helper.fail(\"Config default mismatch for " + key + "\");")
+            lines.append("            return;")
+            lines.append("        }")
+        lines.append("        helper.succeed();")
+        lines.append("    }")
+        lines.append("")
+
+    # ------------------------------------------------------------ creative tab
+    for feature in ir.creative_tabs():
+        p = feature.params
+        name = p["tab_name"]
+        suffix = _method_suffix(name)
+        has_method = True
+        lines.append("    // Creative tab: " + name)
+        lines.append("    @GameTest")
+        lines.append("    public void testTab" + suffix + "(GameTestHelper helper) {")
+        lines.append("        var tab = BuiltInRegistries.CREATIVE_MODE_TAB.getValue(")
+        lines.append("            Identifier.fromNamespaceAndPath(" + init_id + ", " + java_string(name) + "));")
+        lines.append("        if (tab == null) {")
+        lines.append("            helper.fail(\"Creative tab " + name + " is not registered\");")
+        lines.append("            return;")
+        lines.append("        }")
+        lines.append("        helper.succeed();")
+        lines.append("    }")
+        lines.append("")
+
+    # -------------------------------------------------------------------- tags
+    for feature in ir.tags():
+        p = feature.params
+        name = p["tag_name"]
+        kind = p["kind"]
+        suffix = _method_suffix(kind + "_" + name)
+        has_method = True
+        registry = "Registries.ITEM" if kind == "item" else "Registries.BLOCK"
+        lines.append("    // Tag: " + kind + " " + name)
+        lines.append("    @GameTest")
+        lines.append("    public void testTag" + suffix + "(GameTestHelper helper) {")
+        lines.append("        var tagKey = net.minecraft.tags.TagKey.create(" + registry + ",")
+        lines.append("            Identifier.fromNamespaceAndPath(" + init_id + ", " + java_string(name) + "));")
+        if kind == "item":
+            lines.append("        boolean present = false;")
+            lines.append("        for (var ignored : BuiltInRegistries.ITEM.getTagOrEmpty(tagKey)) { present = true; break; }")
+        else:
+            lines.append("        boolean present = false;")
+            lines.append("        for (var ignored : BuiltInRegistries.BLOCK.getTagOrEmpty(tagKey)) { present = true; break; }")
+        lines.append("        if (!present) {")
+        lines.append("            helper.fail(\"Tag " + kind + ":" + name + " is empty or missing\");")
+        lines.append("            return;")
+        lines.append("        }")
+        lines.append("        helper.succeed();")
+        lines.append("    }")
+        lines.append("")
+
+    # --------------------------------------------------------------- entities
+    for feature in ir.entities():
+        p = feature.params
+        name = p["entity_name"]
+        suffix = _method_suffix(name)
+        has_method = True
+        lines.append("    // Entity: " + name)
+        lines.append("    @GameTest")
+        lines.append("    public void testEntity" + suffix + "(GameTestHelper helper) {")
+        lines.append("        var entityType = BuiltInRegistries.ENTITY_TYPE.getValue(")
+        lines.append("            Identifier.fromNamespaceAndPath(" + init_id + ", " + java_string(name) + "));")
+        lines.append("        if (entityType == null) {")
+        lines.append("            helper.fail(\"Entity " + name + " is not registered\");")
+        lines.append("            return;")
+        lines.append("        }")
+        lines.append("        if (entityType.getCategory() == null) {")
+        lines.append("            helper.fail(\"Entity " + name + " has no category\");")
+        lines.append("            return;")
+        lines.append("        }")
+        lines.append("        helper.succeed();")
+        lines.append("    }")
+        lines.append("")
+        if p.get("spawn_egg"):
+            egg = p["spawn_egg_id"]
+            esuffix = _method_suffix(egg)
+            has_method = True
+            lines.append("    // Spawn egg: " + egg)
             lines.append("    @GameTest")
-            lines.append("    public void testCommand(GameTestHelper helper) {")
-            lines.append("        ServerPlayer player = helper.makeMockServerPlayerInLevel();")
-            lines.append("        CommandSourceStack source = player.createCommandSourceStack()")
-            lines.append("                .withSource(Component.literal(\"cmd\"));")
-            lines.append("                .withPermission(LevelBasedPermissionSet.MODERATOR);")
-            lines.append(f"        server.getCommands().performPrefixedCommand(source, \"{cmd_name}\");")
+            lines.append("    public void testSpawnEgg" + esuffix + "(GameTestHelper helper) {")
+            lines.append("        Item egg = BuiltInRegistries.ITEM.getValue(")
+            lines.append("            Identifier.fromNamespaceAndPath(" + init_id + ", " + java_string(egg) + "));")
+            lines.append("        if (egg == null || egg == net.minecraft.world.item.Items.AIR) {")
+            lines.append("            helper.fail(\"Spawn egg " + egg + " is not registered\");")
+            lines.append("            return;")
+            lines.append("        }")
+            lines.append("        var entityType = BuiltInRegistries.ENTITY_TYPE.getValue(")
+            lines.append("            Identifier.fromNamespaceAndPath(" + init_id + ", " + java_string(name) + "));")
+            lines.append("        if (!net.minecraft.world.item.SpawnEggItem.spawnsEntity(new ItemStack(egg), entityType)) {")
+            lines.append("            helper.fail(\"Spawn egg " + egg + " does not spawn " + name + "\");")
+            lines.append("            return;")
+            lines.append("        }")
             lines.append("        helper.succeed();")
             lines.append("    }")
             lines.append("")
-    else:
-        lines.append("    // Command tests placeholder")
-        lines.append("    @GameTest")
-        lines.append("    public void testCommandPlaceholder(GameTestHelper helper) {")
-        lines.append("        ServerPlayer player = helper.makeMockServerPlayerInLevel();")
-        lines.append("        CommandSourceStack source = player.createCommandSourceStack()")
-        lines.append("            .withSource(Component.literal(\"cmd\"));")
-        lines.append("            .withPermission(LevelBasedPermissionSet.MODERATOR);")
-        lines.append("        server.getCommands().performPrefixedCommand(source, \"testcmd\");")
-        lines.append("        helper.succeed();")
-        lines.append("    }")
-        lines.append("")
 
-    # --- Config test ---
-    lines.append("    // Config test")
-    lines.append("    @GameTest")
-    lines.append("    public void testConfig(GameTestHelper helper) {")
-    lines.append("        helper.succeed();")
-    lines.append("    }")
-    lines.append("")
-
-    # --- Creative tab test ---
-    if tab_present:
-        lines.append("    // Creative tab test")
+    # --------------------------------------------------------------- fallback
+    if not has_method:
+        lines.append("    // No features: verify mod initialization")
         lines.append("    @GameTest")
-        lines.append("    public void testTab(GameTestHelper helper) {")
-        lines.append("        Level level = helper.getLevel();")
-        lines.append(f'        var tabKey = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Identifier.fromNamespaceAndPath("{ir.mod_id}", "testtab"));')
-        lines.append("        var tab = Registry.getTagOrEmpty(tabKey);")
-        lines.append("        assert tab != null : \"Tab not registered\";")
+        lines.append("    public void testModLoaded(GameTestHelper helper) {")
+        lines.append("        if (" + init_id + " == null || " + init_id + ".isEmpty()) {")
+        lines.append("            helper.fail(\"MOD_ID was not initialized\");")
+        lines.append("            return;")
+        lines.append("        }")
         lines.append("        helper.succeed();")
         lines.append("    }")
-        lines.append("")
-    else:
-        lines.append("    // Creative tab tests placeholder")
-        lines.append("    @GameTest")
-        lines.append("    public void testTabPlaceholder(GameTestHelper helper) {")
-        lines.append("        Level level = helper.getLevel();")
-        lines.append(f'        var tabKey = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Identifier.fromNamespaceAndPath({ir.mod_id}, "testtab"));')
-        lines.append("        var tab = Registry.getTagOrEmpty(tabKey);")
-        lines.append("        assert tab != null : \"Tab not registered\";")
-        lines.append("        helper.succeed();")
-        lines.append("    }")
-        lines.append("")
-
-    # --- Tag test ---
-    if tag_present:
-        lines.append("    // Tag test")
-        lines.append("    @GameTest")
-        lines.append("    public void testTag(GameTestHelper helper) {")
-        lines.append("        Level level = helper.getLevel();")
-        lines.append(f'        var tagKey = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("{ir.mod_id}", "testtag"));')
-        lines.append("        var holders = BuiltInRegistries.ITEM.getTagOrEmpty(tagKey);")
-        lines.append("        assert holders.size() > 0 : \"Tag is empty\";")
-        lines.append("        helper.succeed();")
-        lines.append("    }")
-        lines.append("")
-    else:
-        lines.append("    // Tag tests placeholder")
-        lines.append("    @GameTest")
-        lines.append("    public void testTagPlaceholder(GameTestHelper helper) {")
-        lines.append("        Level level = helper.getLevel();")
-        lines.append(f'        var tagKey = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath({ir.mod_id}, "testtag"));')
-        lines.append("        var holders = BuiltInRegistries.ITEM.getTagOrEmpty(tagKey);")
-        lines.append("        assert holders.size() > 0 : \"Tag is empty\";")
-        lines.append("        helper.succeed();")
-        lines.append("    }")
-        lines.append("")
-
-    # --- Spawn egg test ---
-    if spawn_egg_entity:
-        lines.append("    // Spawn egg test")
-        lines.append("    @GameTest")
-        lines.append("    public void testSpawnEgg(GameTestHelper helper) {")
-        lines.append("        Level level = helper.getLevel();")
-        lines.append(f'        var eggItem = BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath({ir.mod_id}, "spawnegg"));')
-        lines.append("        assert eggItem != null : \"Spawn egg not registered\";")
-        lines.append(f'        assert net.minecraft.world.item.SpawnEggItem.spawnsEntity(new ItemStack(eggItem), net.minecraft.world.entity.EntityType.{spawn_egg_entity.capitalize()}) : "Spawn egg mismatch";')
-        lines.append("        helper.succeed();")
-        lines.append("    }")
-        lines.append("")
-    else:
-        lines.append("    // Spawn egg tests placeholder")
-        lines.append("    @GameTest")
-        lines.append("    public void testSpawnEggPlaceholder(GameTestHelper helper) {")
-        lines.append("        Level level = helper.getLevel();")
-        lines.append(f'        var eggItem = BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath({ir.mod_id}, "spawnegg"));')
-        lines.append("        assert eggItem != null : \"Spawn egg not registered\";")
-        lines.append("        helper.succeed();")
-        lines.append("    }")
-        lines.append("")
 
     lines.append("}")
     lines.append("")
-    result = "\n".join(lines)
-    return result
+    return "\n".join(lines)

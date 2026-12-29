@@ -82,19 +82,30 @@ Status: complete.
   - `parse_spec()`: v1 and v2 spec handling
   - `generate_sources()`: Java + build files + fabric.mod.json
   - `build_assets()`: textures, models, lang, recipes, tags
-  - `ProjectAssembly()`: safe file commitment with manifest
-  - CLI: `validate` and `generate` commands
-- Key design decisions documented:
-  - v1 specs without `schema_version` are accepted and mapped to v2 IR
-  - Unsupported feature names rejected with helpful messages
-  - Block tool tags (`mineable/<tool>`, `needs_*_tool`) emitted for requires_correct_tool functionality
-  - Spawn eggs use `SpawnEggItem` with proper `EntityType` reference
+  - `ProjectAssembly()`: safe file commitment with manifest, collision detection, overwrite, stale cleanup, rollback
+  - CLI: `validate`, `generate`, `build`, `verify`, `report` commands (all real operations)
+  - `verify.py`: real Gradle build + JAR inspection + GameTest log parsing; PASS/FAIL/NOT TESTED/BLOCKED
 
-## Step 5 — Remaining infrastructure
+## Step 6 — Final pipeline verification for three real mods
 
-- `assembly.py`: Safe output strategy with manifest, collision detection, overwrite, stale cleanup, rollback
-- `verify.py`: Verification report framework with PASS/FAIL/NOT TESTED/BLOCKED statuses
-- `cli.py`: CLI entry point with validate/generate/build/verify/report subcommands
-- All modules compile and basic functionality verified
+- `toolmod`, `dungeonmod`, `world_mod` specs written under `examples/` (v2 schema) — all validate.
+- Each generated via CLI (`generate` calls `build_assets()`), then compiled with Gradle 9.9.4 (dynamic discovery via `env.sh`) against real Minecraft 26.3 loom merged jar + fabric-api 0.170.0+26.3 — **all compile clean** (only deprecation warnings).
+- `cli verify` ran real build + JAR inspection + GameTests for each: **total=3 pass=3 fail=0 blocked=0** per mod.
+- Crystal Kit probe: `gradle build` SUCCESS + `runGameTest` **8 GAME TESTS COMPLETE / All 8 required tests passed** against real Minecraft 26.3 runtime.
 
-Status: complete.
+## Defects fixed (NC-F defect ledger)
+- D1/D2/D3/D4: GameTest imports/APIs rewritten — real APIs verified via javap; no placeholder tests.
+- D5/D6: `find_gradle_executable` checks `~/gradle-9.9.4/bin/gradle`; `verify` uses discovered path.
+- D7/D8: `cli verify` runs real build + JAR + GameTests; `cli build` runs `gradle build`.
+- D9/D10: tests use tempdirs and assert actual outputs (20/20 pass).
+
+## Step 7 — Unseen acceptance spec (amber_kit)
+
+Previously unseen spec `examples/amber_kit/spec.json` (item, block, smelting recipe, command, config, creature entity) driven through all 5 CLI commands:
+- `validate`: PASS
+- `generate`: 32 files written
+- `build`: BUILD SUCCESSFUL (PASS)
+- `verify`: total=3 pass=3 fail=0 blocked=0 (gradle_build PASS, jar_resources PASS: 11 classes / 50 entries, runGameTest PASS: total=8 passed=8 failed=0 complete=True)
+- `report`: prints PASS statuses
+
+Status: FINAL — full pipeline (validate → generate → build → verify → report) works end-to-end for real Minecraft 26.3 Fabric mods that compile and run GameTests on real runtime.
