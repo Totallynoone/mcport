@@ -33,8 +33,7 @@
     {"name": "tag", "class_name": "RelicMaterialsTagHandler", "tag_name": "relic_materials", "kind": "item", "values": ["ancient_shard", "abyssal_ingot", "relic_fragment", "abyssal_crystal"]},
     {"name": "tag", "class_name": "RelicBlocksTagHandler", "tag_name": "relic_blocks", "kind": "block", "values": ["abyssal_ore", "ancient_relic_block", "abyssal_crystal_block"]},
     {"name": "command", "class_name": "RelicsDeepCommandHandler", "command_name": "relicsdeep", "permission": "none", "actions": [{"type": "message", "text": "Relics of the Deep: mine deepslate and amethyst, then craft the abyssal gear."}], "subcommands": [
-      {"name": "guide", "description": "Show the Relics of the Deep progression", "actions": [{"type": "message", "text": "Progression: Deepslate + Amethyst Shard -> Ancient Shard; 4 Shards -> Abyssal Ingot; 2 Ingots + Amethyst Shard -> Relic Fragment; Ingots + Fragment -> Abyssal Crystal; then craft Abyssal Ore, blocks, Sword and Pickaxe."}]},
-      {"name": "starter", "description": "Receive a small starter supply of Ancient Shards", "actions": [{"type": "give_item", "item": "ancient_shard", "count": 2}, {"type": "message", "text": "Received 2 Ancient Shards. Mine deepslate and amethyst to continue."}]}
+      {"name": "guide", "description": "Show the Relics of the Deep progression", "actions": [{"type": "message", "text": "Progression: Deepslate + Amethyst Shard -> Ancient Shard; 4 Shards -> Abyssal Ingot; 2 Ingots + Amethyst Shard -> Relic Fragment; Ingots + Fragment -> Abyssal Crystal; then craft Abyssal Ore, blocks, Sword and Pickaxe."}]}
     ]}
   ]
 }
