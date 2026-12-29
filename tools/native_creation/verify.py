@@ -9,8 +9,11 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
+import threading
+import time
 import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
@@ -29,6 +32,7 @@ class VerificationResult:
         log_path: Optional[Path] = None,
         jar_path: Optional[Path] = None,
         sha256: Optional[str] = None,
+        errors: Optional[list[str]] = None,
     ):
         self.name = name
         self.status = status
@@ -37,6 +41,7 @@ class VerificationResult:
         self.log_path = log_path
         self.jar_path = jar_path
         self.sha256 = sha256
+        self.errors = list(errors or [])
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -47,6 +52,7 @@ class VerificationResult:
             "log_path": str(self.log_path) if self.log_path else None,
             "jar_path": str(self.jar_path) if self.jar_path else None,
             "sha256": self.sha256,
+            "errors": self.errors,
         }
 
 
@@ -107,6 +113,24 @@ def resolve_gradle(mod_dir: Path, explicit: Optional[Path | str] = None) -> Opti
         return wrapper
     found = shutil.which("gradle")
     return Path(found) if found else None
+
+
+JAVA_ERROR_RE = re.compile(r"^\s*(.+?\.java):(\d+): error: (.+)$", re.MULTILINE)
+
+
+def parse_java_errors(output: str, limit: int = 20) -> list[str]:
+    """Extract compiler errors as short ``file:line: message`` lines."""
+    errors: list[str] = []
+    seen: set[str] = set()
+    for match in JAVA_ERROR_RE.finditer(output or ""):
+        path = match.group(1).replace("\\", "/")
+        line = path + ":" + match.group(2) + ": " + match.group(3).strip()
+        if line not in seen:
+            seen.add(line)
+            errors.append(line)
+            if len(errors) >= limit:
+                break
+    return errors
 
 
 def run_gradle_build(
@@ -195,34 +219,79 @@ def check_jar_resources(
 
 
 def dedicate_server_run(
-    server_dir: Path,
-    eula: bool = True,
+    mod_dir: Path,
+    gradle_path: Path,
     commands: Optional[list[str]] = None,
-    timeout: int = 120,
+    timeout: int = 180,
+    eula: bool = True,
 ) -> tuple[Optional[str], Optional[str], int]:
-    """Run a dedicated server with optional stdin commands.
+    """Run the generated project's dedicated server with console commands.
 
+    Waits for the server to report that it is done starting, then sends each
+    command and finally ``stop``. Writes ``run/eula.txt`` when ``eula`` is true.
     Returns (stdout, stderr, exit_code).
     """
     if eula:
-        (server_dir / "eula.txt").write_text("eula=true\n", encoding="utf-8")
+        run_dir = mod_dir / "run"
+        run_dir.mkdir(parents=True, exist_ok=True)
+        (run_dir / "eula.txt").write_text("eula=true\n", encoding="utf-8")
 
-    cmd = ["gradle", "runServer"]
-    stdin_text = "\n".join(list(commands or []) + ["stop"]) + "\n"
+    cmd = [str(gradle_path), "runServer"]
     try:
-        result = subprocess.run(
+        proc = subprocess.Popen(
             cmd,
-            cwd=str(server_dir),
-            input=stdin_text,
-            capture_output=True,
+            cwd=str(mod_dir),
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
             text=True,
-            timeout=timeout,
+            bufsize=1,
         )
-        return result.stdout, result.stderr, result.returncode
-    except subprocess.TimeoutExpired as e:
-        return e.stdout or "", e.stderr or "", -1
     except OSError as e:
         return "", str(e), -2
+
+    output: list[str] = []
+    done = threading.Event()
+
+    def reader() -> None:
+        assert proc.stdout is not None
+        for line in proc.stdout:
+            output.append(line)
+            if "Done (" in line:
+                done.set()
+        done.set()
+
+    thread = threading.Thread(target=reader, daemon=True)
+    thread.start()
+    deadline = time.time() + max(1, timeout)
+    while time.time() < deadline and not done.is_set() and proc.poll() is None:
+        time.sleep(0.1)
+
+    timed_out = not ("Done (" in "".join(output))
+    if not timed_out:
+        try:
+            assert proc.stdin is not None
+            for command in list(commands or []) + ["stop"]:
+                proc.stdin.write(command + "\n")
+                proc.stdin.flush()
+                time.sleep(0.25)
+            proc.wait(timeout=45)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            timed_out = True
+        except OSError:
+            proc.kill()
+    else:
+        proc.kill()
+        try:
+            proc.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            pass
+    thread.join(timeout=5)
+    exit_code = proc.returncode if proc.returncode is not None else -1
+    if timed_out and exit_code == 0:
+        exit_code = -1
+    return "".join(output), "", exit_code
 
 
 class Verifier:
@@ -290,6 +359,27 @@ class Verifier:
         # so a plain `gradle build` is the correct build check.
         stdout, stderr, exit_code = run_gradle_build(self.mod_dir, self.gradle_path)
         details = f"exit_code={exit_code}"
+        compile_errors: list[str] = []
+        if exit_code not in (0, -2):
+            raw_errors = parse_java_errors((stdout or "") + "\n" + (stderr or ""))
+            compile_errors = []
+            for entry in raw_errors:
+                if ": " not in entry:
+                    compile_errors.append(entry)
+                    continue
+                loc, message = entry.rsplit(": ", 1)
+                if ":" not in loc:
+                    compile_errors.append(entry)
+                    continue
+                file_part, line_part = loc.rsplit(":", 1)
+                try:
+                    rel = Path(file_part).resolve().relative_to(self.mod_dir).as_posix()
+                except (ValueError, OSError):
+                    rel = file_part
+                compile_errors.append(rel + ":" + line_part + ": " + message)
+            if compile_errors:
+                details += "\nCompile errors (" + str(len(compile_errors)) + "):\n" + "\n".join(compile_errors[:10])
+                details += "\nHint: check the first error and its import; later errors often follow from it."
         if stdout:
             details += f"\nstdout: {stdout[-1500:]}"
         if stderr:
@@ -306,6 +396,7 @@ class Verifier:
             status=status,
             details=details,
             exit_code=exit_code,
+            errors=compile_errors,
         ))
 
     def verify_game_tests(self) -> None:
@@ -349,6 +440,68 @@ class Verifier:
             exit_code=exit_code,
         ))
 
+    def _read_project_metadata(self) -> dict[str, Any]:
+        path = self.mod_dir / ".native_creation_project.json"
+        if not path.is_file():
+            return {}
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError):
+            return {}
+        return data if isinstance(data, dict) else {}
+
+    def verify_server(self) -> None:
+        """Start the dedicated server, run generated commands, and stop it."""
+        meta = self._read_project_metadata()
+        verification = meta.get("verification") if isinstance(meta.get("verification"), dict) else {}
+        if verification.get("server") is False:
+            self.report.add(VerificationResult(
+                name="dedicated_server",
+                status="NOT TESTED",
+                details="The dedicated server smoke test is disabled in the spec verification settings.",
+            ))
+            return
+        if self.gradle_path is None:
+            self.report.add(VerificationResult(
+                name="dedicated_server",
+                status="BLOCKED",
+                details="Gradle is not available; the dedicated server cannot start.",
+            ))
+            return
+        commands = ["list"]
+        for cmd in meta.get("commands", []) if isinstance(meta.get("commands"), list) else []:
+            if isinstance(cmd, str) and cmd:
+                commands.append("help " + cmd)
+        timeout = verification.get("timeout_seconds", 180)
+        if not isinstance(timeout, int) or timeout < 30:
+            timeout = 180
+        stdout, stderr, exit_code = dedicate_server_run(
+            self.mod_dir, self.gradle_path, commands=commands, timeout=timeout,
+        )
+        combined = (stdout or "") + "\n" + (stderr or "")
+        details = f"exit_code={exit_code}, commands={commands}"
+        unknown = [line.strip() for line in combined.splitlines() if "Unknown or incomplete command" in line]
+        started = "Done (" in combined
+        stopped = "Stopping server" in combined
+        if not started:
+            details += "\nServer did not report 'Done ('; start failed or timed out."
+        if unknown:
+            details += "\nUnknown command: " + "; ".join(unknown[:5])
+        if exit_code == -2 or exit_code == -1:
+            status = "BLOCKED"
+        elif exit_code == 0 and started and stopped and not unknown:
+            status = "PASS"
+        else:
+            status = "FAIL"
+        if combined:
+            details += "\nstdout: " + combined[-1500:]
+        self.report.add(VerificationResult(
+            name="dedicated_server",
+            status=status,
+            details=details,
+            exit_code=exit_code,
+        ))
+
     def verify_jar_resources(self) -> None:
         """Check the built JAR for the mod's expected resources."""
         build_jar = self._find_built_jar()
@@ -369,12 +522,14 @@ class Verifier:
             jar_path=build_jar,
         ))
 
-    def run_all(self, run_game_tests: bool = True) -> VerificationReport:
+    def run_all(self, run_game_tests: bool = True, run_server: bool = True) -> VerificationReport:
         """Run every check, write the reports, and return the report."""
         self.report.start_time = datetime.now(timezone.utc).isoformat()
         self.verify_build()
         if run_game_tests:
             self.verify_game_tests()
+        if run_server:
+            self.verify_server()
         self.verify_jar_resources()
         self.report.end_time = datetime.now(timezone.utc).isoformat()
         self.write_reports()

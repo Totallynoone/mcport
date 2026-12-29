@@ -28,6 +28,8 @@ Linux/*
 
 # JAR files — not redistributable
 *.jar
+# Gradle wrapper template is part of the generator source
+!tools/native_creation/data/gradle_wrapper/gradle/wrapper/gradle-wrapper.jar
 !database/mcindex_26.3.json
 !database/port_ledger.json
 !database/mappings/yarn_to_mojang_1.21.5.json

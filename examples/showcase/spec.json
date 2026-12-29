@@ -1,0 +1,38 @@
+{
+  "schema_version": 2,
+  "mod_id": "ruby_showcase",
+  "mod_name": "Ruby Showcase",
+  "version": "1.0.0",
+  "mc_version": "26.3",
+  "description": "Showcase mod with items, blocks, an entity, recipes, tags, a creative tab, commands, config, and events.",
+  "authors": [{"name": "MCPort"}],
+  "license": "MIT",
+  "maven_group": "com.example",
+  "verification": {"server": true, "gametest": true, "timeout_seconds": 240},
+  "features": [
+    {"name": "item", "item_name": "ruby", "display_name": "Ruby", "creative_tab": "ruby_tab", "rarity": "uncommon"},
+    {"name": "item", "item_name": "ruby_sword", "display_name": "Ruby Sword", "creative_tab": "ruby_tab", "tool": {"kind": "sword", "material": "diamond"}},
+    {"name": "block", "block_name": "ruby_block", "display_name": "Ruby Block", "hardness": 3.0, "tool": "pickaxe", "tool_level": "iron", "requires_correct_tool": true, "creative_tab": "ruby_tab", "interaction": {"actions": [{"type": "message", "text": "Ruby block used"}, {"type": "effect", "effect": "haste", "duration": 100, "amplifier": 0}]}},
+    {"name": "block", "block_name": "ruby_ore", "display_name": "Ruby Ore", "hardness": 3.0, "tool": "pickaxe", "tool_level": "iron", "requires_correct_tool": true, "creative_tab": "ruby_tab", "drops": [{"item": "ruby", "min": 1, "max": 2, "chance": 1.0}]},
+    {"name": "creative_tab", "tab_name": "ruby_tab", "display_name": "Ruby Showcase", "icon": "ruby", "items": ["ruby", "ruby_sword", "ruby_block", "ruby_ore"]},
+    {"name": "tag", "tag_name": "ruby_materials", "kind": "item", "values": ["ruby", "minecraft:diamond"]},
+    {"name": "tag", "tag_name": "ruby_all", "kind": "item", "values": ["#ruby_showcase:ruby_materials", "minecraft:emerald"]},
+    {"name": "tag", "tag_name": "ruby_blocks", "kind": "block", "values": ["ruby_block", "ruby_ore"]},
+    {"name": "recipe", "recipe_name": "ruby_block_from_rubies", "type": "shaped", "result": "ruby_block", "pattern": ["RR", "RR"], "key": {"R": "ruby"}},
+    {"name": "recipe", "recipe_name": "ruby_from_ore", "type": "smelting", "result": "ruby", "ingredient": "ruby_ore", "cookingtime": 200, "experience": 0.5},
+    {"name": "config", "settings": [
+      {"key": "enabled", "type": "bool", "default": true, "description": "Enable showcase features"},
+      {"key": "power", "type": "int", "default": 3, "min": 0, "max": 10, "description": "Power level"},
+      {"key": "scale", "type": "float", "default": 1.0, "min": 0.5, "max": 4.0, "description": "Scale factor"},
+      {"key": "label", "type": "string", "default": "ruby", "description": "Display label"},
+      {"key": "mode", "type": "enum", "default": "normal", "values": ["normal", "fast", "slow"], "description": "Mode"}
+    ]},
+    {"name": "entity", "entity_name": "ruby_golem", "display_name": "Ruby Golem", "category": "creature", "ai": "passive", "health": 30.0, "speed": 0.25, "attack_damage": 2.0, "spawn_egg": true, "interaction": {"actions": [{"type": "message", "text": "Ruby golem greets you"}]}},
+    {"name": "command", "command_name": "ruby", "actions": [{"type": "message", "text": "Ruby command"}], "subcommands": [
+      {"name": "greet", "arguments": [{"name": "player", "type": "player"}], "actions": [{"type": "message", "text": "Hello {player}"}]},
+      {"name": "count", "arguments": [{"name": "amount", "type": "integer", "min": 1, "max": 5}], "actions": [{"type": "give_item", "item": "ruby", "count": 1}]}
+    ]},
+    {"name": "event", "event_name": "on_block_break", "trigger": "block_break", "actions": [{"type": "message", "text": "Ruby event: block broken"}]},
+    {"name": "event", "event_name": "on_entity_death", "trigger": "entity_death", "actions": [{"type": "message", "text": "Ruby event: entity died"}]}
+  ]
+}

@@ -180,3 +180,25 @@ Real run on Java 25.0.5.1+2 and Gradle 9.9.4:
 Compile error found and fixed: generated tests used `EntityType.PIG`, which does not
 exist in Minecraft 26.3. The test now spawns a pig by looking up `minecraft:pig` in
 `BuiltInRegistries.ENTITY_TYPE`.
+
+
+## Follow-up improvements (2026-12-29)
+
+Eight follow-ups were implemented and checked:
+
+1. `tools/native_creation/corpus.py` generates every `examples/*/spec.json`, runs the real build, GameTests, dedicated server check and JAR checks. The CI workflow `.github/workflows/native-creation.yml` runs the unit tests and this corpus. Added `examples/showcase/spec.json` (items, blocks, recipes, tags, creative tab, entity, config, command, events).
+2. GameTests now cover block drops (self, list and none), block interaction (`useWithoutItem`), entity interaction (`mobInteract`), creative tab display items (`buildContents`), item and block tags (including nested tags), and events. Interaction overrides are public so tests can call them.
+3. Generated projects include `gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.jar` and `.properties` (Gradle 9.9.4), a Java 25 toolchain block, and an executable `gradlew` on write. `./gradlew --version` was run in a generated project.
+4. `verify.py` runs a dedicated server smoke test: writes `run/eula.txt`, waits for `Done (`, runs `list` and `help <command>` for each generated command, then `stop`; PASS needs exit 0, the start line, the stop line and no unknown-command output. `dedicate_server_run` now uses the resolved Gradle path and streams output. `--skip-server` skips the check.
+5. Safe re-generation: tracked, unmodified generated files are updated without `--overwrite`; user-edited or untracked files produce conflicts and are kept. `generate --dry-run` prints added, changed, removed, kept and conflicting files without writing. Stale user-edited files stay tracked.
+6. Added the `event` feature type with `block_break` and `entity_death` triggers, reusing the action DSL. Each handler has a trigger counter and a GameTest invokes the Fabric event.
+7. Build failure reports extract Java compiler errors as project-relative `file:line: message` entries in the JSON result and details, with a short hint.
+8. Generated README documents features, controls/behaviour, config path and settings, build/GameTest/server commands.
+
+Verification results (Java 25.0.5.1+2, Gradle 9.9.4, Minecraft 26.3):
+
+- `python3 tests/test_generation.py`: 39 passed, 0 failed.
+- Showcase GameTest: `All 28 required tests passed` (27 mod tests + 1 builtin).
+- Crystal Kit corpus (`--only crystal_kit`): gradle_build PASS, runGameTest PASS, dedicated_server PASS, jar_resources PASS.
+- Showcase corpus (`--only showcase`): gradle_build PASS, runGameTest PASS, dedicated_server PASS, jar_resources PASS.
+- A project with a deliberate Java error produced `gradle_build FAIL` with the error extracted as `src/main/java/...:27: cannot find symbol`.

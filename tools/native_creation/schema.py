@@ -21,6 +21,7 @@ from .constants import (
     ENTITY_AI_MODES,
     ENTITY_CATEGORIES,
     ENTITY_TEXTURE_STYLES,
+    EVENT_TRIGGERS,
     FEATURE_KEYS_V1,
     FEATURE_KEYS_V2,
     ITEM_TEXTURE_STYLES,
@@ -913,6 +914,24 @@ def _norm_command_node(
     }
 
 
+def _norm_event(raw: dict, prefix: str, errors: _Errors) -> dict[str, Any] | None:
+    event_name = raw.get("event_name")
+    if not is_resource_name(event_name):
+        errors.add(prefix + ": event_name is required and must match [a-z0-9_]+")
+        return None
+    trigger = raw.get("trigger")
+    if trigger not in EVENT_TRIGGERS:
+        errors.add(prefix + ": trigger must be one of: " + ", ".join(EVENT_TRIGGERS))
+        return None
+    if "actions" not in raw:
+        errors.add(prefix + ": actions is required for an event feature")
+        return None
+    actions = _norm_actions(raw.get("actions"), prefix + ".actions", errors)
+    if not actions:
+        return None
+    return {"event_name": event_name, "trigger": trigger, "actions": actions}
+
+
 def _norm_command(raw: dict, prefix: str, errors: _Errors) -> dict[str, Any] | None:
     command_name = raw.get("command_name")
     if not is_resource_name(command_name):
@@ -1747,6 +1766,8 @@ def parse_spec(spec: Any, base_dir: Path | str | None = None) -> ModIR:
             params = _norm_creative_tab(raw, prefix, errors)
         elif ftype == "tag":
             params = _norm_tag(raw, prefix, errors)
+        elif ftype == "event":
+            params = _norm_event(raw, prefix, errors)
         elif ftype == "tool_set":
             expanded, info = _norm_tool_set(raw, prefix, errors, mod_id, known_item_ids)
             for kind, item_params in expanded:

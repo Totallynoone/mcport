@@ -62,6 +62,8 @@ def finalize_ir(ir: ModIR, *, legacy: bool, mod_id: str) -> None:
             feature.id = p["tab_name"]
         elif feature.type == "tag":
             feature.id = p["tag_name"]
+        elif feature.type == "event":
+            feature.id = p["event_name"]
 
     # ------------------------------------------------------- duplicate ids
     mod_items: set[str] = set()
@@ -71,6 +73,7 @@ def finalize_ir(ir: ModIR, *, legacy: bool, mod_id: str) -> None:
     mod_commands: set[str] = set()
     mod_recipes: set[str] = set()
     mod_tags: set[tuple[str, str]] = set()
+    mod_events: set[str] = set()
 
     for feature in ir.features:
         prefix = "features[" + str(feature.index) + "]"
@@ -107,6 +110,10 @@ def finalize_ir(ir: ModIR, *, legacy: bool, mod_id: str) -> None:
             if key in mod_tags:
                 add(prefix + ": duplicate " + p["kind"] + " tag '" + p["tag_name"] + "'")
             mod_tags.add(key)
+        elif feature.type == "event":
+            if p["event_name"] in mod_events:
+                add(prefix + ": duplicate event id '" + p["event_name"] + "'")
+            mod_events.add(p["event_name"])
         elif feature.type == "config":
             pass
 
@@ -144,6 +151,8 @@ def finalize_ir(ir: ModIR, *, legacy: bool, mod_id: str) -> None:
                 feature.class_name = pascal_case(p["entity_name"]) + "EntityHandler"
             elif feature.type == "creative_tab":
                 feature.class_name = pascal_case(p["tab_name"]) + "Tab"
+            elif feature.type == "event":
+                feature.class_name = pascal_case(p["event_name"]) + "Event"
 
     reserved = {
         ir.initializer_class: "mod initializer",
@@ -413,6 +422,9 @@ def finalize_ir(ir: ModIR, *, legacy: bool, mod_id: str) -> None:
                     walk(sub, node_prefix + ".subcommands[" + str(i) + "]", local_scope)
 
             walk(p, prefix, {})
+
+        elif ftype == "event":
+            resolve_actions(p["actions"], prefix, "actions", {})
 
         elif ftype == "entity":
             resolve_config_key(p.get("health_config"), prefix, "health_config", ("float", "int"))

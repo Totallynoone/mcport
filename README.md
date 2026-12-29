@@ -29,7 +29,7 @@ The pipeline is designed for Fabric mods using Yarn community mappings. It is no
 
 The current generator is the `tools/native_creation/` package (schema v2). It turns a JSON spec into a Minecraft 26.3 Fabric mod project: Java sources, Gradle build files, `fabric.mod.json`, textures, models, lang files, recipes, loot tables and tags.
 
-Supported feature types: `item`, `block`, `recipe`, `command`, `entity`, `config`, `creative_tab`, `tool_set`, `tag`. Unsupported requests (e.g. `gui`, client-only features) are rejected with a clear validation error instead of emitting broken stubs.
+Supported feature types: `item`, `block`, `recipe`, `command`, `entity`, `config`, `creative_tab`, `tool_set`, `tag`, `event`. Events connect generated actions to `block_break` and `entity_death` game callbacks. Unsupported requests (e.g. `gui`, client-only features) are rejected with a clear validation error instead of emitting broken stubs.
 
 ```bash
 # Validate a spec
@@ -45,7 +45,15 @@ python3 -m tools.native_creation.cli build /tmp/crystal_kit
 python3 -m tools.native_creation.cli report native_creation_report
 ```
 
-Set `"verification": {"gametest": false}` in a v2 spec to omit the GameTest class and entrypoint. Generated GameTests check registry presence, look up and match every generated recipe, load/save/reload/reject values for every config setting, and execute each command node that has actions. Generated projects were verified on Java 25, Gradle 9.9.4 and Minecraft 26.3: Crystal Kit and a 25-feature v2 spec compile, and their GameTests pass. A full compile and runtime check still needs those tools and dependencies locally.
+Set `"verification": {"gametest": false}` in a v2 spec to omit the GameTest class and entrypoint, or `"server": false` to skip the dedicated server smoke test. Generated GameTests check registry presence, block drops, block and entity interactions, creative tab contents, tags, event handlers, recipes, config load/save/reload and command execution. Generated projects include a Gradle 9.9.4 wrapper and a Java 25 toolchain block, plus a README that lists features, actions, config and commands. `verify` runs `gradle build`, GameTests, a dedicated server start with generated commands, and JAR resource checks, and records Java compiler errors in the report. `generate --dry-run` shows added, changed, removed and conflicting files. A normal generate updates unmodified generated files and keeps user edits unless `--overwrite` is given.
+
+Run every example mod through a real build, GameTests and the server check:
+
+```bash
+python3 -m tools.native_creation.corpus --work-dir /tmp/nc_corpus
+```
+
+The same checks run in `.github/workflows/native-creation.yml`. Both examples (`crystal_kit` and `showcase`) were verified on Java 25, Gradle 9.9.4 and Minecraft 26.3.
 
 Tests: `python3 tests/test_generation.py`.
 

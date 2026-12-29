@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import re
 import shutil
 import sys
@@ -28,12 +29,14 @@ from tools.native_creation.assembly import ProjectAssembly, Manifest
 from tools.native_creation.verify import (
     Verifier,
     check_jar_resources,
+    parse_java_errors,
     resolve_gradle,
 )
 from tools.native_creation.png import procedural_texture
 from tools.native_creation.cli import main as cli_main
 
 CRYSTAL_SPEC_PATH = REPO_ROOT / "examples" / "crystal_kit" / "spec.json"
+SHOWCASE_SPEC_PATH = REPO_ROOT / "examples" / "showcase" / "spec.json"
 
 SPEC_V1 = {
     "mod_id": "test_mod",
@@ -458,20 +461,34 @@ def test_assembly_generate_and_overwrite():
         assert len(again.unchanged) == len(sources)
         assert again.commit() is True
 
-        # Changed content without overwrite is rejected.
+        # Changed spec content updates a tracked, unmodified generated file without --overwrite.
         changed = dict(sources)
         key = "src/main/resources/fabric.mod.json"
         changed[key] = sources[key] + b"\n"
+        update = ProjectAssembly(ir, tmp)
+        update.plan(changed)
+        assert not update.errors, update.errors
+        assert update.changed == [key], update.changed
+        assert update.commit() is True
+        assert (tmp / key).read_bytes() == changed[key]
+
+        # A user edit must not be overwritten by default.
+        user_edit = dict(changed)
+        user_edit[key] = changed[key] + b"// user edit\n"
+        (tmp / key).write_bytes(user_edit[key])
         conflict = ProjectAssembly(ir, tmp)
         conflict.plan(changed)
-        assert conflict.errors, "expected a collision error"
+        assert conflict.errors, "expected a conflict error for a user-edited file"
+        assert conflict.conflicts and conflict.conflicts[0][0] == key
         assert conflict.commit() is False
+        assert (tmp / key).read_bytes() == user_edit[key]
 
-        # With overwrite, the file is replaced.
+        # With overwrite, the user-edited file is replaced.
         forced = ProjectAssembly(ir, tmp, overwrite=True)
-        forced.plan(changed)
+        forced.plan(sources)
+        assert not forced.errors, forced.errors
         assert forced.commit() is True
-        assert (tmp / key).read_bytes() == changed[key]
+        assert (tmp / key).read_bytes() == sources[key]
     finally:
         shutil.rmtree(tmp)
 
@@ -598,7 +615,7 @@ def test_verifier_without_gradle_reports_blocked():
         report_dir = tmp / "report"
         verifier = Verifier(project, report_dir, gradle_path=tmp / "missing-gradle")
         assert verifier.gradle_path is None
-        report = verifier.run_all()
+        report = verifier.run_all(run_server=False)
         by_name = {r.name: r for r in report.results}
         assert by_name["gradle_build"].status == "BLOCKED"
         assert by_name["runGameTest"].status == "NOT TESTED"
@@ -687,7 +704,7 @@ def test_cli_generate_temp_and_idempotent():
 
         code, output = run_cli(["generate", str(CRYSTAL_SPEC_PATH), "--target", str(target)])
         assert code == 0, output
-        assert "0 written" in output, output
+        assert "0 added" in output and "unchanged" in output, output
     finally:
         shutil.rmtree(tmp)
 
@@ -729,6 +746,210 @@ def test_cli_base_dir_texture_file():
         assert "texture" in output.lower(), output
     finally:
         shutil.rmtree(tmp)
+
+
+def test_event_feature_generation():
+    spec = {
+        "schema_version": 2,
+        "mod_id": "event_mod",
+        "mod_name": "Event Mod",
+        "version": "1.0.0",
+        "mc_version": "26.3",
+        "features": [
+            {"name": "event", "event_name": "break_bonus", "trigger": "block_break", "actions": [{"type": "message", "text": "broken"}]},
+            {"name": "event", "event_name": "death_bonus", "trigger": "entity_death", "actions": [{"type": "message", "text": "died"}]},
+        ],
+    }
+    ir = parse_spec(spec)
+    assert [f.type for f in ir.features] == ["event", "event"]
+    sources = generate_sources(ir)
+    event_java = generated_text(sources, "BreakBonusEvent.java")
+    assert "PlayerBlockBreakEvents.AFTER.register" in event_java
+    assert "handle(source);" in event_java
+    assert "DeathBonusEvent.java" in "\n".join(sources)
+    assert "ServerLivingEntityEvents.AFTER_DEATH.register" in generated_text(sources, "DeathBonusEvent.java")
+    assert "BreakBonusEvent.register();" in generated_text(sources, "EventModInitializer.java")
+    tests = generated_text(sources, "EventModGameTests.java")
+    assert "testEvent_break_bonus" in tests
+    assert "PlayerBlockBreakEvents.AFTER.invoker().afterBlockBreak" in tests
+    assert "ServerLivingEntityEvents.AFTER_DEATH.invoker().afterDeath" in tests
+
+    bad = json.loads(json.dumps(spec))
+    bad["features"][0]["trigger"] = "tick"
+    expect_validation_error(bad, "unknown event trigger")
+    bad = json.loads(json.dumps(spec))
+    bad["features"][0].pop("actions")
+    expect_validation_error(bad, "event without actions")
+    dup = json.loads(json.dumps(spec))
+    dup["features"][1]["event_name"] = "break_bonus"
+    expect_validation_error(dup, "duplicate event id")
+
+
+def test_gametest_gameplay_coverage():
+    raw = json.loads(SHOWCASE_SPEC_PATH.read_text(encoding="utf-8"))
+    ir = parse_spec(raw, base_dir=SHOWCASE_SPEC_PATH.parent)
+    sources = generate_sources(ir)
+    tests = generated_text(sources, "RubyShowcaseGameTests.java")
+    for needle in (
+        "testBlockDrops_ruby_block",
+        "testBlockDrops_ruby_ore",
+        "testBlockInteraction_ruby_block",
+        "testEntityInteraction_ruby_golem",
+        "testCreativeTab_ruby_tab",
+        "testTag_item_ruby_materials",
+        "testTag_item_ruby_all",
+        "testTag_block_ruby_blocks",
+        "testEvent_on_block_break",
+        "testEvent_on_entity_death",
+        "Block.getDrops(",
+        "useWithoutItem(",
+        "mobInteract(player, InteractionHand.MAIN_HAND)",
+        "TAB.buildContents(",
+        "getTagOrEmpty(tag)",
+        "countDrops(",
+    ):
+        assert needle in tests, "missing gameplay test code: " + needle
+    block_java = generated_text(sources, "RubyBlockBlock.java")
+    assert "public InteractionResult useWithoutItem(" in block_java
+    entity_java = generated_text(sources, "RubyGolemEntityHandlerEntity.java")
+    assert "public InteractionResult mobInteract(" in entity_java
+
+
+def test_gradle_wrapper_toolchain_and_readme():
+    ir = parse_spec(json.loads(SHOWCASE_SPEC_PATH.read_text(encoding="utf-8")))
+    sources = generate_sources(ir)
+    for rel in (
+        "gradlew",
+        "gradlew.bat",
+        "gradle/wrapper/gradle-wrapper.jar",
+        "gradle/wrapper/gradle-wrapper.properties",
+        "README.md",
+    ):
+        assert rel in sources, "missing generated file: " + rel
+    props = sources["gradle/wrapper/gradle-wrapper.properties"].decode("utf-8")
+    assert "gradle-9.9.4-bin.zip" in props
+    build_gradle = sources["build.gradle"].decode("utf-8")
+    assert "languageVersion = JavaLanguageVersion.of(25)" in build_gradle
+    readme = sources["README.md"].decode("utf-8")
+    for needle in ("Features", "ruby", "Config", "config/ruby_showcase.properties", "Controls and behaviour", "./gradlew build", "./gradlew runGameTest", "./gradlew runServer"):
+        assert needle in readme, "README missing: " + needle
+
+    tmp = temp_dir()
+    try:
+        assembly = ProjectAssembly(ir, tmp)
+        assembly.plan(sources)
+        assert assembly.commit() is True
+        assert (tmp / "gradlew").is_file()
+        assert os.access(tmp / "gradlew", os.X_OK), "gradlew must be executable"
+        code, output = run_cli(["generate", str(SHOWCASE_SPEC_PATH), "--target", str(tmp / "out"), "--dry-run"])
+        assert code == 0, output
+        assert "Added: 41" in output or "Added:" in output, output
+        assert (tmp / "out" / "build.gradle").exists() is False, "dry run must not write files"
+    finally:
+        shutil.rmtree(tmp)
+
+
+def test_safe_update_dry_run_and_kept_user_edits():
+    tmp = temp_dir()
+    try:
+        code, output = run_cli(["generate", str(CRYSTAL_SPEC_PATH), "--target", str(tmp / "out")])
+        assert code == 0, output
+        target = tmp / "out"
+        gradle_file = target / "build.gradle"
+        gradle_file.write_text(gradle_file.read_text(encoding="utf-8") + "\n// user edit\n", encoding="utf-8")
+
+        code, output = run_cli(["generate", str(CRYSTAL_SPEC_PATH), "--target", str(target), "--dry-run"])
+        assert code == 1, output
+        assert "Conflicts: 1" in output, output
+        assert "build.gradle" in output, output
+        assert "// user edit" in gradle_file.read_text(encoding="utf-8")
+
+        code, output = run_cli(["generate", str(CRYSTAL_SPEC_PATH), "--target", str(target)])
+        assert code == 1, output
+        assert "No files were written" in output, output
+        assert "// user edit" in gradle_file.read_text(encoding="utf-8")
+
+        spec = crystal_spec()
+        spec["features"] = [f for f in spec["features"] if f.get("name") != "command"]
+        changed_spec = tmp / "changed.json"
+        changed_spec.write_text(json.dumps(spec), encoding="utf-8")
+        code, output = run_cli(["generate", str(changed_spec), "--target", str(target), "--overwrite"])
+        assert code == 0, output
+        assert "Command" not in "\n".join(p.name for p in (target / "src/main/java/com/example/crystal_kit").glob("*.java"))
+    finally:
+        shutil.rmtree(tmp)
+
+
+def test_parse_java_errors():
+    output = (
+        "/tmp/mod/src/main/java/com/example/Test.java:12: error: cannot find symbol\n"
+        "    Foo.bar();\n"
+        "/tmp/mod/src/main/java/com/example/Test.java:12: error: cannot find symbol\n"
+        "/tmp/mod/src/main/java/com/example/Other.java:3: error: incompatible types\n"
+    )
+    errors = parse_java_errors(output)
+    assert len(errors) == 2, errors
+    assert errors[0].endswith("Test.java:12: cannot find symbol"), errors
+    assert errors[1].endswith("Other.java:3: incompatible types"), errors
+    assert parse_java_errors("") == []
+
+
+def test_verifier_server_smoke_check():
+    import tools.native_creation.verify as verify_mod
+
+    tmp = temp_dir()
+    original = verify_mod.dedicate_server_run
+    try:
+        project = tmp / "mod"
+        (project / "src/main/resources").mkdir(parents=True)
+        (project / "src/main/resources/fabric.mod.json").write_text('{"id": "smoke"}', encoding="utf-8")
+        (project / ".native_creation_project.json").write_text(json.dumps({
+            "mod_id": "smoke", "verification": {"server": True}, "commands": ["smoke"],
+        }), encoding="utf-8")
+        fake_gradle = tmp / "gradle"
+        fake_gradle.write_text("#!/bin/sh\n", encoding="utf-8")
+        calls = []
+
+        def ok_run(mod_dir, gradle_path, commands=None, timeout=180, eula=True):
+            calls.append(list(commands or []))
+            (mod_dir / "run").mkdir(parents=True, exist_ok=True)
+            (mod_dir / "run/eula.txt").write_text("eula=true\n", encoding="utf-8")
+            return "Done (1.2s)! For help, type help\nStopping server\n", "", 0
+
+        verify_mod.dedicate_server_run = ok_run
+        verifier = verify_mod.Verifier(project, tmp / "report", gradle_path=fake_gradle)
+        verifier.verify_server()
+        result = verifier.report.results[-1]
+        assert result.name == "dedicated_server"
+        assert result.status == "PASS", result.details
+        assert calls[0][0] == "list" and "help smoke" in calls[0], calls
+        assert (project / "run/eula.txt").is_file()
+
+        verify_mod.dedicate_server_run = lambda *a, **k: ("Done (1s)!\nStopping server\nUnknown or incomplete command\n", "", 0)
+        verifier2 = verify_mod.Verifier(project, tmp / "report2", gradle_path=fake_gradle)
+        verifier2.verify_server()
+        assert verifier2.report.results[-1].status == "FAIL"
+
+        (project / ".native_creation_project.json").write_text(json.dumps({
+            "mod_id": "smoke", "verification": {"server": False}, "commands": [],
+        }), encoding="utf-8")
+        verifier3 = verify_mod.Verifier(project, tmp / "report3", gradle_path=fake_gradle)
+        verifier3.verify_server()
+        assert verifier3.report.results[-1].status == "NOT TESTED"
+    finally:
+        verify_mod.dedicate_server_run = original
+        shutil.rmtree(tmp)
+
+
+def test_corpus_examples_valid():
+    from tools.native_creation.corpus import example_specs
+    specs = example_specs()
+    names = {p.parent.name for p in specs}
+    assert "crystal_kit" in names and "showcase" in names, names
+    for spec_path in specs:
+        raw = json.loads(spec_path.read_text(encoding="utf-8"))
+        ir = parse_spec(raw, base_dir=spec_path.parent)
+        assert ir.features, spec_path
 
 
 def test_no_hardcoded_device_paths():
@@ -774,6 +995,13 @@ TESTS = [
     test_cli_validate,
     test_cli_generate_temp_and_idempotent,
     test_cli_base_dir_texture_file,
+    test_event_feature_generation,
+    test_gametest_gameplay_coverage,
+    test_gradle_wrapper_toolchain_and_readme,
+    test_safe_update_dry_run_and_kept_user_edits,
+    test_parse_java_errors,
+    test_verifier_server_smoke_check,
+    test_corpus_examples_valid,
     test_no_hardcoded_device_paths,
 ]
 

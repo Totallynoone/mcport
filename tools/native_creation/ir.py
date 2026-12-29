@@ -88,6 +88,9 @@ class ModIR:
     def tags(self) -> list[FeatureIR]:
         return self.by_type("tag")
 
+    def events(self) -> list[FeatureIR]:
+        return self.by_type("event")
+
     def iter_features(self) -> Iterator[FeatureIR]:
         return iter(self.features)
 

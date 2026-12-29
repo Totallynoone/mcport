@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from pathlib import Path
 from typing import Any, Optional
 
@@ -65,6 +66,10 @@ class ProjectAssembly:
         self.unchanged: dict[str, str] = {}
         self.conflicts: list[tuple[str, str]] = []
         self.errors: list[str] = []
+        self.added: list[str] = []
+        self.changed: list[str] = []
+        self.removed: list[str] = []
+        self.kept_modified: list[str] = []
 
     def _relative(self, path_str: str) -> tuple[Optional[str], Path]:
         path = Path(path_str)
@@ -90,13 +95,21 @@ class ProjectAssembly:
                     # Same content already on disk: nothing to write.
                     self.unchanged[rel] = new_hash
                     continue
-                if not self.overwrite:
+                tracked_hash = self.previous_manifest.get(rel)
+                safe_update = self.overwrite or (tracked_hash is not None and existing_hash == tracked_hash)
+                if not safe_update:
                     self.conflicts.append((rel, existing_hash))
+                    kind = "was edited by the user" if tracked_hash is not None else "is not a generated file"
                     self.errors.append(
-                        f"Collision: {rel} exists with different content. "
-                        f"Use --overwrite to force."
+                        f"Conflict: {rel} {kind}. Use --overwrite to replace it, or move the file."
                     )
                     continue
+                if tracked_hash is None:
+                    self.added.append(rel)
+                else:
+                    self.changed.append(rel)
+            else:
+                self.added.append(rel)
 
             self.generated[rel] = data
 
@@ -136,6 +149,8 @@ class ProjectAssembly:
                 backups[rel] = full_path.read_bytes() if full_path.is_file() else None
                 full_path.parent.mkdir(parents=True, exist_ok=True)
                 full_path.write_bytes(data)
+                if rel == "gradlew":
+                    os.chmod(full_path, 0o755)
                 written.append(rel)
 
             for rel, data in self.generated.items():
@@ -160,38 +175,72 @@ class ProjectAssembly:
             self.errors.append(f"Write failure, rolled back: {e}")
             return False
 
+    def preview_stale(self) -> tuple[list[str], list[str]]:
+        """Return (removed, kept_modified) stale files without touching disk."""
+        removed: list[str] = []
+        kept: list[str] = []
+        current = set(self.generated) | set(self.unchanged)
+        for rel, old_hash in self.previous_manifest.items():
+            if rel in current:
+                continue
+            full_path = self.target_dir / rel
+            if not full_path.is_file():
+                continue
+            try:
+                if sha256_of_path(full_path) != old_hash:
+                    kept.append(rel)
+                else:
+                    removed.append(rel)
+            except OSError:
+                kept.append(rel)
+        return removed, kept
+
+    def preview_changes(self) -> dict[str, list[str]]:
+        """Return the planned change sets without writing anything."""
+        removed, kept = self.preview_stale()
+        return {
+            "added": sorted(self.added),
+            "changed": sorted(self.changed),
+            "unchanged": sorted(self.unchanged),
+            "removed": sorted(removed),
+            "kept_modified": sorted(kept),
+            "conflicts": sorted(rel for rel, _ in self.conflicts),
+        }
+
     def cleanup_stale(self) -> None:
         """Remove stale generated files.
 
         Only files tracked in the previous manifest that are no longer part of
         the current manifest are considered. A stale file is removed only when
         its content still matches the manifest hash. Files edited by the user
-        are kept. Unrelated files are never touched.
+        are kept and stay tracked. Unrelated files are never touched.
         """
         if not self.previous_manifest:
             return
 
-        # Files that this run wrote or confirmed as already up to date.
         current = set(self.generated) | set(self.unchanged)
-        removed = False
+        removed_any = False
+        self.removed = []
+        self.kept_modified = []
         for rel, old_hash in self.previous_manifest.items():
             if rel in current:
                 continue
-            # No longer generated: drop it from the manifest, then remove the
-            # file only when its content still matches what was generated.
-            self.manifest.pop(rel, None)
             full_path = self.target_dir / rel
-            if not full_path.is_file():
-                continue
-            try:
-                if sha256_of_path(full_path) != old_hash:
-                    continue  # The user edited this file; keep it.
-                full_path.unlink()
-                removed = True
-            except OSError:
-                continue
+            if full_path.is_file():
+                try:
+                    if sha256_of_path(full_path) != old_hash:
+                        # The user edited this file; keep it and keep tracking it.
+                        self.kept_modified.append(rel)
+                        continue
+                    full_path.unlink()
+                    self.removed.append(rel)
+                    removed_any = True
+                except OSError:
+                    self.kept_modified.append(rel)
+                    continue
+            self.manifest.pop(rel, None)
 
-        if removed or self.previous_manifest != self.manifest:
+        if removed_any or self.previous_manifest != self.manifest:
             try:
                 self.manifest.save(self.manifest_path)
             except OSError:

@@ -19,6 +19,7 @@ SUPPORTED_FEATURES = (
     "creative_tab",
     "tool_set",
     "tag",
+    "event",
 )
 # Features that are purely data driven and therefore never emit a Java handler class.
 DATA_ONLY_FEATURES = ("recipe", "tag")
@@ -138,7 +139,10 @@ FEATURE_KEYS_V2 = {
         "recipe_material", "creative_tab", "rarity", "fire_resistant",
     },
     "tag": COMMON_FEATURE_KEYS | {"tag_name", "kind", "values"},
+    "event": COMMON_FEATURE_KEYS | {"event_name", "trigger", "actions"},
 }
+
+EVENT_TRIGGERS = ("block_break", "entity_death")
 
 VANILLA_CREATIVE_TABS = (
     "building_blocks", "colored_blocks", "natural_blocks", "functional_blocks",

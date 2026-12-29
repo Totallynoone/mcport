@@ -193,6 +193,9 @@ def has_actions(ir: ModIR) -> bool:
     for feature in ir.blocks() + ir.entities():
         if feature.params.get("interaction") is not None:
             return True
+    for feature in ir.events():
+        if feature.params.get("actions"):
+            return True
     return False
 
 

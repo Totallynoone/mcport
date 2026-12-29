@@ -21,7 +21,7 @@ from __future__ import annotations
 from typing import Any
 
 from .ir import FeatureIR, ModIR
-from .javahelpers import mod_pascal, sanitize_ident
+from .javahelpers import java_item_expr, mod_pascal, sanitize_ident
 from .util import java_string
 
 COOKING_RECIPE_TYPES = {
@@ -540,6 +540,327 @@ def _command_tests(ir: ModIR, imports: set[str]) -> list[str]:
     return body
 
 
+
+# ---------------------------------------------------------------------------
+# Block, entity, creative tab, tag and event tests
+# ---------------------------------------------------------------------------
+
+def _test_block_expr(ir: ModIR, ref: str) -> str:
+    ns, path = (ref.split(":", 1) if ":" in ref else (ir.mod_id, ref))
+    if ns == ir.mod_id:
+        handler = ir.block_handler(path)
+        if handler is not None:
+            return handler[0] + ".BLOCK"
+    return "BuiltInRegistries.BLOCK.getValue(Identifier.parse(" + java_string(ref) + "))"
+
+
+def _block_drop_tests(ir: ModIR, imports: set[str]) -> list[str]:
+    body: list[str] = []
+    for feature in ir.blocks():
+        p = feature.params
+        cls = feature.class_name or ""
+        name = p["block_name"]
+        drops = p["drops"]
+        lines = [
+            "BlockPos localPos = new BlockPos(1, 1, 1);",
+            "BlockPos pos = helper.absolutePos(localPos);",
+            "helper.setBlock(localPos, " + cls + ".BLOCK);",
+            "List<ItemStack> drops = Block.getDrops(helper.getLevel().getBlockState(pos), helper.getLevel(), pos, null);",
+        ]
+        if drops["mode"] == "none":
+            lines += [
+                "if (!drops.isEmpty()) {",
+                "    throw new AssertionError(\"Expected no drops for " + name + ", got \" + drops);",
+                "}",
+            ]
+        elif drops["mode"] == "self":
+            lines += [
+                "int count = countDrops(drops, " + cls + ".BLOCK_ITEM);",
+                "if (count != 1) {",
+                "    throw new AssertionError(\"Expected one self drop for " + name + ", got \" + count);",
+                "}",
+            ]
+        else:
+            for i, entry in enumerate(drops["entries"]):
+                if entry["chance"] < 1.0:
+                    continue
+                item_expr = java_item_expr(ir, entry["item_id"])
+                lines += [
+                    "int count" + str(i) + " = countDrops(drops, " + item_expr + ");",
+                    "if (count" + str(i) + " < " + str(entry["min"]) + " || count" + str(i) + " > " + str(entry["max"]) + ") {",
+                    "    throw new AssertionError(\"Unexpected drop count for " + name + ": \" + count" + str(i) + " + \" (\" + drops + \")\");",
+                    "}",
+                ]
+        body += _method("testBlockDrops_" + name, lines)
+    if body:
+        imports.update([
+            "java.util.List",
+            "net.minecraft.core.BlockPos",
+            "net.minecraft.world.item.Item",
+            "net.minecraft.world.item.ItemStack",
+            "net.minecraft.world.level.block.Block",
+        ])
+    return body
+
+
+def _block_interaction_tests(ir: ModIR, imports: set[str]) -> list[str]:
+    body: list[str] = []
+    for feature in ir.blocks():
+        if not feature.params.get("interaction"):
+            continue
+        p = feature.params
+        cls = feature.class_name or ""
+        name = p["block_name"]
+        lines = [
+            "BlockPos localPos = new BlockPos(1, 1, 1);",
+            "BlockPos pos = helper.absolutePos(localPos);",
+            "helper.setBlock(localPos, " + cls + ".BLOCK);",
+            "ServerPlayer player = helper.makeMockServerPlayerInLevel();",
+            "BlockState state = helper.getLevel().getBlockState(pos);",
+            "BlockHitResult hit = new BlockHitResult(new Vec3(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5), Direction.UP, pos, false);",
+            "InteractionResult result = ((" + cls + ".CustomBlock) state.getBlock()).useWithoutItem(state, helper.getLevel(), pos, player, hit);",
+            "if (!result.consumesAction()) {",
+            "    throw new AssertionError(\"Block interaction did not run for " + name + ": \" + result);",
+            "}",
+        ]
+        body += _method("testBlockInteraction_" + name, lines)
+    if body:
+        imports.update([
+            "net.minecraft.core.BlockPos",
+            "net.minecraft.core.Direction",
+            "net.minecraft.server.level.ServerPlayer",
+            "net.minecraft.world.InteractionResult",
+            "net.minecraft.world.level.block.state.BlockState",
+            "net.minecraft.world.phys.BlockHitResult",
+            "net.minecraft.world.phys.Vec3",
+        ])
+    return body
+
+
+def _entity_interaction_tests(ir: ModIR, imports: set[str]) -> list[str]:
+    body: list[str] = []
+    for feature in ir.entities():
+        if not feature.params.get("interaction"):
+            continue
+        p = feature.params
+        handler = feature.class_name or ""
+        impl = handler + "Entity"
+        name = p["entity_name"]
+        lines = [
+            "BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 1));",
+            impl + " entity = " + handler + ".ENTITY.spawn(helper.getLevel(), pos, EntitySpawnReason.COMMAND);",
+            "if (entity == null) {",
+            "    throw new AssertionError(\"Could not spawn entity " + name + "\");",
+            "}",
+            "ServerPlayer player = helper.makeMockServerPlayerInLevel();",
+            "InteractionResult result = entity.mobInteract(player, InteractionHand.MAIN_HAND);",
+            "if (!result.consumesAction()) {",
+            "    throw new AssertionError(\"Entity interaction did not run for " + name + ": \" + result);",
+            "}",
+        ]
+        body += _method("testEntityInteraction_" + name, lines)
+    if body:
+        imports.update([
+            "net.minecraft.core.BlockPos",
+            "net.minecraft.server.level.ServerPlayer",
+            "net.minecraft.world.InteractionHand",
+            "net.minecraft.world.InteractionResult",
+            "net.minecraft.world.entity.EntitySpawnReason",
+        ])
+    return body
+
+
+def _creative_tab_tests(ir: ModIR, imports: set[str]) -> list[str]:
+    body: list[str] = []
+    for feature in ir.creative_tabs():
+        p = feature.params
+        cls = feature.class_name or ""
+        tab_name = p["tab_name"]
+        ordered: list[str] = []
+        for ref in p.get("item_ids", []):
+            canonical = ref if ":" in ref else ir.mod_id + ":" + ref
+            if canonical not in ordered:
+                ordered.append(canonical)
+        for item in ir.items():
+            if item.params.get("creative_tab") == tab_name:
+                ref = ir.mod_id + ":" + item.params["item_name"]
+                if ref not in ordered:
+                    ordered.append(ref)
+        for block in ir.blocks():
+            if block.params.get("creative_tab") == tab_name:
+                ref = ir.mod_id + ":" + block.params["block_name"]
+                if ref not in ordered:
+                    ordered.append(ref)
+        lines = [
+            cls + ".TAB.buildContents(new CreativeModeTab.ItemDisplayParameters(helper.getLevel().enabledFeatures(), true, helper.getLevel().registryAccess()));",
+            "Collection<ItemStack> items = " + cls + ".TAB.getDisplayItems();",
+        ]
+        for i, ref in enumerate(ordered):
+            expr = java_item_expr(ir, ref)
+            lines += [
+                "boolean found" + str(i) + " = false;",
+                "for (ItemStack stack : items) {",
+                "    if (stack.getItem() == " + expr + ") {",
+                "        found" + str(i) + " = true;",
+                "        break;",
+                "    }",
+                "}",
+                "if (!found" + str(i) + ") {",
+                "    throw new AssertionError(\"Creative tab " + tab_name + " is missing " + ref + "\");",
+                "}",
+            ]
+        if not ordered:
+            lines.append("if (items == null) { throw new AssertionError(\"Creative tab " + tab_name + " has no item list\"); }")
+        body += _method("testCreativeTab_" + tab_name, lines)
+    if body:
+        imports.update([
+            "java.util.Collection",
+            "net.minecraft.world.item.CreativeModeTab",
+            "net.minecraft.world.item.ItemStack",
+        ])
+    return body
+
+
+def _tag_tests(ir: ModIR, imports: set[str]) -> list[str]:
+    body: list[str] = []
+    for feature in ir.tags():
+        p = feature.params
+        kind = p["kind"]
+        tag_name = p["tag_name"]
+        reg = "ITEM" if kind == "item" else "BLOCK"
+        type_name = "Item" if kind == "item" else "Block"
+        lines = [
+            "TagKey<" + type_name + "> tag = TagKey.create(Registries." + reg + ", Identifier.fromNamespaceAndPath(" + ir.initializer_class + ".MOD_ID, " + java_string(tag_name) + "));",
+        ]
+        for i, value in enumerate(p.get("resolved_values", [])):
+            if value.startswith("#"):
+                nested_ref = value[1:]
+                lines += [
+                    "Identifier nestedId" + str(i) + " = Identifier.parse(" + java_string(nested_ref) + ");",
+                    "TagKey<" + type_name + "> nested" + str(i) + " = TagKey.create(Registries." + reg + ", nestedId" + str(i) + ");",
+                    "boolean nestedHasAny" + str(i) + " = false;",
+                    "boolean nestedFound" + str(i) + " = false;",
+                    "for (Holder<" + type_name + "> outer : BuiltInRegistries." + reg + ".getTagOrEmpty(tag)) {",
+                    "    for (Holder<" + type_name + "> inner : BuiltInRegistries." + reg + ".getTagOrEmpty(nested" + str(i) + ")) {",
+                    "        nestedHasAny" + str(i) + " = true;",
+                    "        if (outer.value() == inner.value()) {",
+                    "            nestedFound" + str(i) + " = true;",
+                    "            break;",
+                    "        }",
+                    "    }",
+                    "    if (nestedFound" + str(i) + ") { break; }",
+                    "}",
+                    "if (!nestedHasAny" + str(i) + ") {",
+                    "    throw new AssertionError(\"Nested tag is empty: " + nested_ref + "\");",
+                    "}",
+                    "if (!nestedFound" + str(i) + ") {",
+                    "    throw new AssertionError(\"Tag " + tag_name + " does not include any entry of " + nested_ref + "\");",
+                    "}",
+                ]
+            else:
+                expr = java_item_expr(ir, value) if kind == "item" else _test_block_expr(ir, value)
+                helper = "itemTagHas" if kind == "item" else "blockTagHas"
+                lines += [
+                    "if (!" + helper + "(tag, " + expr + ")) {",
+                    "    throw new AssertionError(\"Tag " + tag_name + " is missing " + value + "\");",
+                    "}",
+                ]
+        body += _method("testTag_" + kind + "_" + tag_name, lines)
+    if body:
+        imports.update([
+            "net.minecraft.core.registries.Registries",
+            "net.minecraft.tags.TagKey",
+        ])
+        if ir.tags():
+            imports.add("net.minecraft.core.Holder")
+        kinds = {f.params["kind"] for f in ir.tags()}
+        if "item" in kinds:
+            imports.add("net.minecraft.world.item.Item")
+        if "block" in kinds:
+            imports.add("net.minecraft.world.level.block.Block")
+    return body
+
+
+def _tag_helpers(ir: ModIR) -> list[str]:
+    kinds = {f.params["kind"] for f in ir.tags()}
+    out: list[str] = []
+    if "item" in kinds:
+        out += [
+            "    private static boolean itemTagHas(TagKey<Item> key, Item item) {",
+            "        if (item == null) { return false; }",
+            "        for (Holder<Item> holder : BuiltInRegistries.ITEM.getTagOrEmpty(key)) {",
+            "            if (holder.value() == item) { return true; }",
+            "        }",
+            "        return false;",
+            "    }",
+            "",
+        ]
+    if "block" in kinds:
+        out += [
+            "    private static boolean blockTagHas(TagKey<Block> key, Block block) {",
+            "        if (block == null) { return false; }",
+            "        for (Holder<Block> holder : BuiltInRegistries.BLOCK.getTagOrEmpty(key)) {",
+            "            if (holder.value() == block) { return true; }",
+            "        }",
+            "        return false;",
+            "    }",
+            "",
+        ]
+    return out
+
+
+def _event_tests(ir: ModIR, imports: set[str]) -> list[str]:
+    body: list[str] = []
+    for feature in ir.events():
+        p = feature.params
+        cls = feature.class_name or ""
+        name = p["event_name"]
+        trigger = p["trigger"]
+        if trigger == "block_break":
+            imports.update([
+                "net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents",
+                "net.minecraft.core.BlockPos",
+                "net.minecraft.server.level.ServerPlayer",
+                "net.minecraft.world.level.block.Blocks",
+                "net.minecraft.world.level.block.state.BlockState",
+            ])
+            lines = [
+                "BlockPos localPos = new BlockPos(1, 1, 1);",
+                "BlockPos pos = helper.absolutePos(localPos);",
+                "helper.setBlock(localPos, Blocks.STONE);",
+                "ServerPlayer player = helper.makeMockServerPlayerInLevel();",
+                "BlockState state = helper.getLevel().getBlockState(pos);",
+                "int before = " + cls + ".getTriggerCount();",
+                "PlayerBlockBreakEvents.AFTER.invoker().afterBlockBreak(helper.getLevel(), player, pos, state, null);",
+                "if (" + cls + ".getTriggerCount() != before + 1) {",
+                "    throw new AssertionError(\"Block break event " + name + " did not run\");",
+                "}",
+            ]
+        else:
+            imports.update([
+                "net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents",
+                "net.minecraft.core.BlockPos",
+                "net.minecraft.world.entity.Entity",
+                "net.minecraft.world.entity.EntitySpawnReason",
+                "net.minecraft.world.entity.EntityType",
+                "net.minecraft.world.entity.LivingEntity",
+            ])
+            lines = [
+                "BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 1));",
+                "EntityType<?> pigType = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(\"minecraft:pig\"));",
+                "if (pigType == null) { throw new AssertionError(\"Missing vanilla pig entity type\"); }",
+                "Entity spawned = pigType.spawn(helper.getLevel(), pos, EntitySpawnReason.COMMAND);",
+                "if (!(spawned instanceof LivingEntity living)) { throw new AssertionError(\"Could not spawn pig for event test\"); }",
+                "int before = " + cls + ".getTriggerCount();",
+                "ServerLivingEntityEvents.AFTER_DEATH.invoker().afterDeath(living, helper.getLevel().damageSources().generic());",
+                "if (" + cls + ".getTriggerCount() != before + 1) {",
+                "    throw new AssertionError(\"Entity death event " + name + " did not run\");",
+                "}",
+            ]
+        body += _method("testEvent_" + name, lines)
+    return body
+
+
 def gen_gametests(ir: ModIR) -> str:
     """Generate the <Mod>GameTests class for the spec's features."""
     mod_id_expr = ir.initializer_class + ".MOD_ID"
@@ -567,6 +888,12 @@ def gen_gametests(ir: ModIR) -> str:
     body += recipe_body
     body += config_body
     body += command_body
+    body += _block_drop_tests(ir, imports)
+    body += _block_interaction_tests(ir, imports)
+    body += _entity_interaction_tests(ir, imports)
+    body += _creative_tab_tests(ir, imports)
+    body += _tag_tests(ir, imports)
+    body += _event_tests(ir, imports)
 
     helpers: list[str] = []
     if ir.recipes():
@@ -575,6 +902,24 @@ def gen_gametests(ir: ModIR) -> str:
             "net.minecraft.core.Holder",
             "net.minecraft.tags.TagKey",
         ])
+    if ir.blocks():
+        helpers += [
+            "    private static int countDrops(List<ItemStack> drops, Item item) {",
+            "        int total = 0;",
+            "        for (ItemStack stack : drops) {",
+            "            if (stack.getItem() == item) { total += stack.getCount(); }",
+            "        }",
+            "        return total;",
+            "    }",
+            "",
+        ]
+        imports.update([
+            "java.util.List",
+            "net.minecraft.world.item.Item",
+            "net.minecraft.world.item.ItemStack",
+        ])
+    if ir.tags():
+        helpers += _tag_helpers(ir)
     if ir.configs():
         helpers += _config_helpers(ir)
 
