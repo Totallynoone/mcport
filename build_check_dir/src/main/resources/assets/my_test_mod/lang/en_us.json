@@ -1,4 +1,4 @@
 {
-  "item.my_test_mod.test_item": "Test Mod Item",
-  "block.my_test_mod.test_block": "Test Mod Block"
+  "item.my_test_mod.test_item": "Test Item",
+  "block.my_test_mod.test_block": "Test Block"
 }

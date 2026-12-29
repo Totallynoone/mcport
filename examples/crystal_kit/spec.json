@@ -1,0 +1,18 @@
+{
+  "mod_id": "crystal_kit",
+  "mod_name": "Crystal Kit",
+  "version": "1.0.0",
+  "mc_version": "26.3",
+  "description": "Adds crystal items, blocks, a crafting recipe, a command, a config file, and a crystal sprite entity.",
+  "authors": [{"name": "MCPort AI"}],
+  "license": "MIT",
+  "maven_group": "com.example",
+  "features": [
+    {"name": "item", "class_name": "CrystalShardHandler", "item_name": "crystal_shard"},
+    {"name": "block", "class_name": "CrystalBlockHandler", "block_name": "crystal_block"},
+    {"name": "recipe", "class_name": "CrystalBlockRecipeHandler", "recipe_name": "crystal_block_from_shard", "result": "crystal_block", "ingredient": "crystal_shard"},
+    {"name": "command", "class_name": "CrystalCommandHandler", "command_name": "crystal"},
+    {"name": "config", "class_name": "CrystalConfigHandler"},
+    {"name": "entity", "class_name": "CrystalSpriteHandler", "entity_name": "crystal_sprite"}
+  ]
+}

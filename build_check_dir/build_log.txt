@@ -23,6 +23,15 @@ Fabric Loom: 1.20.2
 > Task :check UP-TO-DATE
 > Task :build
 
-BUILD SUCCESSFUL in 12s
+BUILD SUCCESSFUL in 16s
 5 actionable tasks: 5 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.4/userguide/configuration_cache_enabling.html
+Project generated at: build_check_dir
+Mod ID: my_test_mod
+Minecraft version: 26.3
+Features: 2
+Generated 16 file(s)
+Running: /data/user/0/ai.antigem/files/home/gradle-9.9.4/bin/gradle build --no-daemon
+JAR: build_check_dir/build/libs/my_test_mod-1.0.0.jar
+SHA-256: 0edda25da79e3702cb726619aac64988510b1270351507a664e489cc96546fa2
+BUILD SUCCESSFUL

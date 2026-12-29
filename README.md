@@ -25,6 +25,23 @@ The pipeline performs 8 stages in sequence to port a Fabric mod from Yarn 1.21.5
 
 The pipeline is designed for Fabric mods using Yarn community mappings. It is not a decompiler — it requires valid Java source code as input.
 
+## Native Mod Creation (No Porting)
+
+`tools/project_generator.py` creates a complete, buildable Fabric mod for Minecraft 26.3 directly from a JSON spec — no existing mod source or porting required.
+
+Supported feature types: `item`, `block`, `recipe`, `command`, `entity`, `config`. Unsupported requests (e.g. `gui`, client-only features) are rejected with a clear validation error instead of emitting broken stubs.
+
+```bash
+# Generate a project and build the JAR in one command
+python3 tools/project_generator.py examples/crystal_kit/spec.json examples/crystal_kit/project --build
+
+# Run it in a dedicated server (needs run/eula.txt with eula=true)
+cd examples/crystal_kit/project
+gradle runServer --no-daemon
+```
+
+`examples/crystal_kit/` is a fully automated demo mod exercising all six feature types, with its spec, generated source, build log, and server run log committed as evidence.
+
 ## Eight-Stage Pipeline
 
 ```
@@ -375,7 +392,11 @@ mcport/
 │   ├── mixinfix.py         # Mixin annotation fixer
 │   ├── mixinverify.py      # Mixin static verifier
 │   ├── portnext.py         # Pipeline orchestrator
+│   ├── project_generator.py # Native 26.3 mod creator (spec JSON → project → JAR)
 │   └── __pycache__/        # Python bytecode cache (gitignored)
+├── version_profiles/       # Supported Minecraft version profiles (26.3)
+├── examples/crystal_kit/   # Fully automated demo mod (spec, source, logs)
+├── build_check_dir/        # Verified item+block generator output + evidence
 ├── reports/                # Verification reports
 │   ├── trinkets/           # Trinkets-specific report data
 │   │   ├── port_summary.json

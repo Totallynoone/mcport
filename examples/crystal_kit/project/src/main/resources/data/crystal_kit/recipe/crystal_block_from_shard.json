@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "#"
+  ],
+  "key": {
+    "#": "crystal_kit:crystal_shard"
+  },
+  "result": {
+    "count": 1,
+    "id": "crystal_kit:crystal_block"
+  }
+}

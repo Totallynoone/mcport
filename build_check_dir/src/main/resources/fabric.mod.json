@@ -14,7 +14,7 @@
   "environment": "*",
   "entrypoints": {
     "main": [
-      "com.example.my_test_mod.my_test_mod_initializer"
+      "com.example.my_test_mod.MyTestModInitializer"
     ],
     "client": []
   },

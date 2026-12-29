@@ -1,0 +1,37 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.4/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Warning: Unable to set daemon's environment variables to match the client because: 
+  There is no native integration with this operating environment.
+  If the daemon was started with a significantly different environment from the client, and your build 
+  relies on environment variables, you may experience unexpected behavior.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Fabric Loom: 1.20.2
+
+> Task :compileJava
+> Task :processResources
+> Task :classes
+> Task :processIncludeJars
+> Task :jar
+> Task :sourcesJar
+> Task :assemble
+> Task :compileTestJava NO-SOURCE
+> Task :processTestResources NO-SOURCE
+> Task :testClasses UP-TO-DATE
+> Task :test NO-SOURCE
+> Task :validateAccessWidener NO-SOURCE
+> Task :check UP-TO-DATE
+> Task :build
+
+BUILD SUCCESSFUL in 16s
+5 actionable tasks: 5 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.4/userguide/configuration_cache_enabling.html
+Project generated at: examples/crystal_kit/project
+Mod ID: crystal_kit
+Minecraft version: 26.3
+Features: 6
+Generated 22 file(s)
+Running: /data/user/0/ai.antigem/files/home/gradle-9.9.4/bin/gradle build --no-daemon
+JAR: examples/crystal_kit/project/build/libs/crystal_kit-1.0.0.jar
+SHA-256: 4ec8751ed788d88e6204cecbb4494d11d2c981e87fa3f8bec62047a49a9722b6
+BUILD SUCCESSFUL
