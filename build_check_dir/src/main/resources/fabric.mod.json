@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "my_test_mod",
+  "version": "1.0.0",
+  "name": "Test Mod",
+  "description": "A test mod for MCPort",
+  "authors": [
+    {
+      "name": "Test"
+    }
+  ],
+  "contact": {},
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.example.my_test_mod.my_test_mod_initializer"
+    ],
+    "client": []
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "fabric-api": "*",
+    "minecraft": "~26.3"
+  }
+}

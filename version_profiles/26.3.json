@@ -1,0 +1,93 @@
+{
+  "version": "26.3",
+  "minecraft_version": "26.3",
+  "java_version": 25,
+  "java_release": "25",
+  "fabric_loader": "0.20.1",
+  "fabric_api": "0.170.0+26.3",
+  "loom_plugin": "1.20.2",
+  "mappings": "yarn:1.21.5+build.1:v2",
+  "source_version": "1.21.5",
+  "target_namespace": "mojang",
+  "description": "Minecraft 26.3, Java 25, Fabric Loader 0.20.1, Fabric API 0.170.0+26.3",
+  "api_artifacts": {
+    "minecraft": "com.mojang:minecraft:26.3",
+    "fabric_loader": "net.fabricmc:fabric-loader:0.20.1",
+    "fabric_api": "net.fabricmc.fabric-api:fabric-api:0.170.0+26.3"
+  },
+  "mapping_sources": {
+    "yarn_to_mojang": "database/mappings/yarn_to_mojang_1.21.5.json",
+    "yarn_to_mojang_members": "database/mappings/yarn_to_mojang_members_1.21.5.json",
+    "mcindex": "database/mcindex_26.3.json",
+    "port_ledger": "database/port_ledger.json",
+    "classlist": "database/classlist.txt",
+    "classlist_full": "database/classlist_full.txt"
+  },
+  "verified_apis": {
+    "block": {
+      "exists": true,
+      "since": "1.20",
+      "namespace": "net.minecraft.world.level.block",
+      "key_methods": ["asBlock", "setRegistryName", "hardnessAndResistance"],
+      "provenance": "mcindex_26.3.json + yarn mappings"
+    },
+    "item": {
+      "exists": true,
+      "since": "1.20",
+      "namespace": "net.minecraft.world.item",
+      "key_methods": ["asItem", "setRegistryName"],
+      "provenance": "mcindex_26.3.json + yarn mappings"
+    },
+    "mod_init": {
+      "exists": true,
+      "since": "1.20",
+      "namespace": "net.fabricmc.api.ModInitializer",
+      "key_methods": ["onInitialize"],
+      "provenance": "Fabric API documentation + yarn mappings"
+    },
+    "registry": {
+      "exists": true,
+      "since": "1.20",
+      "namespace": "net.minecraft.registry",
+      "key_methods": ["register"],
+      "provenance": "mcindex_26.3.json + yarn mappings"
+    },
+    "render_type_blit": {
+      "exists": false,
+      "since": "removed",
+      "note": "RenderType.blit() was removed in MC 26.3; replaced by RenderPipelines/BufferBuilder approach",
+      "provenance": "Experiment: Baspig-Utils port (render blit errors: 10 residual)"
+    },
+    "gui_screen": {
+      "exists": false,
+      "since": "removed",
+      "note": "net.minecraft.client.gui.screen packages removed/renamed in MC 26.3",
+      "provenance": "Experiment: fabric-example-mod (mixin INVALID); ClientInfo API changes"
+    },
+    "fabric_tag_provider": {
+      "exists": true,
+      "since": "changed",
+      "namespace": "net.fabricmc.fabric.api.tag.provider",
+      "note": "Package moved from v1 to v2; member remaps in port_ledger.json",
+      "provenance": "port_ledger.json member_renames + experiment: Baspig-Utils (8 residual errors)"
+    }
+  },
+  "known_api_gaps": [
+    "RenderType.blit() — removed, requires RenderPipelines/BufferBuilder",
+    "GuiGraphics / old GuiScreen API — removed/renamed",
+    "DownloadingTerrainScreen — removed",
+    "ItemStack.getStackInHand()/setStackInHand() — deprecated/removed",
+    "RegistryKey.of() semantics — changed between 1.21.5 and 26.3"
+  ],
+  "repair_history": {
+    "baspig_utils_0.1.3": {
+      "initial_errors": 840,
+      "final_errors": 698,
+      "error_reduction": 142,
+      "auto_fixes": 52,
+      "rounds": 5,
+      "root_cause_primary": "28 missing external dependencies (Jackson/minidev)",
+      "root_cause_secondary": "Genuine API changes: RenderType.blit, Registry, GUI screens, access qualifiers"
+    }
+  }
+}

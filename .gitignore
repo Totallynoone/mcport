@@ -35,3 +35,8 @@ Linux/*
 
 # Mixinverify cache
 cache/javap_26.3/
+
+# Generated check project: build artifacts/caches/world data are not source (evidence = build_log.txt, runserver_log.txt, src/)
+/build_check_dir/.gradle/
+/build_check_dir/build/
+/build_check_dir/run/
