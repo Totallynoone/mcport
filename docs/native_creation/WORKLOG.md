@@ -202,3 +202,21 @@ Verification results (Java 25.0.5.1+2, Gradle 9.9.4, Minecraft 26.3):
 - Crystal Kit corpus (`--only crystal_kit`): gradle_build PASS, runGameTest PASS, dedicated_server PASS, jar_resources PASS.
 - Showcase corpus (`--only showcase`): gradle_build PASS, runGameTest PASS, dedicated_server PASS, jar_resources PASS.
 - A project with a deliberate Java error produced `gradle_build FAIL` with the error extracted as `src/main/java/...:27: cannot find symbol`.
+
+## Merge with main and Relics of the Deep (2026-12-29)
+
+The branch merged `origin/master` without changing `master`. The stronger parts of both lines were kept:
+
+- Kept the branch safe assembly (`--overwrite` really replaces files; user edits are kept), deep GameTests, `--dry-run`, dedicated-server smoke test, Gradle wrapper, `event` feature and compiler-error extraction.
+- Took main's JAR checks for compiled classes, `fabric.mod.json` id/main entrypoint, SHA-256 in reports and GameTest log marker parsing. `verify` now refuses to mark GameTests PASS without the completion and pass markers.
+- Took main's extra example specs (`amber_kit`, `dungeonmod`, `toolmod`, `world_mod`).
+- Added real tool GameTests: max stack size, max damage, tool component, attack damage and attack speed from the item attribute modifiers.
+- `python3 tests/test_generation.py`: 41 passed, 0 failed.
+
+Relics of the Deep (`examples/relicsdeep/spec.json`, mod id `relicsdeep`) was generated with the CLI into `~/projects/mcport/generated/relicsdeep`:
+
+- Real Gradle build: BUILD SUCCESSFUL.
+- GameTests: 35 required tests passed, including recipe match/result tests, block drops, interaction, creative tab, tags, command execution and sword/pickaxe stat tests.
+- `cli verify`: 4/4 PASS (gradle_build, runGameTest, dedicated_server, jar_resources).
+- Clean Fabric 26.3 dedicated server with the built JAR and Fabric API 0.170.0+26.3: mod loaded, server started, all six items and three blocks were available, block loot dropped the expected items, and the server stopped cleanly.
+- Unsupported in the generator and reported, not faked: custom armor (`armor` is rejected) and natural ore world generation (`worldgen`/`ore` are rejected).

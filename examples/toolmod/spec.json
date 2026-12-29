@@ -1,0 +1,22 @@
+{
+  "schema_version": 2,
+  "mod_id": "toolmod",
+  "mod_name": "Tool Mod",
+  "version": "1.0.0",
+  "mc_version": "26.3",
+  "description": "Adds custom tools, an ore block, a recipe, a command, a config and a sprite entity",
+  "authors": [{"name": "MCPort AI"}],
+  "license": "MIT",
+  "maven_group": "com.example",
+  "features": [
+    {"name": "item", "class_name": "ToolItemHandler", "item_name": "diamond_axe", "stack_size": 1, "durability": 3000, "tool": {"kind": "axe", "material": "diamond"}, "rarity": "uncommon"},
+    {"name": "item", "class_name": "ToolIngotHandler", "item_name": "tool_ingot", "stack_size": 64, "rarity": "uncommon", "creative_tab": "ingredients"},
+    {"name": "item", "class_name": "ToolShardHandler", "item_name": "crystal_shard", "stack_size": 64, "fire_resistant": true, "creative_tab": "ingredients"},
+    {"name": "block", "class_name": "ToolBlockHandler", "block_name": "tool_ore", "hardness": 5.0, "resistance": 1000.0, "sound": "stone", "creative_tab": "building_blocks"},
+    {"name": "recipe", "class_name": "ToolRecipeHandler", "recipe_name": "tool_ingot_from_shard", "type": "shaped", "pattern": [" S ", " S ", "ISI"], "key": {"S": "crystal_shard", "I": "minecraft:iron_ingot"}, "result": "tool_ingot", "count": 1, "group": "tools"},
+    {"name": "command", "class_name": "ToolCommandHandler", "command_name": "enchanttool", "permission": "admin", "actions": [{"type": "message", "text": "Enchanting tool"}], "subcommands": [{"name": "setlevel", "description": "Set enchant level", "actions": [{"type": "config_reload"}]}, {"name": "unset", "description": "Remove enchant", "actions": [{"type": "message", "text": "Enchant removed"}]}]},
+    {"name": "config", "class_name": "ToolConfigHandler", "settings": [{"key": "max_tool_level", "type": "int", "default": 5, "min": 1, "max": 10, "description": "Maximum enchant level"}, {"key": "tool_durability_modifier", "type": "float", "default": 1.0, "description": "Durability modifier per level"}]},
+    {"name": "creative_tab", "class_name": "ToolTabHandler", "tab_name": "tools_and_utilities", "display_name": "Tools & Utilities", "icon": "diamond_axe", "items": ["diamond_axe", "tool_ingot"]},
+    {"name": "entity", "class_name": "EntityHandler", "entity_name": "tool_sprite", "category": "creature", "display_name": "Tool Sprite", "width": 0.6, "height": 1.8, "health": 20.0, "speed": 0.25, "attack_damage": 2.0, "follow_range": 16.0, "armor": 0.0, "spawn_egg": true, "natural_spawn": false, "ai": "passive"}
+  ]
+}

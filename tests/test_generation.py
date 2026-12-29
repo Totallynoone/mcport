@@ -29,6 +29,7 @@ from tools.native_creation.assembly import ProjectAssembly, Manifest
 from tools.native_creation.verify import (
     Verifier,
     check_jar_resources,
+    parse_gametest_log,
     parse_java_errors,
     resolve_gradle,
 )
@@ -807,6 +808,11 @@ def test_gametest_gameplay_coverage():
         "TAB.buildContents(",
         "getTagOrEmpty(tag)",
         "countDrops(",
+        "testTool_ruby_sword",
+        "stack.getMaxDamage()",
+        "DataComponents.TOOL",
+        "Attributes.ATTACK_DAMAGE",
+        "Attributes.ATTACK_SPEED",
     ):
         assert needle in tests, "missing gameplay test code: " + needle
     block_java = generated_text(sources, "RubyBlockBlock.java")
@@ -941,6 +947,78 @@ def test_verifier_server_smoke_check():
         shutil.rmtree(tmp)
 
 
+def test_parse_gametest_log():
+    tmp = temp_dir()
+    try:
+        ok_log = tmp / "ok.log"
+        ok_log.write_text(
+            "===== 12 GAME TESTS COMPLETE IN 3.2s =====\nAll 12 required tests passed\n",
+            encoding="utf-8",
+        )
+        info = parse_gametest_log(ok_log)
+        assert info["success"] is True, info
+        assert info["total"] == 12 and info["passed"] == 12 and info["failed"] == 0, info
+
+        bad_log = tmp / "bad.log"
+        bad_log.write_text(
+            "===== 12 GAME TESTS COMPLETE IN 3.2s =====\n2 required tests failed\nAll 10 required tests passed\n",
+            encoding="utf-8",
+        )
+        info = parse_gametest_log(bad_log)
+        assert info["success"] is False, info
+        assert info["failed"] == 2, info
+
+        incomplete = tmp / "incomplete.log"
+        incomplete.write_text("All 12 required tests passed\n", encoding="utf-8")
+        assert parse_gametest_log(incomplete)["success"] is False
+        assert parse_gametest_log(tmp / "missing.log")["success"] is False
+    finally:
+        shutil.rmtree(tmp)
+
+
+def test_verifier_jar_classes_and_metadata():
+    tmp = temp_dir()
+    try:
+        project = tmp / "mod"
+        (project / "src/main/resources").mkdir(parents=True)
+        (project / "src/main/java/com/example/demo").mkdir(parents=True)
+        (project / "src/main/resources/fabric.mod.json").write_text(
+            json.dumps({"id": "demo", "entrypoints": {"main": ["com.example.demo.DemoInitializer"]}}),
+            encoding="utf-8",
+        )
+        (project / "src/main/java/com/example/demo/DemoInitializer.java").write_text(
+            "package com.example.demo; public class DemoInitializer {}\n", encoding="utf-8"
+        )
+        libs = project / "build/libs"
+        libs.mkdir(parents=True)
+        jar = libs / "demo-1.0.0.jar"
+        make_zip(jar, {
+            "fabric.mod.json": (project / "src/main/resources/fabric.mod.json").read_bytes(),
+            "com/example/demo/DemoInitializer.class": b"\xca\xfe\xba\xbe",
+        })
+
+        verifier = Verifier(project, tmp / "report", gradle_path=tmp / "missing")
+        expected = verifier._expected_jar_entries()
+        assert "fabric.mod.json" in expected, expected
+        assert "com/example/demo/DemoInitializer.class" in expected, expected
+        assert verifier._jar_metadata_problems(jar) == []
+        verifier.verify_jar_resources()
+        result = verifier.report.results[-1]
+        assert result.name == "jar_resources"
+        assert result.status == "PASS", result.details
+        assert result.sha256 and len(result.sha256) == 64, result.sha256
+
+        # A JAR without the compiled class or main entrypoint must fail.
+        bad = libs / "bad-1.0.0.jar"
+        make_zip(bad, {"fabric.mod.json": json.dumps({"id": "demo"}).encode("utf-8")})
+        verifier2 = Verifier(project, tmp / "report2", gradle_path=tmp / "missing")
+        assert verifier2._jar_metadata_problems(bad), "missing main entrypoint/classes must fail"
+        code, details = check_jar_resources(bad, expected)
+        assert code == 1 and "DemoInitializer.class" in details, details
+    finally:
+        shutil.rmtree(tmp)
+
+
 def test_corpus_examples_valid():
     from tools.native_creation.corpus import example_specs
     specs = example_specs()
@@ -1000,6 +1078,8 @@ TESTS = [
     test_gradle_wrapper_toolchain_and_readme,
     test_safe_update_dry_run_and_kept_user_edits,
     test_parse_java_errors,
+    test_parse_gametest_log,
+    test_verifier_jar_classes_and_metadata,
     test_verifier_server_smoke_check,
     test_corpus_examples_valid,
     test_no_hardcoded_device_paths,

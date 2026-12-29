@@ -45,7 +45,7 @@ python3 -m tools.native_creation.cli build /tmp/crystal_kit
 python3 -m tools.native_creation.cli report native_creation_report
 ```
 
-Set `"verification": {"gametest": false}` in a v2 spec to omit the GameTest class and entrypoint, or `"server": false` to skip the dedicated server smoke test. Generated GameTests check registry presence, block drops, block and entity interactions, creative tab contents, tags, event handlers, recipes, config load/save/reload and command execution. Generated projects include a Gradle 9.9.4 wrapper and a Java 25 toolchain block, plus a README that lists features, actions, config and commands. `verify` runs `gradle build`, GameTests, a dedicated server start with generated commands, and JAR resource checks, and records Java compiler errors in the report. `generate --dry-run` shows added, changed, removed and conflicting files. A normal generate updates unmodified generated files and keeps user edits unless `--overwrite` is given.
+Set `"verification": {"gametest": false}` in a v2 spec to omit the GameTest class and entrypoint, or `"server": false` to skip the dedicated server smoke test. Generated GameTests check registry presence, block drops, block and entity interactions, creative tab contents, tags, event handlers, recipes, config load/save/reload, command execution and tool equipment stats (max stack, durability, tool component, attack damage and attack speed). Generated projects include a Gradle 9.9.4 wrapper and a Java 25 toolchain block, plus a README that lists features, actions, config and commands. `verify` runs `gradle build`, GameTests, a dedicated server start with generated commands, and JAR resource checks, and records Java compiler errors in the report. `generate --dry-run` shows added, changed, removed and conflicting files. A normal generate updates unmodified generated files and keeps user edits unless `--overwrite` is given.
 
 Run every example mod through a real build, GameTests and the server check:
 
@@ -53,7 +53,7 @@ Run every example mod through a real build, GameTests and the server check:
 python3 -m tools.native_creation.corpus --work-dir /tmp/nc_corpus
 ```
 
-The same checks run in `.github/workflows/native-creation.yml`. Both examples (`crystal_kit` and `showcase`) were verified on Java 25, Gradle 9.9.4 and Minecraft 26.3.
+The same checks run in `.github/workflows/native-creation.yml`. Example specs include `crystal_kit`, `showcase`, `amber_kit`, `dungeonmod`, `toolmod`, `world_mod` and `relicsdeep` (Relics of the Deep). The Native Creation pipeline was verified on Java 25, Gradle 9.9.4 and Minecraft 26.3.
 
 Tests: `python3 tests/test_generation.py`.
 

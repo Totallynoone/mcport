@@ -7,6 +7,7 @@ A check never reports PASS unless it actually ran and succeeded.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -160,6 +161,54 @@ def run_gradle_build(
         return "", str(e), -2
 
 
+def parse_gametest_log(log_path: Path) -> dict[str, Any]:
+    """Parse a GameTest log for the completion and pass markers.
+
+    Returns complete, total, passed, failed, success and a short summary.
+    A missing marker is never treated as success.
+    """
+    info: dict[str, Any] = {
+        "complete": False,
+        "total": 0,
+        "passed": 0,
+        "failed": 0,
+        "success": False,
+        "summary": "GameTest log not found",
+    }
+    if not log_path.is_file():
+        return info
+    text = log_path.read_text(encoding="utf-8", errors="replace")
+    complete_m = None
+    passed_m = None
+    for line in text.splitlines():
+        m = re.search(r"=\s*(\d+)\s+GAME TESTS COMPLETE IN", line)
+        if m:
+            complete_m = int(m.group(1))
+            info["complete"] = True
+        m2 = re.search(r"All (\d+) required tests passed", line)
+        if m2:
+            passed_m = int(m2.group(1))
+        m3 = re.search(r"(\d+) required tests failed", line)
+        if m3:
+            info["failed"] = int(m3.group(1))
+    if complete_m is not None:
+        info["total"] = complete_m
+    if passed_m is not None:
+        info["passed"] = passed_m
+    info["success"] = (
+        info["complete"]
+        and info["failed"] == 0
+        and passed_m is not None
+        and complete_m == passed_m
+        and complete_m > 0
+    )
+    info["summary"] = (
+        f"total={info['total']} passed={info['passed']} "
+        f"failed={info['failed']} complete={info['complete']}"
+    )
+    return info
+
+
 def run_gametests(
     mod_dir: Path,
     gradle_path: Path,
@@ -203,6 +252,9 @@ def check_jar_resources(
     try:
         with zipfile.ZipFile(jar_path) as z:
             names = set(z.namelist())
+            bad = z.testzip()
+            if bad is not None:
+                return 1, "Corrupt ZIP entry: " + bad
     except (zipfile.BadZipFile, OSError) as e:
         return 1, str(e)
 
@@ -331,7 +383,35 @@ class Verifier:
                 for path in sorted(root.rglob("*")):
                     if path.is_file():
                         expected.append(path.relative_to(resources).as_posix())
+        # Every generated Java source must have a compiled class in the JAR.
+        java_root = self.mod_dir / "src" / "main" / "java"
+        if java_root.is_dir():
+            for path in sorted(java_root.rglob("*.java")):
+                expected.append(path.relative_to(java_root).with_suffix(".class").as_posix())
         return expected
+
+    def _jar_metadata_problems(self, jar_path: Path) -> list[str]:
+        """Check the mod id, main entrypoint and compiled classes in the JAR."""
+        problems: list[str] = []
+        try:
+            with zipfile.ZipFile(jar_path) as z:
+                names = set(z.namelist())
+                if "fabric.mod.json" not in names:
+                    return ["JAR has no fabric.mod.json"]
+                try:
+                    mod_json = json.loads(z.read("fabric.mod.json").decode("utf-8"))
+                except (UnicodeDecodeError, json.JSONDecodeError) as e:
+                    return [f"fabric.mod.json is not valid JSON: {e}"]
+        except (zipfile.BadZipFile, OSError) as e:
+            return [str(e)]
+        if not isinstance(mod_json, dict) or not mod_json.get("id"):
+            problems.append("fabric.mod.json has no mod id")
+        entrypoints = mod_json.get("entrypoints") if isinstance(mod_json, dict) else None
+        if not isinstance(entrypoints, dict) or not entrypoints.get("main"):
+            problems.append("fabric.mod.json has no main entrypoint")
+        if not any(name.endswith(".class") for name in names):
+            problems.append("JAR contains no compiled classes")
+        return problems
 
     def _find_built_jar(self) -> Optional[Path]:
         libs = self.mod_dir / "build" / "libs"
@@ -420,16 +500,31 @@ class Verifier:
 
         stdout, stderr, exit_code = run_gametests(self.mod_dir, self.gradle_path)
         details = f"exit_code={exit_code}"
+        log_path: Optional[Path] = None
+        for candidate in (
+            self.mod_dir / "build/run/gameTest/logs/latest.log",
+            self.mod_dir / "build/run/gametest/logs/latest.log",
+            self.mod_dir / "run/logs/latest.log",
+        ):
+            if candidate.is_file():
+                log_path = candidate
+                break
+        log_info = parse_gametest_log(log_path) if log_path is not None else {
+            "complete": False, "total": 0, "passed": 0, "failed": 0,
+            "success": False, "summary": "GameTest log not found",
+        }
+        details += ("\nGameTest log: " + str(log_path)) if log_path else "\nGameTest log not found"
+        details += "\n" + str(log_info.get("summary", ""))
+        if log_info.get("failed"):
+            details += "\nFailed required tests: " + str(log_info["failed"])
         if stdout:
             details += f"\nstdout: {stdout[-2000:]}"
         if stderr:
             details += f"\nstderr: {stderr[-2000:]}"
 
-        if exit_code == -2:
+        if exit_code == -2 or exit_code == -1:
             status = "BLOCKED"
-        elif exit_code == -1:
-            status = "BLOCKED"
-        elif exit_code == 0:
+        elif exit_code == 0 and log_info.get("success"):
             status = "PASS"
         else:
             status = "FAIL"
@@ -438,6 +533,7 @@ class Verifier:
             status=status,
             details=details,
             exit_code=exit_code,
+            log_path=log_path,
         ))
 
     def _read_project_metadata(self) -> dict[str, Any]:
@@ -514,12 +610,21 @@ class Verifier:
             ))
             return
         exit_code, details = check_jar_resources(build_jar, self._expected_jar_entries())
+        metadata_problems = self._jar_metadata_problems(build_jar)
+        if metadata_problems:
+            exit_code = 1
+            details += "; " + "; ".join(metadata_problems)
+        try:
+            sha = hashlib.sha256(build_jar.read_bytes()).hexdigest()
+        except OSError:
+            sha = None
         self.report.add(VerificationResult(
             name="jar_resources",
             status="PASS" if exit_code == 0 else "FAIL",
             details=details,
             exit_code=exit_code,
             jar_path=build_jar,
+            sha256=sha,
         ))
 
     def run_all(self, run_game_tests: bool = True, run_server: bool = True) -> VerificationReport:

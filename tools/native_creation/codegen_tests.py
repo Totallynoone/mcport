@@ -22,7 +22,7 @@ from typing import Any
 
 from .ir import FeatureIR, ModIR
 from .javahelpers import java_item_expr, mod_pascal, sanitize_ident
-from .util import java_string
+from .util import java_float, java_string
 
 COOKING_RECIPE_TYPES = {
     "smelting": ("SMELTING", "SmeltingRecipe"),
@@ -48,6 +48,74 @@ def _registry_test(registry: str, kind_label: str, resource_id: str, method: str
         "    throw new AssertionError(\"Missing " + kind_label + ": \" + id);",
         "}",
     ])
+
+
+TOOL_MATERIAL_DAMAGE_BONUS = {
+    "wood": 0.0,
+    "stone": 1.0,
+    "copper": 1.0,
+    "iron": 2.0,
+    "diamond": 3.0,
+    "gold": 0.0,
+    "netherite": 4.0,
+}
+
+
+def _tool_tests(ir: ModIR, imports: set[str]) -> list[str]:
+    """GameTests for real tool items: stack size, durability, modifiers and components."""
+    body: list[str] = []
+    mod_id_expr = ir.initializer_class + ".MOD_ID"
+    for feature in ir.items():
+        tool = feature.params.get("tool")
+        if not tool:
+            continue
+        p = feature.params
+        name = p["item_name"]
+        expected_damage = tool["attack_damage"] + TOOL_MATERIAL_DAMAGE_BONUS[tool["material"]]
+        expected_speed = tool["attack_speed"]
+        lines = [
+            "Identifier id = Identifier.fromNamespaceAndPath(" + mod_id_expr + ", " + java_string(name) + ");",
+            "Item item = BuiltInRegistries.ITEM.getValue(id);",
+            "if (item == null) {",
+            "    throw new AssertionError(\"Missing tool item: \" + id);",
+            "}",
+            "ItemStack stack = new ItemStack(item);",
+            "if (!stack.isDamageableItem()) {",
+            "    throw new AssertionError(\"Tool must be damageable: \" + id);",
+            "}",
+            "if (stack.getMaxStackSize() != 1) {",
+            "    throw new AssertionError(\"Tool max stack size must be 1: \" + id);",
+            "}",
+            "if (stack.getMaxDamage() != " + str(p["durability"]) + ") {",
+            "    throw new AssertionError(\"Unexpected tool durability for \" + id + \": \" + stack.getMaxDamage());",
+            "}",
+            "if (stack.get(DataComponents.TOOL) == null) {",
+            "    throw new AssertionError(\"Missing tool component: \" + id);",
+            "}",
+            "ItemAttributeModifiers mods = stack.get(DataComponents.ATTRIBUTE_MODIFIERS);",
+            "if (mods == null) {",
+            "    throw new AssertionError(\"Missing attribute modifiers: \" + id);",
+            "}",
+            "double damage = mods.compute(Attributes.ATTACK_DAMAGE, 0.0, EquipmentSlot.MAINHAND);",
+            "double speed = mods.compute(Attributes.ATTACK_SPEED, 0.0, EquipmentSlot.MAINHAND);",
+            "if (Math.abs(damage - (" + java_float(expected_damage) + ")) > 0.001) {",
+            "    throw new AssertionError(\"Unexpected attack damage for \" + id + \": \" + damage);",
+            "}",
+            "if (Math.abs(speed - (" + java_float(expected_speed) + ")) > 0.001) {",
+            "    throw new AssertionError(\"Unexpected attack speed for \" + id + \": \" + speed);",
+            "}",
+        ]
+        body += _method("testTool_" + name, lines)
+    if body:
+        imports.update([
+            "net.minecraft.core.component.DataComponents",
+            "net.minecraft.world.entity.EquipmentSlot",
+            "net.minecraft.world.entity.ai.attributes.Attributes",
+            "net.minecraft.world.item.Item",
+            "net.minecraft.world.item.ItemStack",
+            "net.minecraft.world.item.component.ItemAttributeModifiers",
+        ])
+    return body
 
 
 def _recipe_ref_items(refs: list[str]) -> list[str]:
@@ -881,6 +949,7 @@ def gen_gametests(ir: ModIR) -> str:
     for feature in ir.entities():
         name = feature.params["entity_name"]
         body += _registry_test("ENTITY_TYPE", "entity type", name, "testEntity_" + name, mod_id_expr)
+    body += _tool_tests(ir, imports)
 
     recipe_body = _recipe_tests(ir, imports)
     config_body = _config_tests(ir, imports)
