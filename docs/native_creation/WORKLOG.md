@@ -98,3 +98,85 @@ Status: complete.
 - All modules compile and basic functionality verified
 
 Status: complete.
+
+## Follow-up fixes after the independent audit (2026-12-29)
+
+The earlier steps above were not reproduced in the audit environment: it had no Java,
+Gradle, Minecraft JARs or dependency JARs. The audit also found that the code on disk
+contradicted several claims above (18 tests with one failure, invalid generated
+GameTests, no asset call, hard-coded device paths). The following fixes were made:
+
+- `generate_sources()` now merges `build_assets(ir)` so textures, models, lang,
+  recipes, loot tables and tags are emitted by the CLI.
+- Generated Java fixes: `Rarity` is always imported for items; the client initializer
+  imports its entity handler; entity renderers import the mod initializer.
+- `codegen_tests.py` now emits one small registry-presence test per item, block item,
+  block and entity. The class is valid Java by inspection only; it has not been compiled
+  or run here. `verification.gametest: false` omits the class and its entrypoint.
+- `assembly.py`: correct stale cleanup (only previously generated, unmodified files are
+  removed), rollback restores overwritten content, and collisions use project-relative paths.
+- `verify.py`: no hard-coded paths; Gradle comes from `--gradle`, `./gradlew`, or PATH;
+  missing Gradle reports BLOCKED; the built JAR is found in `build/libs` and must be a
+  non-empty ZIP with `fabric.mod.json` and every generated resource.
+- `cli.py`: passes `--base-dir` to `parse_spec`; adds the `report` subcommand; build and
+  verify return a non-zero exit code on FAIL.
+- `tests/test_generation.py`: rewritten as 29 real checks (no device paths, no tests that
+  pass without assertions). All 29 pass: `python3 tests/test_generation.py`.
+
+Remaining limit: no Java compiler was available, so generated Java and GameTests are
+still UNVERIFIED until a real `gradle build` and `gradle runGameTest` pass.
+
+## Real build and GameTest run (2026-12-29)
+
+Temurin JDK 25.0.5.1+2 and Gradle 9.9.4 were installed in `/tmp` (outside the repo).
+Environment: Java 25, 2 CPUs, 4 GB RAM, `GRADLE_USER_HOME=/tmp/gradle-home`.
+
+Results:
+
+- Crystal Kit v1 spec (32 files): `gradle build` BUILD SUCCESSFUL; `gradle runGameTest
+  -PnativeCreationGameTests=true` reported "All 5 required tests passed"; JAR has 50
+  entries and all 15 generated resources. `python3 -m tools.native_creation.cli verify`
+  reported gradle_build PASS, runGameTest PASS, jar_resources PASS (exit 0).
+- v2 rich spec (84 files; 25 features after `tool_set` expansion, covering all item,
+  block, entity, command, config, recipe, tag and creative_tab options): `gradle build`
+  BUILD SUCCESSFUL; "All 16 required tests passed" (15 mod tests + 1 builtin).
+- `python3 tests/test_generation.py`: 31 passed, 0 failed.
+
+Compile errors found and fixed:
+
+1. Block interaction, entity interaction and command classes did not import
+   `net.minecraft.world.effect.MobEffects` when they used an `effect` action.
+   Command classes also lacked `net.minecraft.world.entity.LivingEntity` for entity
+   targets. Added these imports in `codegen.py`.
+2. `verify.py` ran `gradle build -x runGameTest`. That task only exists when the
+   GameTest property is set, so the build check failed with "Task not found". It now
+   runs plain `gradle build`.
+
+No compile errors remained in the tested paths. GameTests check registry presence only;
+gameplay paths such as events, commands and config file input/output are not exercised.
+
+## GameTests for recipes, config and commands (2026-12-29)
+
+`tools/native_creation/codegen_tests.py` now generates more than registry tests:
+
+- Recipe tests: look up each recipe by key, build an input from its pattern or
+  ingredients, match it with the recipe manager, and check the result item and count.
+- Config tests: one per setting. Each test snapshots the config file, loads the config,
+  sets a new valid value, checks the field and saved file, reloads to check the value
+  persists, tries invalid values (and out-of-range integers), and restores the file.
+- Command tests: one per command node with actions. Each test runs the command from a
+  server source with full permissions, using a mock player for player arguments and a
+  spawned pig for entity selectors.
+
+Real run on Java 25.0.5.1+2 and Gradle 9.9.4:
+
+- Crystal Kit v1 (32 files): `gradle build` BUILD SUCCESSFUL; `gradle runGameTest
+  -PnativeCreationGameTests=true` reported "All 8 required tests passed" (7 mod tests
+  plus 1 builtin).
+- v2 rich spec (84 files): `gradle build` BUILD SUCCESSFUL; "All 34 required tests
+  passed" (33 mod tests plus 1 builtin).
+- `python3 tests/test_generation.py`: 32 passed, 0 failed.
+
+Compile error found and fixed: generated tests used `EntityType.PIG`, which does not
+exist in Minecraft 26.3. The test now spawns a pig by looking up `minecraft:pig` in
+`BuiltInRegistries.ENTITY_TYPE`.

@@ -27,20 +27,29 @@ The pipeline is designed for Fabric mods using Yarn community mappings. It is no
 
 ## Native Mod Creation (No Porting)
 
-`tools/project_generator.py` creates a complete, buildable Fabric mod for Minecraft 26.3 directly from a JSON spec — no existing mod source or porting required.
+The current generator is the `tools/native_creation/` package (schema v2). It turns a JSON spec into a Minecraft 26.3 Fabric mod project: Java sources, Gradle build files, `fabric.mod.json`, textures, models, lang files, recipes, loot tables and tags.
 
-Supported feature types: `item`, `block`, `recipe`, `command`, `entity`, `config`. Unsupported requests (e.g. `gui`, client-only features) are rejected with a clear validation error instead of emitting broken stubs.
+Supported feature types: `item`, `block`, `recipe`, `command`, `entity`, `config`, `creative_tab`, `tool_set`, `tag`. Unsupported requests (e.g. `gui`, client-only features) are rejected with a clear validation error instead of emitting broken stubs.
 
 ```bash
-# Generate a project and build the JAR in one command
-python3 tools/project_generator.py examples/crystal_kit/spec.json examples/crystal_kit/project --build
+# Validate a spec
+python3 -m tools.native_creation.cli validate examples/crystal_kit/spec.json
 
-# Run it in a dedicated server (needs run/eula.txt with eula=true)
-cd examples/crystal_kit/project
-gradle runServer --no-daemon
+# Generate a project
+python3 -m tools.native_creation.cli generate examples/crystal_kit/spec.json --target /tmp/crystal_kit
+
+# Build and verify (needs Java 25 and Gradle on PATH, or a ./gradlew wrapper in the project)
+python3 -m tools.native_creation.cli build /tmp/crystal_kit
+
+# Print a saved verification report
+python3 -m tools.native_creation.cli report native_creation_report
 ```
 
-`examples/crystal_kit/` is a fully automated demo mod exercising all six feature types, with its spec, generated source, build log, and server run log committed as evidence.
+Set `"verification": {"gametest": false}` in a v2 spec to omit the GameTest class and entrypoint. Generated GameTests check registry presence, look up and match every generated recipe, load/save/reload/reject values for every config setting, and execute each command node that has actions. Generated projects were verified on Java 25, Gradle 9.9.4 and Minecraft 26.3: Crystal Kit and a 25-feature v2 spec compile, and their GameTests pass. A full compile and runtime check still needs those tools and dependencies locally.
+
+Tests: `python3 tests/test_generation.py`.
+
+`tools/project_generator.py` is the earlier single-file generator. The committed `examples/crystal_kit/project/` example and its logs come from that earlier generator.
 
 ## Eight-Stage Pipeline
 
@@ -392,7 +401,8 @@ mcport/
 │   ├── mixinfix.py         # Mixin annotation fixer
 │   ├── mixinverify.py      # Mixin static verifier
 │   ├── portnext.py         # Pipeline orchestrator
-│   ├── project_generator.py # Native 26.3 mod creator (spec JSON → project → JAR)
+│   ├── native_creation/     # Current native 26.3 mod generator (spec JSON → project → JAR)
+│   ├── project_generator.py # Earlier single-file generator (legacy example only)
 │   └── __pycache__/        # Python bytecode cache (gitignored)
 ├── version_profiles/       # Supported Minecraft version profiles (26.3)
 ├── examples/crystal_kit/   # Fully automated demo mod (spec, source, logs)

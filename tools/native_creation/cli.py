@@ -6,9 +6,9 @@ Usage:
   python -m tools.native_creation.cli validate spec.json
   python -m tools.native_creation.cli generate spec.json --target ./mod_out
   python -m tools.native_creation.cli build ./mod_out
-  python -m tools.native_creation.cli verify ./mod_out --report ./report
+  python -m tools.native_creation.cli verify ./mod_out --report-dir ./report
   python -m tools.native_creation.cli report ./report
-""NOT cliff, just a namespace module for CLI logic."""
+"""
 
 from __future__ import annotations
 
@@ -19,8 +19,8 @@ from pathlib import Path
 
 from .schema import parse_spec
 from .codegen import generate_sources
-from .assembly import ProjectAssembly, Manifest
-from .verify import VerificationReport, Verifier
+from .assembly import ProjectAssembly
+from .verify import Verifier
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -42,17 +42,19 @@ def main(argv: list[str] | None = None) -> int:
     p_generate.add_argument("--overwrite", action="store_true", help="Overwrite existing files")
 
     # build
-    p_build = sub.add_parser("build", help="Build generated mod project")
+    p_build = sub.add_parser("build", help="Build generated mod project and verify it")
     p_build.add_argument("mod_dir", help="Path to generated mod directory")
-    p_build.add_argument("--verify", action="store_true", help="Run verification after build")
+    p_build.add_argument("--report-dir", default="native_creation_report", help="Report output directory")
+    p_build.add_argument("--gradle", help="Path to the Gradle executable (default: wrapper or PATH)")
 
     # verify
-    p_verify = sub.add_parser("verify", help="Run verification on generated mod")
+    p_verify = sub.add_parser("verify", help="Run verification on a generated mod")
     p_verify.add_argument("mod_dir", help="Path to generated mod directory")
     p_verify.add_argument("--report-dir", default="native_creation_report", help="Report output directory")
+    p_verify.add_argument("--gradle", help="Path to the Gradle executable (default: wrapper or PATH)")
 
     # report
-    p_report = sub.add_parser("report", help="Generate report from verification results")
+    p_report = sub.add_parser("report", help="Print a saved verification report")
     p_report.add_argument("report_dir", help="Directory containing summary.json")
 
     args = parser.parse_args(argv)
@@ -60,8 +62,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "validate":
         try:
             spec_path = Path(args.spec_path)
-            raw = json.loads(spec_path.read_text())
-            ir = parse_spec(raw)
+            raw = json.loads(spec_path.read_text(encoding="utf-8"))
+            ir = parse_spec(raw, base_dir=spec_path.parent)
             print(f"Spec valid: mod_id={ir.mod_id}, schema_version={ir.schema_version}")
             print(f"Features: {[f.type for f in ir.features]}")
             return 0
@@ -72,11 +74,11 @@ def main(argv: list[str] | None = None) -> int:
     elif args.command == "generate":
         try:
             spec_path = Path(args.spec_path)
-            raw = json.loads(spec_path.read_text())
+            raw = json.loads(spec_path.read_text(encoding="utf-8"))
             target = Path(args.target)
-            base = Path(args.base_dir) if args.base_dir else None
+            base = Path(args.base_dir) if args.base_dir else spec_path.parent
 
-            ir = parse_spec(raw)
+            ir = parse_spec(raw, base_dir=base)
             sources = generate_sources(ir)
 
             assembly = ProjectAssembly(ir, target, base_dir=base, overwrite=args.overwrite)
@@ -92,63 +94,39 @@ def main(argv: list[str] | None = None) -> int:
                     print(f"Error: {e}")
                 return 1
 
-            # Cleanup stale files
             assembly.cleanup_stale()
 
             print(f"Generated mod project in {target}")
-            print(f"Files: {len(assembly.generated)} generated")
+            print(f"Files: {len(assembly.generated)} written, {len(assembly.unchanged)} unchanged")
             return 0
         except Exception as e:
             print(f"Generation error: {e}")
-            import traceback
-            traceback.print_exc()
             return 1
 
-    elif args.command == "build":
+    elif args.command in ("build", "verify"):
         try:
-            mod_dir = Path(args.mod_dir)
-            report_dir = Path("native_creation_report")
-
-            verifier = Verifier(mod_dir, report_dir)
-            verifier.start_time = None
-
-            # Build
-            verifier.verify_build()
-
-            # Game tests
-            try:
-                verifier.verify_game_tests()
-            except Exception as e:
-                verifier.report.add(VerificationResult(
-                    name="runGameTest",
-                    status="BLOCKED",
-                    details=str(e),
-                ))
-
-            # JAR resources
-            verifier.verify_jar_resources()
-
-            # Write reports
-            verifier.end_time = None
-            verifier.write_reports()
-
-            print(f"Verification complete. Report in {report_dir}/")
-            return 0
+            verifier = Verifier(Path(args.mod_dir), Path(args.report_dir), gradle_path=args.gradle)
+            report = verifier.run_all()
+            summary = report.to_summary()
+            for result in report.results:
+                print(f"{result.name}: {result.status}")
+            print(
+                f"Summary: {summary['pass']} pass, {summary['fail']} fail, "
+                f"{summary['blocked']} blocked, {summary['not_tested']} not tested"
+            )
+            print(f"Report: {Path(args.report_dir) / 'summary.json'}")
+            return 1 if summary["fail"] else 0
         except Exception as e:
             print(f"Build/verify error: {e}")
-            import traceback
-            traceback.print_exc()
             return 1
 
-    elif args.command == "verify":
+    elif args.command == "report":
         try:
-            report_dir = Path(args.report_dir)
-            report_path = report_dir / "summary.json"
+            report_path = Path(args.report_dir) / "summary.json"
             if not report_path.exists():
-                print(f"No summary.json found in {report_dir}")
+                print(f"No summary.json found in {args.report_dir}")
                 return 1
-
-            data = json.loads(report_path.read_text())
+            data = json.loads(report_path.read_text(encoding="utf-8"))
             print(json.dumps(data, indent=2))
             return 0
         except Exception as e:

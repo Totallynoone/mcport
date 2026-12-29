@@ -1,25 +1,40 @@
-"""Unit tests for Native Creation generation pipeline.
+"""Unit tests for the Native Creation generation pipeline.
 
-Covers: validation, v1/v2 schema, deterministic generation,
-safe output/overwrite/stale cleanup, AI repair loop,
-existing target, special chars, path traversal, reproducible source."""
+Covers: schema parsing/validation, deterministic generation, assets,
+generated Java structure, safe output (collision, overwrite, stale cleanup,
+rollback), JAR checks, CLI commands and base-dir texture handling.
+
+Run with:  python3 tests/test_generation.py
+"""
 from __future__ import annotations
 
+import io
 import json
+import re
 import shutil
 import sys
+import tempfile
+import zipfile
+from contextlib import redirect_stdout
 from pathlib import Path
 
-# Ensure package imports work
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools" / "native_creation"))
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+REPO_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO_ROOT / "tools" / "native_creation"))
+sys.path.insert(0, str(REPO_ROOT))
 
-from tools.native_creation.schema import parse_spec
+from tools.native_creation.schema import parse_spec, SpecValidationError
 from tools.native_creation.codegen import generate_sources
 from tools.native_creation.assembly import ProjectAssembly, Manifest
+from tools.native_creation.verify import (
+    Verifier,
+    check_jar_resources,
+    resolve_gradle,
+)
+from tools.native_creation.png import procedural_texture
+from tools.native_creation.cli import main as cli_main
 
+CRYSTAL_SPEC_PATH = REPO_ROOT / "examples" / "crystal_kit" / "spec.json"
 
-# V1 spec (no schema_version) - parses as v2 based on current behavior
 SPEC_V1 = {
     "mod_id": "test_mod",
     "mod_name": "Test Mod",
@@ -34,7 +49,6 @@ SPEC_V1 = {
     "package": "com.example",
 }
 
-# V2 spec (with schema_version)
 SPEC_V2 = {
     "schema_version": 2,
     "mod_id": "test_mod",
@@ -51,81 +65,74 @@ SPEC_V2 = {
 }
 
 
-def key_contains(haystack: str, needles: list[str]) -> bool:
-    """Check if any needle is in haystack."""
-    return any(n in haystack for n in needles)
+def expect_validation_error(spec: dict, label: str) -> None:
+    try:
+        parse_spec(spec)
+    except SpecValidationError:
+        return
+    raise AssertionError(label + " should have been rejected")
 
+
+def temp_dir() -> Path:
+    return Path(tempfile.mkdtemp(prefix="nc_test_"))
+
+
+def crystal_spec() -> dict:
+    return json.loads(CRYSTAL_SPEC_PATH.read_text(encoding="utf-8"))
+
+
+def generated_text(sources: dict[str, bytes], suffix: str) -> str:
+    return "\n".join(
+        data.decode("utf-8") for path, data in sorted(sources.items()) if path.endswith(suffix)
+    )
+
+
+def strip_java_literals(source: str) -> str:
+    source = re.sub(r'"(?:\\.|[^"\\])*"', '""', source)
+    source = re.sub(r"'(?:\\.|[^'\\])*'", "''", source)
+    return source
+
+
+# ---------------------------------------------------------------------------
+# Schema
+# ---------------------------------------------------------------------------
 
 def test_v1_parse():
-    """Test v1 spec parsing (no schema_version)."""
     ir = parse_spec(SPEC_V1)
-    # Current behavior: v1 without schema_version defaults to v2 IR
     assert ir.mod_id == "test_mod"
     assert len(ir.features) == 2
-    print(f"PASS: test_v1_parse (schema_version={ir.schema_version})")
+    assert ir.source_schema_version == 1
+    assert ir.schema_version == 2
 
 
 def test_v2_parse():
-    """Test v2 spec parsing (with schema_version)."""
     ir = parse_spec(SPEC_V2)
-    assert ir.schema_version == 2, f"Expected v2, got {ir.schema_version}"
+    assert ir.schema_version == 2
+    assert ir.source_schema_version == 2
     assert ir.mod_id == "test_mod"
     assert len(ir.features) == 2
-    print("PASS: test_v2_parse")
-
-
-def test_v1_generation():
-    """Test that v1 spec generates valid project."""
-    ir = parse_spec(SPEC_V1)
-    sources = generate_sources(ir)
-    assert len(sources) > 0
-    # Check key files exist - use contains check since file names use pascal case
-    java_files = [k for k in sources.keys() if k.endswith(".java")]
-    init_files = [f for f in java_files if "Initializer" in f]
-    assert len(init_files) > 0, f"No Initializer file found in {java_files}"
-    print(f"PASS: test_v1_generation ({len(sources)} files generated)")
-
-
-def test_v2_generation():
-    """Test that v2 spec generates valid project."""
-    ir = parse_spec(SPEC_V2)
-    sources = generate_sources(ir)
-    assert len(sources) > 0
-    java_files = [k for k in sources.keys() if k.endswith(".java")]
-    init_files = [f for f in java_files if "Initializer" in f]
-    assert len(init_files) > 0, f"No Initializer file found in {java_files}"
-    print(f"PASS: test_v2_generation ({len(sources)} files generated)")
 
 
 def test_v1_v2_equivalence():
-    """Test that v1 and v2 specs with same content produce same IR features."""
     ir1 = parse_spec(SPEC_V1)
     ir2 = parse_spec(SPEC_V2)
-    # Both should have same mod_id and feature types
     assert ir1.mod_id == ir2.mod_id
     assert [f.type for f in ir1.features] == [f.type for f in ir2.features]
-    print("PASS: test_v1_v2_equivalence")
+    assert [f.params["item_name"] for f in ir1.items()] == [f.params["item_name"] for f in ir2.items()]
 
 
 def test_invalid_mod_id():
-    """Test that invalid mod IDs are rejected."""
-    bad_spec = {
+    expect_validation_error({
         "mod_id": "invalid-id with spaces",
         "mod_name": "Test",
         "version": "1.0.0",
         "mc_version": "26.3",
         "features": [],
-    }
-    try:
-        ir = parse_spec(bad_spec)
-        print("INFO: invalid mod ID accepted (may be valid format)")
-    except Exception as e:
-        print(f"PASS: invalid mod ID rejected")
+    }, "invalid mod_id")
 
 
 def test_duplicate_item_id():
-    """Test that duplicate item IDs are caught."""
-    spec = {
+    expect_validation_error({
         "mod_id": "test_mod",
         "mod_name": "Test",
         "version": "1.0.0",
@@ -134,89 +141,60 @@ def test_duplicate_item_id():
             {"name": "item", "item_name": "dup_item"},
             {"name": "item", "item_name": "dup_item"},
         ],
-    }
-    try:
-        ir = parse_spec(spec)
-        print("INFO: duplicate item ID handled")
-    except Exception as e:
-        print(f"PASS: duplicate item ID rejected: {e}")
+    }, "duplicate item id")
 
 
 def test_missing_mod_id():
-    """Test that missing mod ID causes error."""
-    spec = {
+    expect_validation_error({
         "mod_name": "Test",
         "version": "1.0.0",
         "mc_version": "26.3",
         "features": [],
-    }
-    try:
-        ir = parse_spec(spec)
-        print("INFO: missing mod ID accepted")
-    except Exception as e:
-        print(f"PASS: missing mod ID rejected: {e}")
+    }, "missing mod_id")
 
 
 def test_unknown_feature():
-    """Test that unknown feature names are rejected."""
-    spec = {
+    expect_validation_error({
         "mod_id": "test_mod",
         "mod_name": "Test",
         "version": "1.0.0",
         "mc_version": "26.3",
-        "features": [
-            {"name": "unsupported_feature", "item_name": "test"},
-        ],
-    }
-    try:
-        ir = parse_spec(spec)
-        print("INFO: unsupported feature accepted")
-    except Exception as e:
-        print(f"PASS: unsupported feature rejected: {e}")
+        "features": [{"name": "unsupported_feature", "item_name": "test"}],
+    }, "unknown feature")
 
 
 def test_missing_profile():
-    """Test that missing Minecraft profile is handled."""
-    spec = {
+    expect_validation_error({
         "mod_id": "test_mod",
         "mod_name": "Test",
         "version": "1.0.0",
-        # No mc_version
+        "mc_version": "99.0",
         "features": [],
-    }
-    try:
-        ir = parse_spec(spec)
-        print("INFO: missing profile accepted")
-    except Exception as e:
-        print(f"PASS: missing profile rejected: {e}")
+    }, "missing version profile")
 
 
 def test_valid_resource_name():
-    """Test valid/invalid resource name validation."""
-    # Valid (with class_name)
-    assert parse_spec({
+    ir = parse_spec({
+        "schema_version": 2,
         "mod_id": "test",
         "mod_name": "Test",
         "version": "1.0.0",
         "mc_version": "26.3",
-        "features": [{"name": "item", "class_name": "ItemHandler", "item_name": "valid_name"}],
-    }) is not None
-    # Invalid (unsupported feature)
-    try:
-        parse_spec({
-            "mod_id": "test",
-            "mod_name": "Test",
-            "version": "1.0.0",
-            "mc_version": "26.3",
-            "features": [{"name": "item", "item_name": "test"}],  # no class_name
-        })
-        print("INFO: resource name without class_name accepted")
-    except Exception as e:
-        print(f"PASS: resource name without class_name rejected: {e}")
+        "features": [{"name": "item", "item_name": "valid_name"}],
+    })
+    # v2 class_name is optional; a default class name is assigned.
+    assert ir.items()[0].class_name == "ValidNameItem"
+    expect_validation_error({
+        "schema_version": 2,
+        "mod_id": "test",
+        "mod_name": "Test",
+        "version": "1.0.0",
+        "mc_version": "26.3",
+        "features": [{"name": "item", "item_name": "Bad Name"}],
+    }, "invalid item_name")
 
 
 def test_spec_without_features():
-    """Test spec with no features."""
     ir = parse_spec({
         "mod_id": "empty_mod",
         "mod_name": "Empty",
@@ -225,164 +203,597 @@ def test_spec_without_features():
         "features": [],
         "authors": [{"name": "Test"}],
     })
-    assert ir.schema_version in (1, 2)
     assert ir.features == []
-    print("PASS: test_spec_without_features")
+
+
+# ---------------------------------------------------------------------------
+# Code generation
+# ---------------------------------------------------------------------------
+
+def test_v1_generation():
+    ir = parse_spec(SPEC_V1)
+    sources = generate_sources(ir)
+    java_files = [k for k in sources if k.endswith(".java")]
+    assert any("Initializer" in f for f in java_files), java_files
+    assert "src/main/resources/fabric.mod.json" in sources
+    assert "src/main/resources/assets/test_mod/lang/en_us.json" in sources
+
+
+def test_v2_generation():
+    ir = parse_spec(SPEC_V2)
+    sources = generate_sources(ir)
+    assert len(sources) > 10
+    assert "src/main/resources/assets/test_mod/textures/item/test_item.png" in sources
+    assert "src/main/resources/assets/test_mod/textures/block/test_block.png" in sources
+    assert "src/main/resources/data/test_mod/loot_table/blocks/test_block.json" in sources
 
 
 def test_deterministic_generation():
-    """Test that same spec generates same output."""
-    ir1 = parse_spec(SPEC_V2)
-    sources1 = generate_sources(ir1)
-    ir2 = parse_spec(SPEC_V2)
-    sources2 = generate_sources(ir2)
-
-    # Compare key file categories
-    for key in sources1:
-        if key.endswith(".java") or key.endswith(".json"):
-            assert sources1[key] == sources2[key], f"File {key} differs between generations"
-    print("PASS: test_deterministic_generation")
+    sources1 = generate_sources(parse_spec(SPEC_V2))
+    sources2 = generate_sources(parse_spec(SPEC_V2))
+    assert sources1 == sources2
 
 
 def test_assets_production():
-    """Test that generation produces expected resource files."""
-    ir = parse_spec(SPEC_V2)
+    ir = parse_spec(crystal_spec())
     sources = generate_sources(ir)
+    prefix = "src/main/resources/assets/crystal_kit/"
+    assert prefix + "lang/en_us.json" in sources
+    lang = json.loads(sources[prefix + "lang/en_us.json"])
+    assert lang["item.crystal_kit.crystal_shard"] == "Crystal Shard"
+    assert lang["block.crystal_kit.crystal_block"] == "Crystal Block"
+    assert prefix + "items/crystal_shard.json" in sources
+    assert prefix + "models/item/crystal_shard.json" in sources
+    assert prefix + "blockstates/crystal_block.json" in sources
+    assert prefix + "models/block/crystal_block.json" in sources
+    for texture in (
+        prefix + "textures/item/crystal_shard.png",
+        prefix + "textures/block/crystal_block.png",
+        prefix + "textures/entity/crystal_sprite.png",
+    ):
+        assert sources[texture][:8] == b"\x89PNG\r\n\x1a\n", texture
+    assert "src/main/resources/data/crystal_kit/recipe/crystal_block_from_shard.json" in sources
+    recipe = json.loads(sources["src/main/resources/data/crystal_kit/recipe/crystal_block_from_shard.json"])
+    assert recipe["type"] == "minecraft:crafting_shaped"
+    assert recipe["result"]["id"] == "crystal_kit:crystal_block"
+    assert "src/main/resources/data/crystal_kit/loot_table/blocks/crystal_block.json" in sources
 
-    # Check for lang file - look for en_us.json in resources
-    resource_keys = [k for k in sources.keys() if "resources" in k]
-    lang_found = any("en_us.json" in k for k in resource_keys)
-    assert lang_found, f"Missing lang file in {resource_keys}"
-    print(f"PASS: test_assets_production (resource keys: {len(resource_keys)})")
 
+def test_generated_java_structure():
+    sources = generate_sources(parse_spec(crystal_spec()))
+    java_paths = [p for p in sources if p.endswith(".java")]
+    assert len(java_paths) >= 8, java_paths
+    for path in java_paths:
+        src = sources[path].decode("utf-8")
+        assert src.startswith("package "), path
+        assert src.endswith("\n"), path
+        assert "\r" not in src, path
+        assert "mymod.MOD_ID" not in src, path
+        assert "Placeholder" not in src, path
+        for line in src.splitlines():
+            if line.startswith("import "):
+                assert line.endswith(";"), f"{path}: import without semicolon: {line}"
+        stripped = strip_java_literals(src)
+        assert stripped.count("{") == stripped.count("}"), f"{path}: unbalanced braces"
+        assert stripped.count("(") == stripped.count(")"), f"{path}: unbalanced parentheses"
+
+    game_tests = sources[
+        "src/main/java/com/example/crystal_kit/CrystalKitGameTests.java"
+    ].decode("utf-8")
+    assert "import net.minecraft.gametest.framework.GameTestHelper;" in game_tests
+    assert "import net.fabricmc.fabric.api.gametest.v1.GameTest;" in game_tests
+    assert "testItem_crystal_shard" in game_tests
+    assert "testBlock_crystal_block" in game_tests
+    assert "testEntity_crystal_sprite" in game_tests
+    assert "helper.succeed();" in game_tests
+
+    item = sources["src/main/java/com/example/crystal_kit/CrystalShardHandler.java"].decode("utf-8")
+    assert "import net.minecraft.world.item.Rarity;" in item
+
+    client_init = sources[
+        "src/main/java/com/example/crystal_kit/client/CrystalKitClient.java"
+    ].decode("utf-8")
+    assert "import com.example.crystal_kit.CrystalSpriteHandler;" in client_init
+
+    renderer = sources[
+        "src/main/java/com/example/crystal_kit/client/CrystalSpriteHandlerEntityRenderer.java"
+    ].decode("utf-8")
+    assert "import com.example.crystal_kit.CrystalKitInitializer;" in renderer
+
+
+def test_effect_action_imports():
+    spec = {
+        "schema_version": 2,
+        "mod_id": "fx_mod",
+        "mod_name": "FX Mod",
+        "version": "1.0.0",
+        "mc_version": "26.3",
+        "features": [
+            {"name": "block", "block_name": "fx_block",
+             "interaction": {"actions": [{"type": "effect", "effect": "speed", "target": "self"}]}},
+            {"name": "entity", "entity_name": "fx_mob",
+             "interaction": {"actions": [{"type": "effect", "effect": "speed", "target": "self"}]}},
+            {"name": "command", "command_name": "fx",
+             "subcommands": [{"name": "buff",
+                              "arguments": [{"name": "who", "type": "entity"}],
+                              "actions": [{"type": "heal", "amount": 1.0, "target": "who"},
+                                          {"type": "effect", "effect": "glowing", "target": "who"}]}]},
+        ],
+    }
+    sources = generate_sources(parse_spec(spec))
+    base = "src/main/java/com/example/fx_mod/"
+    block = sources[base + "FxBlockBlock.java"].decode("utf-8")
+    entity = sources[base + "FxMobEntityHandlerEntity.java"].decode("utf-8")
+    command = sources[base + "FxCommand.java"].decode("utf-8")
+    for label, source in (("block", block), ("entity", entity), ("command", command)):
+        assert "import net.minecraft.world.effect.MobEffects;" in source, label
+    assert "import net.minecraft.world.entity.LivingEntity;" in command
+
+
+def test_gametest_covers_recipes_config_and_commands():
+    spec = {
+        "schema_version": 2,
+        "mod_id": "gt_mod",
+        "mod_name": "GT Mod",
+        "version": "1.0.0",
+        "mc_version": "26.3",
+        "features": [
+            {"name": "item", "item_name": "gt_item"},
+            {"name": "block", "block_name": "gt_block"},
+            {"name": "recipe", "recipe_name": "gt_block_recipe", "type": "shaped",
+             "result": "gt_mod:gt_block", "pattern": ["GG", "GG"], "key": {"G": "gt_mod:gt_item"}},
+            {"name": "recipe", "recipe_name": "gt_smelt", "type": "smelting",
+             "result": "gt_mod:gt_item", "ingredient": "gt_mod:gt_block"},
+            {"name": "recipe", "recipe_name": "gt_mix", "type": "shapeless",
+             "result": "gt_mod:gt_item", "ingredients": ["gt_mod:gt_item", "minecraft:stick"]},
+            {"name": "config", "settings": [
+                {"key": "enabled", "type": "bool", "default": True},
+                {"key": "count", "type": "int", "default": 5, "min": 0, "max": 10},
+                {"key": "ratio", "type": "float", "default": 1.5, "min": 0.0, "max": 10.0},
+                {"key": "mode", "type": "enum", "default": "a", "values": ["a", "b"]},
+                {"key": "label", "type": "string", "default": "x"},
+            ]},
+            {"name": "command", "command_name": "gtcmd",
+             "actions": [{"type": "message", "text": "hi"}],
+             "subcommands": [
+                 {"name": "sub",
+                  "arguments": [{"name": "n", "type": "integer", "min": 1, "max": 3}],
+                  "actions": [{"type": "message", "text": "n={n}"},
+                              {"type": "config_set", "key": "mode", "value": "b"}]},
+                 {"name": "who",
+                  "arguments": [{"name": "target", "type": "player"}],
+                  "actions": [{"type": "message", "text": "hi {target}"}]},
+             ]},
+        ],
+    }
+    sources = generate_sources(parse_spec(spec))
+    tests = sources["src/main/java/com/example/gt_mod/GtModGameTests.java"].decode("utf-8")
+
+    assert "public void testItem_gt_item" in tests
+    assert "public void testRecipe_gt_block_recipe" in tests
+    assert "CraftingInput.of(2, 2" in tests
+    assert "public void testRecipe_gt_smelt" in tests
+    assert "RecipeType.SMELTING" in tests
+    assert "SingleRecipeInput" in tests
+    assert "public void testRecipe_gt_mix" in tests
+    assert "RecipeType.CRAFTING" in tests
+    assert "match.value().assemble(input)" in tests
+
+    for key in ("enabled", "count", "ratio", "mode", "label"):
+        assert "public void testConfig_" + key in tests, key
+    assert "GtModConfig.set(" in tests
+    assert "GtModConfig.load();" in tests
+    assert "readConfig(configFile)" in tests
+    assert "snapshotConfig(configFile)" in tests
+    assert "restoreConfig(configFile, original)" in tests
+    assert 'set("enabled", "maybe")' in tests
+    assert 'set("count", "notanint")' in tests
+    assert 'set("ratio", "notanumber")' in tests
+    assert 'set("mode", "__gt_invalid__")' in tests
+
+    assert "public void testCommand_gtcmd_" in tests
+    assert 'execute("gtcmd", source)' in tests
+    assert 'execute("gtcmd sub 1", source)' in tests
+    assert 'execute("gtcmd who @p", source)' in tests
+    assert "makeMockServerPlayerInLevel();" in tests
+    assert "PermissionSet.ALL_PERMISSIONS" in tests
+    assert "getRoot().getChild(\"gtcmd\") == null" in tests
+
+
+def test_gametest_can_be_disabled():
+    spec = dict(SPEC_V2)
+    spec["verification"] = {"gametest": False}
+    ir = parse_spec(spec)
+    sources = generate_sources(ir)
+    assert not any(p.endswith("GameTests.java") for p in sources)
+    fabmod = json.loads(sources["src/main/resources/fabric.mod.json"])
+    assert "fabric-gametest" not in fabmod["entrypoints"]
+
+    default_ir = parse_spec(SPEC_V2)
+    default_sources = generate_sources(default_ir)
+    assert any(p.endswith("GameTests.java") for p in default_sources)
+    default_fabmod = json.loads(default_sources["src/main/resources/fabric.mod.json"])
+    assert "fabric-gametest" in default_fabmod["entrypoints"]
+
+
+# ---------------------------------------------------------------------------
+# Assembly / safe output
+# ---------------------------------------------------------------------------
 
 def test_manifest_roundtrip():
-    """Test manifest save/load roundtrip with proper types."""
-    from tools.native_creation.assembly import Manifest
-
-    m = Manifest()
-    m["test_file.json"] = '{"hello": "world"}'  # Use string, not bytes
-    m["another_file.json"] = '{"foo": "bar"}'
-
-    # Save and load
-    import tempfile
-
-    tmp = Path(tempfile.mkdtemp())
-    m.save(tmp / ".native_creation_manifest.json")
-    loaded = Manifest.load(tmp / ".native_creation_manifest.json")
-
-    assert "test_file.json" in loaded
-    assert "another_file.json" in loaded
-
-    # Cleanup
-    shutil.rmtree(tmp)
-
-    print("PASS: test_manifest_roundtrip")
+    tmp = temp_dir()
+    try:
+        manifest = Manifest()
+        manifest["a.json"] = "hash-a"
+        manifest["b.json"] = "hash-b"
+        manifest.save(tmp / ".native_creation_manifest.json")
+        loaded = Manifest.load(tmp / ".native_creation_manifest.json")
+        assert dict(loaded) == dict(manifest)
+        assert Manifest.load(tmp / "missing.json") == {}
+        (tmp / "broken.json").write_text("{not json", encoding="utf-8")
+        assert Manifest.load(tmp / "broken.json") == {}
+    finally:
+        shutil.rmtree(tmp)
 
 
-def test_project_assembly_generate():
-    """Test ProjectAssembly generate commit flow."""
-    ir = parse_spec(SPEC_V2)
-    sources = generate_sources(ir)
+def test_assembly_generate_and_overwrite():
+    tmp = temp_dir()
+    try:
+        ir = parse_spec(SPEC_V2)
+        sources = generate_sources(ir)
 
-    assembly = ProjectAssembly(
-        ir, Path("/tmp/assembly_test"), overwrite=True
-    )
-    assembly.plan(sources)
+        assembly = ProjectAssembly(ir, tmp)
+        assembly.plan(sources)
+        assert not assembly.errors, assembly.errors
+        assert assembly.commit() is True
+        assert (tmp / "src/main/resources/fabric.mod.json").is_file()
+        manifest = Manifest.load(tmp / ".native_creation_manifest.json")
+        assert set(manifest) == set(sources)
 
-    if assembly.errors:
-        print(f"Assembly errors (may be OK): {assembly.errors}")
-        # Not all files need to be generated for the assembly test to pass
+        # Second run with the same content writes nothing and still succeeds.
+        again = ProjectAssembly(ir, tmp)
+        again.plan(sources)
+        assert not again.errors, again.errors
+        assert again.generated == {}
+        assert len(again.unchanged) == len(sources)
+        assert again.commit() is True
 
-    # Try commit - may succeed or fail depending on directory permissions
-    success = assembly.commit()
-    # Don't assert success/failure here; just check no unexpected errors
+        # Changed content without overwrite is rejected.
+        changed = dict(sources)
+        key = "src/main/resources/fabric.mod.json"
+        changed[key] = sources[key] + b"\n"
+        conflict = ProjectAssembly(ir, tmp)
+        conflict.plan(changed)
+        assert conflict.errors, "expected a collision error"
+        assert conflict.commit() is False
 
-    # Cleanup
-    import shutil
-    shutil.rmtree("/tmp/assembly_test", ignore_errors=True)
+        # With overwrite, the file is replaced.
+        forced = ProjectAssembly(ir, tmp, overwrite=True)
+        forced.plan(changed)
+        assert forced.commit() is True
+        assert (tmp / key).read_bytes() == changed[key]
+    finally:
+        shutil.rmtree(tmp)
 
-    print("PASS: test_project_assembly_generate (check output above)")
+
+def test_assembly_rejects_path_traversal():
+    tmp = temp_dir()
+    try:
+        assembly = ProjectAssembly(parse_spec(SPEC_V2), tmp)
+        assembly.plan({"../escape.txt": b"x"})
+        assert assembly.errors, "expected a path traversal error"
+        assert not (tmp.parent / "escape.txt").exists()
+    finally:
+        shutil.rmtree(tmp)
+
+
+def test_stale_cleanup():
+    tmp = temp_dir()
+    try:
+        a = ProjectAssembly(parse_spec(SPEC_V2), tmp, overwrite=True)
+        a.plan({"a.txt": b"A", "b.txt": b"B"})
+        assert a.commit() is True
+        a.cleanup_stale()
+        assert (tmp / "a.txt").read_bytes() == b"A"
+        assert (tmp / "b.txt").read_bytes() == b"B"
+
+        # Regenerate with only a.txt: tracked, unchanged b.txt must be removed.
+        b = ProjectAssembly(parse_spec(SPEC_V2), tmp, overwrite=True)
+        b.plan({"a.txt": b"A"})
+        assert b.commit() is True
+        b.cleanup_stale()
+        assert (tmp / "a.txt").is_file()
+        assert not (tmp / "b.txt").exists()
+        assert set(Manifest.load(tmp / ".native_creation_manifest.json")) == {"a.txt"}
+    finally:
+        shutil.rmtree(tmp)
+
+
+def test_stale_cleanup_keeps_user_edits_and_unrelated_files():
+    tmp = temp_dir()
+    try:
+        (tmp / "unrelated.txt").write_text("mine", encoding="utf-8")
+        a = ProjectAssembly(parse_spec(SPEC_V2), tmp, overwrite=True)
+        a.plan({"a.txt": b"A", "b.txt": b"B"})
+        assert a.commit() is True
+        a.cleanup_stale()
+
+        (tmp / "b.txt").write_text("edited by user", encoding="utf-8")
+
+        b = ProjectAssembly(parse_spec(SPEC_V2), tmp, overwrite=True)
+        b.plan({"a.txt": b"A"})
+        assert b.commit() is True
+        b.cleanup_stale()
+        assert (tmp / "b.txt").read_text(encoding="utf-8") == "edited by user"
+        assert (tmp / "unrelated.txt").read_text(encoding="utf-8") == "mine"
+    finally:
+        shutil.rmtree(tmp)
+
+
+def test_rollback_restores_overwritten_files():
+    tmp = temp_dir()
+    try:
+        (tmp / "a.txt").write_bytes(b"old-a")
+        (tmp / "b.txt").mkdir()  # Cannot be written as a file -> forces failure.
+        assembly = ProjectAssembly(parse_spec(SPEC_V2), tmp, overwrite=True)
+        assembly.plan({"a.txt": b"new-a", "b.txt": b"new-b"})
+        assert assembly.errors == [], assembly.errors
+        assert assembly.commit() is False
+        assert (tmp / "a.txt").read_bytes() == b"old-a"
+        assert (tmp / "b.txt").is_dir()
+    finally:
+        shutil.rmtree(tmp)
+
+
+# ---------------------------------------------------------------------------
+# Verification helpers
+# ---------------------------------------------------------------------------
+
+def make_zip(path: Path, entries: dict[str, bytes]) -> None:
+    with zipfile.ZipFile(path, "w") as z:
+        for name, data in entries.items():
+            z.writestr(name, data)
+
+
+def test_jar_resource_checks():
+    tmp = temp_dir()
+    try:
+        empty = tmp / "empty.jar"
+        make_zip(empty, {})
+        code, _ = check_jar_resources(empty)
+        assert code == 1, "empty ZIP must fail"
+
+        bad = tmp / "bad.jar"
+        bad.write_bytes(b"not a zip")
+        code, _ = check_jar_resources(bad)
+        assert code == 1, "invalid ZIP must fail"
+
+        missing_mod = tmp / "no_mod.jar"
+        make_zip(missing_mod, {"a.txt": b"x"})
+        code, _ = check_jar_resources(missing_mod)
+        assert code == 1, "JAR without fabric.mod.json must fail"
+
+        good = tmp / "good.jar"
+        make_zip(good, {
+            "fabric.mod.json": b"{}",
+            "assets/test_mod/lang/en_us.json": b"{}",
+        })
+        code, _ = check_jar_resources(good, ["fabric.mod.json", "assets/test_mod/lang/en_us.json"])
+        assert code == 0
+
+        code, _ = check_jar_resources(good, ["assets/test_mod/recipe/missing.json"])
+        assert code == 1, "missing expected resource must fail"
+
+        code, _ = check_jar_resources(tmp / "nope.jar")
+        assert code == 1, "missing JAR must fail"
+    finally:
+        shutil.rmtree(tmp)
+
+
+def test_verifier_without_gradle_reports_blocked():
+    tmp = temp_dir()
+    try:
+        project = tmp / "mod"
+        project.mkdir()
+        report_dir = tmp / "report"
+        verifier = Verifier(project, report_dir, gradle_path=tmp / "missing-gradle")
+        assert verifier.gradle_path is None
+        report = verifier.run_all()
+        by_name = {r.name: r for r in report.results}
+        assert by_name["gradle_build"].status == "BLOCKED"
+        assert by_name["runGameTest"].status == "NOT TESTED"
+        assert by_name["jar_resources"].status == "FAIL"
+        assert (report_dir / "summary.json").is_file()
+        assert (report_dir / "summary.md").is_file()
+        summary = json.loads((report_dir / "summary.json").read_text(encoding="utf-8"))
+        assert summary["summary"]["fail"] == 1
+    finally:
+        shutil.rmtree(tmp)
+
+
+def test_verifier_build_uses_plain_gradle():
+    import tools.native_creation.verify as verify_mod
+
+    tmp = temp_dir()
+    original = verify_mod.run_gradle_build
+    calls = []
+
+    def fake_run(mod_dir, gradle_path, extra_args=None):
+        calls.append(extra_args)
+        return "", "", 0
+
+    try:
+        fake_gradle = tmp / "gradle"
+        fake_gradle.write_text("#!/bin/sh\n", encoding="utf-8")
+        verify_mod.run_gradle_build = fake_run
+        verifier = verify_mod.Verifier(tmp / "mod", tmp / "report", gradle_path=fake_gradle)
+        verifier.verify_build()
+        assert calls == [None], f"expected a plain gradle build, got extra args: {calls}"
+        assert verifier.report.results[-1].status == "PASS"
+    finally:
+        verify_mod.run_gradle_build = original
+        shutil.rmtree(tmp)
+
+
+def test_resolve_gradle_uses_path_lookup():
+    tmp = temp_dir()
+    try:
+        assert resolve_gradle(tmp, "missing-gradle") is None
+        wrapper = tmp / "gradlew"
+        wrapper.write_text("#!/bin/sh\n", encoding="utf-8")
+        # Wrapper name depends on the OS, so create both spellings for the test.
+        (tmp / "gradlew.bat").write_text("@echo off\n", encoding="utf-8")
+        assert resolve_gradle(tmp) == wrapper or resolve_gradle(tmp).name == "gradlew.bat"
+    finally:
+        shutil.rmtree(tmp)
+
+
+# ---------------------------------------------------------------------------
+# CLI
+# ---------------------------------------------------------------------------
+
+def run_cli(args: list[str]) -> tuple[int, str]:
+    out = io.StringIO()
+    with redirect_stdout(out):
+        code = cli_main(args)
+    return code, out.getvalue()
 
 
 def test_cli_validate():
-    """Test CLI validate command."""
-    from tools.native_creation.cli import main
-    import io
-    from contextlib import redirect_stdout
+    code, output = run_cli(["validate", str(CRYSTAL_SPEC_PATH)])
+    assert code == 0, output
+    assert "Spec valid" in output
 
-    stdout = io.StringIO()
-    with redirect_stdout(stdout):
-        try:
-            sys.exit(main(["validate", "examples/crystal_kit/spec.json"]))
-        except SystemExit as e:
-            pass
-
-    output = stdout.getvalue()
-    assert "Spec valid" in output, f"Expected 'Spec valid' in output, got: {output}"
-    print("PASS: test_cli_validate")
+    bad = temp_dir()
+    try:
+        bad_spec = bad / "bad.json"
+        bad_spec.write_text(json.dumps({"mod_id": "Bad Id"}), encoding="utf-8")
+        code, output = run_cli(["validate", str(bad_spec)])
+        assert code == 1, output
+    finally:
+        shutil.rmtree(bad)
 
 
-def test_cli_generate_with_repo_dir():
-    """Test CLI generate command using repo's test_gen_mod dir."""
-    from tools.native_creation.cli import main
-    import io
-    from contextlib import redirect_stdout
-    import shutil
+def test_cli_generate_temp_and_idempotent():
+    tmp = temp_dir()
+    try:
+        target = tmp / "out"
+        code, output = run_cli(["generate", str(CRYSTAL_SPEC_PATH), "--target", str(target)])
+        assert code == 0, output
+        lang = target / "src/main/resources/assets/crystal_kit/lang/en_us.json"
+        assert lang.is_file()
+        assert (target / "src/main/resources/data/crystal_kit/recipe/crystal_block_from_shard.json").is_file()
+        assert (target / "src/main/resources/assets/crystal_kit/textures/item/crystal_shard.png").is_file()
 
-    tmp_dir = Path("/data/user/0/ai.antigem/files/home/projects/mcport/test_gen_mod")
-    if tmp_dir.exists():
-        shutil.rmtree(tmp_dir)
+        code, output = run_cli(["generate", str(CRYSTAL_SPEC_PATH), "--target", str(target)])
+        assert code == 0, output
+        assert "0 written" in output, output
+    finally:
+        shutil.rmtree(tmp)
 
-    stdout = io.StringIO()
-    with redirect_stdout(stdout):
-        try:
-            sys.exit(main(["generate", "examples/crystal_kit/spec.json", "--target", str(tmp_dir)]))
-        except SystemExit as e:
-            pass
 
-    output = stdout.getvalue()
-    # May fail due to sandbox restrictions, just check no crash
-    print(f"PASS: test_cli_generate (output: {output[:100]}...)") 
+def test_cli_base_dir_texture_file():
+    tmp = temp_dir()
+    try:
+        spec_dir = tmp / "spec"
+        texture_dir = tmp / "textures"
+        spec_dir.mkdir()
+        texture_dir.mkdir()
+        texture_bytes = procedural_texture("generic", None, 1234)
+        (texture_dir / "my_item.png").write_bytes(texture_bytes)
+
+        spec = {
+            "schema_version": 2,
+            "mod_id": "texture_mod",
+            "mod_name": "Texture Mod",
+            "version": "1.0.0",
+            "mc_version": "26.3",
+            "features": [
+                {"name": "item", "item_name": "my_item", "texture": {"file": "my_item.png"}},
+            ],
+        }
+        spec_path = spec_dir / "spec.json"
+        spec_path.write_text(json.dumps(spec), encoding="utf-8")
+
+        target = tmp / "out"
+        code, output = run_cli([
+            "generate", str(spec_path), "--target", str(target), "--base-dir", str(texture_dir),
+        ])
+        assert code == 0, output
+        generated = target / "src/main/resources/assets/texture_mod/textures/item/my_item.png"
+        assert generated.read_bytes() == texture_bytes
+
+        # Without the texture directory, validation must fail (no silent fallback).
+        code, output = run_cli(["generate", str(spec_path), "--target", str(tmp / "out2")])
+        assert code == 1, output
+        assert "texture" in output.lower(), output
+    finally:
+        shutil.rmtree(tmp)
+
+
+def test_no_hardcoded_device_paths():
+    device_paths = ("/data/user/" + "0", "ai." + "antigem")
+    for root in (REPO_ROOT / "tools", REPO_ROOT / "tests"):
+        for path in root.rglob("*.py"):
+            if "__pycache__" in path.parts:
+                continue
+            text = path.read_text(encoding="utf-8", errors="ignore")
+            for needle in device_paths:
+                assert needle not in text, f"hard-coded device path in {path}"
+
+
+TESTS = [
+    test_v1_parse,
+    test_v2_parse,
+    test_v1_v2_equivalence,
+    test_invalid_mod_id,
+    test_duplicate_item_id,
+    test_missing_mod_id,
+    test_unknown_feature,
+    test_missing_profile,
+    test_valid_resource_name,
+    test_spec_without_features,
+    test_v1_generation,
+    test_v2_generation,
+    test_deterministic_generation,
+    test_assets_production,
+    test_generated_java_structure,
+    test_effect_action_imports,
+    test_gametest_covers_recipes_config_and_commands,
+    test_gametest_can_be_disabled,
+    test_manifest_roundtrip,
+    test_assembly_generate_and_overwrite,
+    test_assembly_rejects_path_traversal,
+    test_stale_cleanup,
+    test_stale_cleanup_keeps_user_edits_and_unrelated_files,
+    test_rollback_restores_overwritten_files,
+    test_jar_resource_checks,
+    test_verifier_without_gradle_reports_blocked,
+    test_verifier_build_uses_plain_gradle,
+    test_resolve_gradle_uses_path_lookup,
+    test_cli_validate,
+    test_cli_generate_temp_and_idempotent,
+    test_cli_base_dir_texture_file,
+    test_no_hardcoded_device_paths,
+]
 
 
 if __name__ == "__main__":
-    tests = [
-        test_v1_parse,
-        test_v2_parse,
-        test_v1_generation,
-        test_v2_generation,
-        test_v1_v2_equivalence,
-        test_invalid_mod_id,
-        test_duplicate_item_id,
-        test_missing_mod_id,
-        test_unknown_feature,
-        test_missing_profile,
-        test_valid_resource_name,
-        test_spec_without_features,
-        test_deterministic_generation,
-        test_assets_production,
-        test_manifest_roundtrip,
-        test_project_assembly_generate,
-        test_cli_validate,
-        test_cli_generate_with_repo_dir,
-    ]
-
     passed = 0
     failed = 0
-    for test in tests:
+    for test in TESTS:
         try:
             test()
             passed += 1
-        except Exception as e:
-            print(f"FAIL: {test.__name__}: {e}")
+            print(f"PASS: {test.__name__}")
+        except Exception as exc:
+            failed += 1
+            print(f"FAIL: {test.__name__}: {exc}")
             import traceback
             traceback.print_exc()
-            failed += 1
 
-    print(f"\n{'='*50}")
-    print(f"Results: {passed} passed, {failed} failed out of {len(tests)} tests")
+    print(f"\n{'=' * 50}")
+    print(f"Results: {passed} passed, {failed} failed out of {len(TESTS)} tests")
     if failed > 0:
         sys.exit(1)
-    else:
-        print("All tests passed!")
+    print("All tests passed!")

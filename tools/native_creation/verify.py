@@ -1,16 +1,20 @@
 """Verification subsystem: Gradle builds, GameTest runtime, dedicated server,
-log parsing, JAR/resource validation, report writer.
+log parsing, JAR/resource validation and report writer.
 
-Statuses exactly: PASS / FAIL / NOT TESTED / BLOCKED
-never convert NOT TESTED to PASS."""
+Statuses: PASS / FAIL / NOT TESTED / BLOCKED.
+A check never reports PASS unless it actually ran and succeeded.
+"""
 
 from __future__ import annotations
 
 import json
+import os
+import shutil
 import subprocess
-import sys
+import zipfile
+from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Optional
 
 
 class VerificationResult:
@@ -19,7 +23,7 @@ class VerificationResult:
     def __init__(
         self,
         name: str,
-        status: str,  # PASS, FAIL, NOT_TESTED, BLOCKED
+        status: str,  # PASS, FAIL, NOT TESTED, BLOCKED
         details: str = "",
         exit_code: Optional[int] = None,
         log_path: Optional[Path] = None,
@@ -47,14 +51,14 @@ class VerificationResult:
 
 
 class VerificationReport:
-    """Collection of verification results with summary."""
+    """Collection of verification results with a summary."""
 
     def __init__(self, mod_id: str, mc_version: str):
         self.mod_id = mod_id
         self.mc_version = mc_version
         self.results: list[VerificationResult] = []
-        self.start_time: Optional[float] = None
-        self.end_time: Optional[float] = None
+        self.start_time: Optional[str] = None
+        self.end_time: Optional[str] = None
 
     def add(self, result: VerificationResult) -> None:
         self.results.append(result)
@@ -80,12 +84,29 @@ class VerificationReport:
         return json.dumps({
             "mod_id": self.mod_id,
             "mc_version": self.mc_version,
+            "started_at": self.start_time,
+            "completed_at": self.end_time,
             "summary": self.to_summary(),
             "results": [r.to_dict() for r in self.results],
         }, indent=2)
 
     def write_report(self, path: Path) -> None:
         path.write_text(self.to_json(), encoding="utf-8")
+
+
+def resolve_gradle(mod_dir: Path, explicit: Optional[Path | str] = None) -> Optional[Path]:
+    """Find a Gradle executable: explicit path, project wrapper, then PATH."""
+    if explicit:
+        candidate = Path(explicit)
+        if candidate.is_file():
+            return candidate
+        return None
+    wrapper_name = "gradlew.bat" if os.name == "nt" else "gradlew"
+    wrapper = mod_dir / wrapper_name
+    if wrapper.is_file():
+        return wrapper
+    found = shutil.which("gradle")
+    return Path(found) if found else None
 
 
 def run_gradle_build(
@@ -111,6 +132,8 @@ def run_gradle_build(
         return result.stdout, result.stderr, result.returncode
     except subprocess.TimeoutExpired as e:
         return e.stdout or "", e.stderr or "", -1
+    except OSError as e:
+        return "", str(e), -2
 
 
 def run_gametests(
@@ -122,10 +145,9 @@ def run_gametests(
 
     Returns (stdout, stderr, exit_code).
     """
+    cmd = [str(gradle_path), "runGameTest"]
     if native_creation:
-        cmd = [str(gradle_path), "runGameTest", "-PnativeCreationGameTests=true"]
-    else:
-        cmd = [str(gradle_path), "runGameTest"]
+        cmd.append("-PnativeCreationGameTests=true")
     try:
         result = subprocess.run(
             cmd,
@@ -137,32 +159,39 @@ def run_gametests(
         return result.stdout, result.stderr, result.returncode
     except subprocess.TimeoutExpired as e:
         return e.stdout or "", e.stderr or "", -1
+    except OSError as e:
+        return "", str(e), -2
 
 
 def check_jar_resources(
     jar_path: Path,
-    expected_items: Optional[list[str]] = None,
-    expected_blocks: Optional[list[str]] = None,
+    expected_entries: Optional[list[str]] = None,
 ) -> tuple[int, str]:
-    """Check JAR for expected mod items/blocks.
+    """Check a built JAR.
 
+    A JAR passes only when it exists, is a valid non-empty ZIP, contains
+    ``fabric.mod.json`` and contains every entry in ``expected_entries``.
     Returns (exit_code, details).
     """
     if not jar_path.exists():
         return 1, f"JAR not found: {jar_path}"
 
-    # Simple check: just verify the JAR exists and is a valid zip
-    import zipfile
     try:
         with zipfile.ZipFile(jar_path) as z:
-            names = z.namelist()
-            if expected_items is not None:
-                found = [n for n in names if any(n.endswith(f"{mod_id}:{item}.json") or n.endswith(f"assets/{mod_id}/items/{item}.json") for mod_id, item in expected_items)]  # simplifed
-            if expected_blocks is not None:
-                pass
-        return 0, "JAR validated successfully"
-    except (zipfile.BadZipFile, FileNotFoundError) as e:
+            names = set(z.namelist())
+    except (zipfile.BadZipFile, OSError) as e:
         return 1, str(e)
+
+    if not names:
+        return 1, f"JAR is empty: {jar_path}"
+    if "fabric.mod.json" not in names:
+        return 1, "JAR has no fabric.mod.json"
+
+    expected = sorted(set(expected_entries or []))
+    missing = [entry for entry in expected if entry not in names]
+    if missing:
+        return 1, "JAR is missing expected resources: " + ", ".join(missing)
+    return 0, f"JAR validated: {len(names)} entries, {len(expected)} expected resources present"
 
 
 def dedicate_server_run(
@@ -175,35 +204,16 @@ def dedicate_server_run(
 
     Returns (stdout, stderr, exit_code).
     """
-    # Write eula.txt if needed
-    eula_path = server_dir / "eula.txt"
     if eula:
-        eula_path.write_text("eula=true\n", encoding="utf-8")
+        (server_dir / "eula.txt").write_text("eula=true\n", encoding="utf-8")
 
-    # Build command
     cmd = ["gradle", "runServer"]
-    # Add stdin piping for commands if provided
-    if commands:
-        # Use a script that sends commands then stops
-        script = "(" + "; ".join(
-            [f'sleep {i}; echo "{cmd}"; sleep {i}; echo "stop"'] if i > 0 else ["echo 'stop'"]
-            for cmd in commands
-        ) + ")"
-        # Actually, let's use a simpler approach
-        script = (
-            "(sleep 5; "
-            + " ; ".join(commands)
-            + "; sleep 2; echo 'stop') | gradle runServer"
-        )
-        # This is getting complex; simplify
-        script = (
-            f"(sleep 3; echo '{commands[0] if commands else 'stop'}'; sleep 2; echo 'stop') | gradle runServer"
-        )
-
+    stdin_text = "\n".join(list(commands or []) + ["stop"]) + "\n"
     try:
         result = subprocess.run(
             cmd,
             cwd=str(server_dir),
+            input=stdin_text,
             capture_output=True,
             text=True,
             timeout=timeout,
@@ -211,34 +221,86 @@ def dedicate_server_run(
         return result.stdout, result.stderr, result.returncode
     except subprocess.TimeoutExpired as e:
         return e.stdout or "", e.stderr or "", -1
+    except OSError as e:
+        return "", str(e), -2
 
 
 class Verifier:
     """High-level verification orchestrator."""
 
-    def __init__(self, mod_dir: Path, report_dir: Path):
+    def __init__(self, mod_dir: Path, report_dir: Path, gradle_path: Optional[Path | str] = None):
         self.mod_dir = mod_dir.resolve()
         self.report_dir = Path(report_dir).resolve()
         self.report_dir.mkdir(parents=True, exist_ok=True)
-        self.report = VerificationReport(
-            mod_id=self.mod_dir.name, mc_version="26.3"
-        )
-        self.gradle_path = Path(
-            "/data/user/0/ai.antigem/files/home/.gradle/wrapper/gradle-wrapper.jar"
-        )
+        mod_json = self._read_fabric_mod_json()
+        mod_id = mod_json.get("id") or self.mod_dir.name
+        depends = mod_json.get("depends") if isinstance(mod_json.get("depends"), dict) else {}
+        mc_version = str(depends.get("minecraft", "")).lstrip("~^>=") or "unknown"
+        self.report = VerificationReport(mod_id=mod_id, mc_version=mc_version)
+        self.gradle_path = resolve_gradle(self.mod_dir, gradle_path)
+
+    def _read_fabric_mod_json(self) -> dict[str, Any]:
+        path = self.mod_dir / "src" / "main" / "resources" / "fabric.mod.json"
+        if not path.is_file():
+            return {}
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError):
+            return {}
+        return data if isinstance(data, dict) else {}
+
+    def _expected_jar_entries(self) -> list[str]:
+        """Every generated resource must be packed into the JAR."""
+        mod_id = self.report.mod_id
+        resources = self.mod_dir / "src" / "main" / "resources"
+        expected: list[str] = []
+        if (resources / "fabric.mod.json").is_file():
+            expected.append("fabric.mod.json")
+        for namespace_dir in (f"assets/{mod_id}", f"data/{mod_id}"):
+            root = resources / namespace_dir
+            if root.is_dir():
+                for path in sorted(root.rglob("*")):
+                    if path.is_file():
+                        expected.append(path.relative_to(resources).as_posix())
+        return expected
+
+    def _find_built_jar(self) -> Optional[Path]:
+        libs = self.mod_dir / "build" / "libs"
+        if not libs.is_dir():
+            return None
+        jars = [
+            p for p in libs.glob("*.jar")
+            if not p.name.endswith(("-sources.jar", "-javadoc.jar"))
+        ]
+        if not jars:
+            return None
+        return max(jars, key=lambda p: p.stat().st_mtime)
 
     def verify_build(self) -> None:
-        """Run gradle build and inspect results."""
-        stdout, stderr, exit_code = run_gradle_build(
-            self.mod_dir, self.gradle_path, extra_args=["-x", "runGameTest"]
-        )
+        """Run `gradle build` and record the result."""
+        if self.gradle_path is None:
+            self.report.add(VerificationResult(
+                name="gradle_build",
+                status="BLOCKED",
+                details="Gradle is not available. Install Gradle, or add a gradlew wrapper to the project.",
+            ))
+            return
+
+        # The runGameTest task only exists when the GameTest property is set,
+        # so a plain `gradle build` is the correct build check.
+        stdout, stderr, exit_code = run_gradle_build(self.mod_dir, self.gradle_path)
         details = f"exit_code={exit_code}"
         if stdout:
-            details += f"\nstdout: {stdout[-500:]}"
+            details += f"\nstdout: {stdout[-1500:]}"
         if stderr:
-            details += f"\nstderr: {stderr[-500:]}"
+            details += f"\nstderr: {stderr[-1500:]}"
 
-        status = "PASS" if exit_code == 0 else "FAIL"
+        if exit_code == -2:
+            status = "BLOCKED"
+        elif exit_code == 0:
+            status = "PASS"
+        else:
+            status = "FAIL"
         self.report.add(VerificationResult(
             name="gradle_build",
             status=status,
@@ -247,22 +309,39 @@ class Verifier:
         ))
 
     def verify_game_tests(self) -> None:
-        """Run GameTest if enabled."""
+        """Run GameTest when the mod registers a fabric-gametest entrypoint."""
+        mod_json = self._read_fabric_mod_json()
+        entrypoints = mod_json.get("entrypoints") if isinstance(mod_json.get("entrypoints"), dict) else {}
+        if not entrypoints.get("fabric-gametest"):
+            self.report.add(VerificationResult(
+                name="runGameTest",
+                status="NOT TESTED",
+                details="The mod has no fabric-gametest entrypoint (verification.gametest may be false).",
+            ))
+            return
+        if self.gradle_path is None:
+            self.report.add(VerificationResult(
+                name="runGameTest",
+                status="BLOCKED",
+                details="Gradle is not available; GameTest cannot run.",
+            ))
+            return
+
         stdout, stderr, exit_code = run_gametests(self.mod_dir, self.gradle_path)
         details = f"exit_code={exit_code}"
         if stdout:
-            details += f"\nstdout: {stdout[-1000:]}"
+            details += f"\nstdout: {stdout[-2000:]}"
         if stderr:
-            details += f"\nstderr: {stderr[-1000:]}"
+            details += f"\nstderr: {stderr[-2000:]}"
 
-        # Determine status
-        if exit_code == 0:
-            status = "PASS"
+        if exit_code == -2:
+            status = "BLOCKED"
         elif exit_code == -1:
             status = "BLOCKED"
+        elif exit_code == 0:
+            status = "PASS"
         else:
             status = "FAIL"
-
         self.report.add(VerificationResult(
             name="runGameTest",
             status=status,
@@ -270,35 +349,49 @@ class Verifier:
             exit_code=exit_code,
         ))
 
-    def verify_jar_resources(self, expected_items: Optional[list] = None,
-                             expected_blocks: Optional[list] = None) -> None:
-        """Check generated JAR for expected resources."""
-        build_jar = self.mod_dir / "build" / "libs" / f"{self.mod_dir.name}-1.0.0.jar"
-        exit_code, details = check_jar_resources(
-            build_jar, expected_items, expected_blocks
-        )
-        status = "PASS" if exit_code == 0 else "FAIL"
+    def verify_jar_resources(self) -> None:
+        """Check the built JAR for the mod's expected resources."""
+        build_jar = self._find_built_jar()
+        if build_jar is None:
+            self.report.add(VerificationResult(
+                name="jar_resources",
+                status="FAIL",
+                details="No built JAR found in build/libs.",
+                exit_code=1,
+            ))
+            return
+        exit_code, details = check_jar_resources(build_jar, self._expected_jar_entries())
         self.report.add(VerificationResult(
             name="jar_resources",
-            status=status,
+            status="PASS" if exit_code == 0 else "FAIL",
             details=details,
             exit_code=exit_code,
             jar_path=build_jar,
         ))
 
+    def run_all(self, run_game_tests: bool = True) -> VerificationReport:
+        """Run every check, write the reports, and return the report."""
+        self.report.start_time = datetime.now(timezone.utc).isoformat()
+        self.verify_build()
+        if run_game_tests:
+            self.verify_game_tests()
+        self.verify_jar_resources()
+        self.report.end_time = datetime.now(timezone.utc).isoformat()
+        self.write_reports()
+        return self.report
+
     def write_reports(self) -> None:
-        """Write all verification reports."""
+        """Write JSON and Markdown reports."""
         report_path = self.report_dir / "summary.json"
         self.report.write_report(report_path)
 
-        # Also write human-readable summary
         summary = self.report.to_summary()
         summary_path = self.report_dir / "summary.md"
         lines = [
-            f"# Native Creation Verification Report",
+            "# Native Creation Verification Report",
             f"**Mod:** {self.report.mod_id}",
             f"**Minecraft Version:** {self.report.mc_version}",
-            f"**Generated:** {self.report.start_time or 'N/A'}",
+            f"**Started:** {self.report.start_time or 'N/A'}",
             f"**Completed:** {self.report.end_time or 'N/A'}",
             "",
             "## Summary",
@@ -312,6 +405,6 @@ class Verifier:
             "## Individual Results",
         ]
         for r in self.report.results:
-            lines.append(f"- **{r.name}**: `{r.status}` - {r.details[:100]}")
+            lines.append(f"- **{r.name}**: `{r.status}` - {r.details[:200]}")
         lines.append("")
         summary_path.write_text("\n".join(lines), encoding="utf-8")
