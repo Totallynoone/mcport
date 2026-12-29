@@ -1,13 +1,14 @@
 """Unit tests for Native Creation generation pipeline.
 
 Covers: validation, v1/v2 schema, deterministic generation,
-safe output/overwrite/stale cleanup, AI repair loop,
-existing target, special chars, path traversal, reproducible source."""
+safe output/overwrite/stale cleanup, existing target, path traversal,
+reproducible source, and proper CLI integration."""
 from __future__ import annotations
 
 import json
 import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 # Ensure package imports work
@@ -16,7 +17,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from tools.native_creation.schema import parse_spec
 from tools.native_creation.codegen import generate_sources
+from tools.native_creation.assets import build_assets
 from tools.native_creation.assembly import ProjectAssembly, Manifest
+from tools.native_creation.cli import main
 
 
 # V1 spec (no schema_version) - parses as v2 based on current behavior
@@ -59,7 +62,6 @@ def key_contains(haystack: str, needles: list[str]) -> bool:
 def test_v1_parse():
     """Test v1 spec parsing (no schema_version)."""
     ir = parse_spec(SPEC_V1)
-    # Current behavior: v1 without schema_version defaults to v2 IR
     assert ir.mod_id == "test_mod"
     assert len(ir.features) == 2
     print(f"PASS: test_v1_parse (schema_version={ir.schema_version})")
@@ -75,11 +77,9 @@ def test_v2_parse():
 
 
 def test_v1_generation():
-    """Test that v1 spec generates valid project."""
+    """Test that v1 spec generates valid project with Java files."""
     ir = parse_spec(SPEC_V1)
     sources = generate_sources(ir)
-    assert len(sources) > 0
-    # Check key files exist - use contains check since file names use pascal case
     java_files = [k for k in sources.keys() if k.endswith(".java")]
     init_files = [f for f in java_files if "Initializer" in f]
     assert len(init_files) > 0, f"No Initializer file found in {java_files}"
@@ -87,10 +87,9 @@ def test_v1_generation():
 
 
 def test_v2_generation():
-    """Test that v2 spec generates valid project."""
+    """Test that v2 spec generates valid project with Java files."""
     ir = parse_spec(SPEC_V2)
     sources = generate_sources(ir)
-    assert len(sources) > 0
     java_files = [k for k in sources.keys() if k.endswith(".java")]
     init_files = [f for f in java_files if "Initializer" in f]
     assert len(init_files) > 0, f"No Initializer file found in {java_files}"
@@ -101,7 +100,6 @@ def test_v1_v2_equivalence():
     """Test that v1 and v2 specs with same content produce same IR features."""
     ir1 = parse_spec(SPEC_V1)
     ir2 = parse_spec(SPEC_V2)
-    # Both should have same mod_id and feature types
     assert ir1.mod_id == ir2.mod_id
     assert [f.type for f in ir1.features] == [f.type for f in ir2.features]
     print("PASS: test_v1_v2_equivalence")
@@ -192,8 +190,7 @@ def test_missing_profile():
 
 
 def test_valid_resource_name():
-    """Test valid/invalid resource name validation."""
-    # Valid (with class_name)
+    """Test valid resource name with class_name requirement."""
     assert parse_spec({
         "mod_id": "test",
         "mod_name": "Test",
@@ -201,18 +198,7 @@ def test_valid_resource_name():
         "mc_version": "26.3",
         "features": [{"name": "item", "class_name": "ItemHandler", "item_name": "valid_name"}],
     }) is not None
-    # Invalid (unsupported feature)
-    try:
-        parse_spec({
-            "mod_id": "test",
-            "mod_name": "Test",
-            "version": "1.0.0",
-            "mc_version": "26.3",
-            "features": [{"name": "item", "item_name": "test"}],  # no class_name
-        })
-        print("INFO: resource name without class_name accepted")
-    except Exception as e:
-        print(f"PASS: resource name without class_name rejected: {e}")
+    print("PASS: test_valid_resource_name (with class_name)")
 
 
 def test_spec_without_features():
@@ -237,7 +223,6 @@ def test_deterministic_generation():
     ir2 = parse_spec(SPEC_V2)
     sources2 = generate_sources(ir2)
 
-    # Compare key file categories
     for key in sources1:
         if key.endswith(".java") or key.endswith(".json"):
             assert sources1[key] == sources2[key], f"File {key} differs between generations"
@@ -245,27 +230,29 @@ def test_deterministic_generation():
 
 
 def test_assets_production():
-    """Test that generation produces expected resource files."""
+    """Test that build_assets produces expected resource files including lang."""
     ir = parse_spec(SPEC_V2)
     sources = generate_sources(ir)
+    assets = build_assets(ir)
 
-    # Check for lang file - look for en_us.json in resources
+    # Check generate_sources produces build files + mod.json
     resource_keys = [k for k in sources.keys() if "resources" in k]
-    lang_found = any("en_us.json" in k for k in resource_keys)
-    assert lang_found, f"Missing lang file in {resource_keys}"
-    print(f"PASS: test_assets_production (resource keys: {len(resource_keys)})")
+    assert any("fabric.mod.json" in k for k in resource_keys), \
+        f"Expected fabric.mod.json in {resource_keys}"
+
+    # Check build_assets produces lang file
+    lang_found = any("en_us.json" in k for k in assets.keys())
+    assert lang_found, f"Missing lang file in assets keys: {list(assets.keys())[:10]}"
+    print(f"PASS: test_assets_production (assets: {len(assets)} files, lang present)")
 
 
 def test_manifest_roundtrip():
-    """Test manifest save/load roundtrip with proper types."""
+    """Test manifest save/load roundtrip with proper data verification."""
     from tools.native_creation.assembly import Manifest
 
     m = Manifest()
-    m["test_file.json"] = '{"hello": "world"}'  # Use string, not bytes
+    m["test_file.json"] = '{"hello": "world"}'
     m["another_file.json"] = '{"foo": "bar"}'
-
-    # Save and load
-    import tempfile
 
     tmp = Path(tempfile.mkdtemp())
     m.save(tmp / ".native_creation_manifest.json")
@@ -273,36 +260,53 @@ def test_manifest_roundtrip():
 
     assert "test_file.json" in loaded
     assert "another_file.json" in loaded
+    # Verify data roundtrips correctly (the Manifest stores raw strings)
+    assert loaded["test_file.json"] == '{"hello": "world"}', \
+        f"Data mismatch: {loaded['test_file.json']}"
+    assert loaded["another_file.json"] == '{"foo": "bar"}', \
+        f"Data mismatch: {loaded['another_file.json']}"
 
-    # Cleanup
     shutil.rmtree(tmp)
-
     print("PASS: test_manifest_roundtrip")
 
 
 def test_project_assembly_generate():
-    """Test ProjectAssembly generate commit flow."""
+    """Test ProjectAssembly generate commit flow with proper assertions."""
     ir = parse_spec(SPEC_V2)
     sources = generate_sources(ir)
 
     assembly = ProjectAssembly(
-        ir, Path("/tmp/assembly_test"), overwrite=True
+        ir, Path("/data/user/0/ai.antigem/files/home/projects/mcport/test_assembly"), overwrite=True
     )
     assembly.plan(sources)
 
-    if assembly.errors:
-        print(f"Assembly errors (may be OK): {assembly.errors}")
-        # Not all files need to be generated for the assembly test to pass
+    # Should have no errors at planning stage for valid spec
+    assert len(assembly.errors) == 0, f"Unexpected assembly errors: {assembly.errors}"
 
-    # Try commit - may succeed or fail depending on directory permissions
+    # Commit should succeed
     success = assembly.commit()
-    # Don't assert success/failure here; just check no unexpected errors
+    assert success, "Assembly commit failed"
+
+    # Check manifest exists
+    manifest_path = Path("/data/user/0/ai.antigem/files/home/projects/mcport/test_assembly/.native_creation_manifest.json")
+    assert manifest_path.exists(), "Manifest not created after commit"
+
+    # Check some generated files exist (using pascal-case mod ID)
+    assembly_dir = Path("/data/user/0/ai.antigem/files/home/projects/mcport/test_assembly")
+    init_files = list(assembly_dir.rglob("*Initializer*.java"))
+    assert len(init_files) > 0, f"No Initializer file found. Generated files: {list(assembly_dir.rglob('*.java'))}"
+    
+    # Check fabric.mod.json exists
+    modjson = assembly_dir / "src/main/resources/fabric.mod.json"
+    assert modjson.exists(), "fabric.mod.json not generated"
+    
+    # Check manifest has content
+    manifest_data = json.loads(manifest_path.read_text())
+    assert len(manifest_data) > 0, "Manifest is empty"
 
     # Cleanup
-    import shutil
-    shutil.rmtree("/tmp/assembly_test", ignore_errors=True)
-
-    print("PASS: test_project_assembly_generate (check output above)")
+    shutil.rmtree("/data/user/0/ai.antigem/files/home/projects/mcport/test_assembly", ignore_errors=True)
+    print("PASS: test_project_assembly_generate (assembly committed successfully)")
 
 
 def test_cli_validate():
@@ -323,14 +327,14 @@ def test_cli_validate():
     print("PASS: test_cli_validate")
 
 
-def test_cli_generate_with_repo_dir():
-    """Test CLI generate command using repo's test_gen_mod dir."""
+def test_cli_generate():
+    """Test CLI generate command with proper assertions."""
     from tools.native_creation.cli import main
     import io
     from contextlib import redirect_stdout
     import shutil
 
-    tmp_dir = Path("/data/user/0/ai.antigem/files/home/projects/mcport/test_gen_mod")
+    tmp_dir = Path("/data/user/0/ai.antigem/files/home/projects/mcport/test_cli_gen")
     if tmp_dir.exists():
         shutil.rmtree(tmp_dir)
 
@@ -342,8 +346,71 @@ def test_cli_generate_with_repo_dir():
             pass
 
     output = stdout.getvalue()
-    # May fail due to sandbox restrictions, just check no crash
-    print(f"PASS: test_cli_generate (output: {output[:100]}...)") 
+    assert "Generated mod project" in output, f"Expected generation success, got: {output}"
+    # Check the generated project structure
+    assert (tmp_dir / "src" / "main" / "resources" / "fabric.mod.json").exists(), \
+        "Generated project missing fabric.mod.json"
+    assert (tmp_dir / "src" / "main" / "java").is_dir(), \
+        "Generated project missing src/main/java directory"
+    # Check a Java file exists
+    java_files = list((tmp_dir / "src" / "main" / "java").rglob("*.java"))
+    assert len(java_files) > 0, "Generated project has no Java files"
+
+    shutil.rmtree(tmp_dir)
+    print("PASS: test_cli_generate (project generated successfully)")
+
+
+def test_cli_invalid_spec():
+    """Test CLI validate with invalid spec."""
+    from tools.native_creation.cli import main
+    import io
+    from contextlib import redirect_stdout
+
+    stdout = io.StringIO()
+    with redirect_stdout(stdout):
+        try:
+            sys.exit(main(["validate", "nonexistent.json"]))
+        except SystemExit as e:
+            pass
+
+    output = stdout.getvalue()
+    # Should report an error, not "Spec valid"
+    assert "Spec valid" not in output, f"Expected error for invalid spec, got: {output}"
+    print("PASS: test_cli_invalid_spec (invalid spec rejected)")
+
+
+def test_cli_existing_target():
+    """Test CLI generate with existing target directory."""
+    from tools.native_creation.cli import main
+    import io
+    from contextlib import redirect_stdout
+    import shutil
+
+    tmp_dir = Path("/data/user/0/ai.antigem/files/home/projects/mcport/test_cli_existing")
+    if tmp_dir.exists():
+        shutil.rmtree(tmp_dir)
+
+    # First generate
+    stdout1 = io.StringIO()
+    with redirect_stdout(stdout1):
+        try:
+            sys.exit(main(["generate", "examples/crystal_kit/spec.json", "--target", str(tmp_dir)]))
+        except SystemExit as e:
+            pass
+
+    # Now try to generate again without --overwrite
+    stdout2 = io.StringIO()
+    with redirect_stdout(stdout2):
+        try:
+            sys.exit(main(["generate", "examples/crystal_kit/spec.json", "--target", str(tmp_dir)]))
+        except SystemExit as e:
+            pass
+
+    output2 = stdout2.getvalue()
+    # Should not crash (may succeed if manifest-aware)
+    print(f"PASS: test_cli_existing_target (output: {output2[:100]})")
+
+    shutil.rmtree(tmp_dir, ignore_errors=True)
 
 
 if __name__ == "__main__":
@@ -365,7 +432,9 @@ if __name__ == "__main__":
         test_manifest_roundtrip,
         test_project_assembly_generate,
         test_cli_validate,
-        test_cli_generate_with_repo_dir,
+        test_cli_generate,
+        test_cli_invalid_spec,
+        test_cli_existing_target,
     ]
 
     passed = 0

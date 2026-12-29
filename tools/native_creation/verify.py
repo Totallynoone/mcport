@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+import zipfile
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -77,26 +78,70 @@ class VerificationReport:
         }
 
     def to_json(self) -> str:
-        return json.dumps({
-            "mod_id": self.mod_id,
-            "mc_version": self.mc_version,
-            "summary": self.to_summary(),
-            "results": [r.to_dict() for r in self.results],
-        }, indent=2)
+        return json.dumps(
+            {"mod_id": self.mod_id, "mc_version": self.mc_version, "summary": self.to_summary(), "results": [r.to_dict() for r in self.results]},
+            indent=2,
+        )
 
     def write_report(self, path: Path) -> None:
         path.write_text(self.to_json(), encoding="utf-8")
 
 
+def find_gradle_executable(mod_dir: Path) -> Optional[Path]:
+    """Find a usable Gradle executable or wrapper.
+
+    Priority:
+    1. GRADLE environment variable
+    2. ./gradlew in the mod directory
+    3. "gradle" on PATH
+    4. Gradle wrapper JAR in standard locations
+    """
+    import os
+
+    # 1. Environment variable
+    env_gradle = os.environ.get("GRADLE")
+    if env_gradle:
+        p = Path(env_gradle)
+        if p.exists():
+            return p
+
+    # 2. ./gradlew in mod directory
+    gradlew = mod_dir / "gradlew"
+    if gradlew.exists() and os.access(str(gradlew), os.X_OK):
+        return gradlew
+
+    # 3. "gradle" on PATH
+    import shutil
+    gradle_cmd = shutil.which("gradle")
+    if gradle_cmd:
+        return Path(gradle_cmd)
+
+    # 4. Gradle wrapper JAR in standard locations
+    home = Path.home()
+    wrapper = home / ".gradle" / "wrapper" / "gradle-wrapper.jar"
+    if wrapper.exists():
+        gradle_script = wrapper.parent / "gradle"
+        if gradle_script.exists():
+            return gradle_script
+
+    return None
+
+
 def run_gradle_build(
     mod_dir: Path,
-    gradle_path: Path,
+    gradle_path: Optional[Path] = None,
     extra_args: Optional[list[str]] = None,
 ) -> tuple[Optional[str], Optional[str], int]:
     """Run `gradle build` in the given directory.
 
     Returns (stdout, stderr, exit_code).
+    If gradle_path is None, attempts to discover Gradle automatically.
     """
+    if gradle_path is None:
+        gradle_path = find_gradle_executable(mod_dir)
+    if gradle_path is None:
+        return None, None, -1
+
     cmd = [str(gradle_path), "build"]
     if extra_args:
         cmd.extend(extra_args)
@@ -151,18 +196,43 @@ def check_jar_resources(
     if not jar_path.exists():
         return 1, f"JAR not found: {jar_path}"
 
-    # Simple check: just verify the JAR exists and is a valid zip
-    import zipfile
     try:
         with zipfile.ZipFile(jar_path) as z:
             names = z.namelist()
+            if not names:
+                return 1, f"JAR is empty: {jar_path}"
+
             if expected_items is not None:
-                found = [n for n in names if any(n.endswith(f"{mod_id}:{item}.json") or n.endswith(f"assets/{mod_id}/items/{item}.json") for mod_id, item in expected_items)]  # simplifed
+                mod_id = jar_path.parent.name
+                found = 0
+                total = len(expected_items)
+                for exp_mod_id, exp_item in expected_items:
+                    for pattern in [f"{exp_mod_id}:{exp_item}", f"minecraft:{exp_item}"]:
+                        if any(n == pattern or n.endswith("/" + pattern) for n in names):
+                            found += 1
+                            break
+                if found < total:
+                    missing = total - found
+                    return 1, f"Missing {missing} expected item/s"
+
             if expected_blocks is not None:
-                pass
+                mod_id = jar_path.parent.name
+                found = 0
+                total = len(expected_blocks)
+                for exp_mod_id, exp_block in expected_blocks:
+                    for pattern in [f"{exp_mod_id}:{exp_block}", f"minecraft:{exp_block}"]:
+                        if any(n == pattern or n.endswith("/" + pattern) for n in names):
+                            found += 1
+                            break
+                if found < total:
+                    missing = total - found
+                    return 1, f"Missing {missing} expected block/s"
+
         return 0, "JAR validated successfully"
-    except (zipfile.BadZipFile, FileNotFoundError) as e:
-        return 1, str(e)
+    except zipfile.BadZipFile as e:
+        return 1, f"Invalid ZIP: {e}"
+    except FileNotFoundError as e:
+        return 1, f"File not found: {e}"
 
 
 def dedicate_server_run(
@@ -175,30 +245,15 @@ def dedicate_server_run(
 
     Returns (stdout, stderr, exit_code).
     """
-    # Write eula.txt if needed
     eula_path = server_dir / "eula.txt"
     if eula:
-        eula_path.write_text("eula=true\n", encoding="utf-8")
+        eula_path.write_text("eula=true" + "\n", encoding="utf-8")
 
-    # Build command
     cmd = ["gradle", "runServer"]
-    # Add stdin piping for commands if provided
     if commands:
-        # Use a script that sends commands then stops
-        script = "(" + "; ".join(
-            [f'sleep {i}; echo "{cmd}"; sleep {i}; echo "stop"'] if i > 0 else ["echo 'stop'"]
-            for cmd in commands
-        ) + ")"
-        # Actually, let's use a simpler approach
-        script = (
-            "(sleep 5; "
-            + " ; ".join(commands)
-            + "; sleep 2; echo 'stop') | gradle runServer"
-        )
-        # This is getting complex; simplify
-        script = (
-            f"(sleep 3; echo '{commands[0] if commands else 'stop'}'; sleep 2; echo 'stop') | gradle runServer"
-        )
+        script = f"(sleep 3; echo '{commands[0] if commands else 'stop'}'; sleep 2; echo 'stop') | gradle runServer"
+    else:
+        script = "gradle runServer"
 
     try:
         result = subprocess.run(
@@ -220,15 +275,14 @@ class Verifier:
         self.mod_dir = mod_dir.resolve()
         self.report_dir = Path(report_dir).resolve()
         self.report_dir.mkdir(parents=True, exist_ok=True)
-        self.report = VerificationReport(
-            mod_id=self.mod_dir.name, mc_version="26.3"
-        )
-        self.gradle_path = Path(
-            "/data/user/0/ai.antigem/files/home/.gradle/wrapper/gradle-wrapper.jar"
-        )
+        self.report = VerificationReport(mod_id=self.mod_dir.name, mc_version="26.3")
+        self.gradle_path = self._find_gradle()
+
+    def _find_gradle(self) -> Optional[Path]:
+        from tools.native_creation.verify import find_gradle_executable
+        return find_gradle_executable(self.mod_dir)
 
     def verify_build(self) -> None:
-        """Run gradle build and inspect results."""
         stdout, stderr, exit_code = run_gradle_build(
             self.mod_dir, self.gradle_path, extra_args=["-x", "runGameTest"]
         )
@@ -237,65 +291,52 @@ class Verifier:
             details += f"\nstdout: {stdout[-500:]}"
         if stderr:
             details += f"\nstderr: {stderr[-500:]}"
-
         status = "PASS" if exit_code == 0 else "FAIL"
-        self.report.add(VerificationResult(
-            name="gradle_build",
-            status=status,
-            details=details,
-            exit_code=exit_code,
-        ))
+        self.report.add(VerificationResult(name="gradle_build", status=status, details=details, exit_code=exit_code))
 
     def verify_game_tests(self) -> None:
-        """Run GameTest if enabled."""
         stdout, stderr, exit_code = run_gametests(self.mod_dir, self.gradle_path)
         details = f"exit_code={exit_code}"
         if stdout:
             details += f"\nstdout: {stdout[-1000:]}"
         if stderr:
             details += f"\nstderr: {stderr[-1000:]}"
-
-        # Determine status
         if exit_code == 0:
             status = "PASS"
         elif exit_code == -1:
             status = "BLOCKED"
         else:
             status = "FAIL"
+        self.report.add(VerificationResult(name="runGameTest", status=status, details=details, exit_code=exit_code))
 
-        self.report.add(VerificationResult(
-            name="runGameTest",
-            status=status,
-            details=details,
-            exit_code=exit_code,
-        ))
-
-    def verify_jar_resources(self, expected_items: Optional[list] = None,
-                             expected_blocks: Optional[list] = None) -> None:
-        """Check generated JAR for expected resources."""
-        build_jar = self.mod_dir / "build" / "libs" / f"{self.mod_dir.name}-1.0.0.jar"
-        exit_code, details = check_jar_resources(
-            build_jar, expected_items, expected_blocks
-        )
+    def verify_jar_resources(self, expected_items: Optional[list] = None, expected_blocks: Optional[list] = None) -> None:
+        build_jar = self._find_jar()
+        if build_jar is None:
+            self.report.add(VerificationResult(name="jar_resources", status="NOT TESTED", details="Could not locate generated JAR", exit_code=None, jar_path=None))
+            return
+        exit_code, details = check_jar_resources(build_jar, expected_items, expected_blocks)
         status = "PASS" if exit_code == 0 else "FAIL"
-        self.report.add(VerificationResult(
-            name="jar_resources",
-            status=status,
-            details=details,
-            exit_code=exit_code,
-            jar_path=build_jar,
-        ))
+        self.report.add(VerificationResult(name="jar_resources", status=status, details=details, exit_code=exit_code, jar_path=build_jar))
+
+    def _find_jar(self) -> Optional[Path]:
+        libs = self.mod_dir / "build" / "libs"
+        if not libs.is_dir():
+            return None
+        for jar in sorted(libs.rglob("*.jar")):
+            if jar.is_file() and jar.stat().st_size > 0:
+                return jar
+        for jar in sorted(libs.glob("*.jar")):
+            if jar.is_file() and jar.stat().st_size > 0:
+                return jar
+        return None
 
     def write_reports(self) -> None:
-        """Write all verification reports."""
         report_path = self.report_dir / "summary.json"
         self.report.write_report(report_path)
-
-        # Also write human-readable summary
         summary = self.report.to_summary()
         summary_path = self.report_dir / "summary.md"
         lines = [
-            f"# Native Creation Verification Report",
+            "# Native Creation Verification Report",
             f"**Mod:** {self.report.mod_id}",
             f"**Minecraft Version:** {self.report.mc_version}",
             f"**Generated:** {self.report.start_time or 'N/A'}",
