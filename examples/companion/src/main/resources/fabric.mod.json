@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "companion",
+  "version": "1.0.0",
+  "name": "Scripted Companion",
+  "description": "A scripted helper mob for Minecraft 26.3. It takes simple chat orders, gathers blocks, delivers items, follows, waits, explores, guards and wanders. No AI service and no API keys.",
+  "authors": [
+    {
+      "name": "MCPort AI"
+    }
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.example.companion.CompanionMod"
+    ],
+    "client": [
+      "com.example.companion.CompanionClient"
+    ],
+    "fabric-gametest": [
+      "com.example.companion.CompanionGameTests"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

@@ -1,0 +1,727 @@
+Scripted Companion phrases: 86 keys, 554 lines. Placeholders: {item}, {count}.
+
+[greeting] (8)
+  Hey there, boss!
+  Hello! Good to see you.
+  Hi! I was just looking around.
+  Hey! Ready for work.
+  Morning, boss. What do you need?
+  Hello hello! What is the plan?
+  Hey, I am here. What should I do?
+  Hi! I am bored. Give me a job.
+
+[greeting_again] (6)
+  Back again? I am still here.
+  Hey, I did not go anywhere.
+  Hi again! What now?
+  You missed me, right?
+  Hello again, boss.
+  Still here. Still ready.
+
+[greeting_night] (5)
+  It is dark out. Stay close.
+  Night time. Monsters will come.
+  Good evening. Want me to guard?
+  It is late. Maybe we should find shelter.
+  Evening, boss. Watch your step.
+
+[thanks] (8)
+  No problem, boss.
+  Happy to help.
+  Anytime.
+  That is what I am here for.
+  You are welcome.
+  All part of the job.
+  Glad I could help.
+  No thanks needed.
+
+[thanks_work] (6)
+  I try my best.
+  Thanks, boss. I aim to please.
+  Nice to hear that.
+  Makes the work worth it.
+  Appreciate it.
+  I will keep it up.
+
+[bye] (6)
+  See you later, boss.
+  Bye! I will hold the fort.
+  Later! Do not die out there.
+  Take care.
+  See ya around.
+  Goodbye. Call me if you need me.
+
+[welcome] (5)
+  Welcome back, boss.
+  Good to see you again.
+  There you are. I was waiting.
+  Back from the trip? Nice.
+  Hello again. What next?
+
+[sorry] (6)
+  My bad, boss.
+  Sorry about that.
+  That was on me.
+  Oops. I will fix it.
+  Sorry, I got stuck.
+  My fault. I will do better.
+
+[yes] (8)
+  Yes, boss.
+  Sure thing.
+  On it.
+  You got it.
+  Consider it done.
+  Right away.
+  Got it.
+  Okay, boss.
+
+[no] (8)
+  I cannot do that.
+  Sorry, no can do.
+  That will not work.
+  I cannot do that one.
+  No, boss. Not that one.
+  Nope. I cannot do it.
+  That is beyond me.
+  I have to say no to that.
+
+[ack_wood] (7)
+  On it. I will find a tree.
+  Wood? I will go chop some.
+  Trees, here I come.
+  I will get logs for you.
+  Chop chop. Literally.
+  I will bring back some wood.
+  Looking for a tree now.
+
+[ack_stone] (7)
+  Stone it is. I will grab some.
+  I will mine some stone.
+  Rocks? On it.
+  Going for stone now.
+  I will dig up some cobble for you.
+  Stone, coming right up.
+  I will find a rock to break.
+
+[ack_ore] (7)
+  Ore? I will keep an eye out.
+  Going mining for ore.
+  I will look for ore blocks.
+  Ores, here I come.
+  Let me find some shiny rocks.
+  I will dig until I find ore.
+  Searching for ore now, boss.
+
+[ack_food] (7)
+  I will find something to eat.
+  Going to harvest some crops.
+  Food, got it. Let me look around.
+  I will check the farms.
+  Looking for ripe crops now.
+  I will bring back some food.
+  Time to raid the garden. Politely.
+
+[ack_mine] (7)
+  I will look for {item}.
+  Going to find {item} now.
+  On it. I will dig up {item}.
+  {item}? Let me look around.
+  I will bring you {item}.
+  Searching for {item} now.
+  Got it. {item} is on my list.
+
+[ack_give] (7)
+  Alright, here comes the loot.
+  I will hand over what I have.
+  Let me empty my pockets for you.
+  Coming over to drop the goods.
+  Okay, I will bring it to you.
+  Your items, coming right up.
+  Dropping my stuff for you now.
+
+[ack_come] (7)
+  Coming!
+  On my way.
+  Be right there.
+  Coming to you, boss.
+  Right behind you.
+  I am on the way.
+  Give me a second, I am coming.
+
+[ack_follow] (7)
+  I will follow you.
+  Right behind you, boss.
+  Lead the way.
+  I will stick with you.
+  Following now.
+  Okay, I will stay close.
+  Where you go, I go.
+
+[ack_stay] (7)
+  Staying here.
+  I will hold this spot.
+  Fine, I will wait right here.
+  Not moving from this spot.
+  Holding position.
+  I will stay put.
+  Standing guard here then.
+
+[ack_wander] (6)
+  I will wander around a bit.
+  Free roam? Sounds good.
+  I will take a little walk.
+  Time to stretch my legs.
+  I will explore around here.
+  Wandering off for a bit.
+
+[ack_explore] (6)
+  I will scout the area.
+  Going exploring.
+  I will look around and report back.
+  Off to check the area.
+  Scouting now, boss.
+  I will see what is out there.
+
+[ack_guard] (7)
+  I will guard you.
+  Watching your back now.
+  Nothing gets past me.
+  Guard duty. Got it.
+  I will keep the monsters away.
+  I am on guard.
+  Standing watch, boss.
+
+[ack_stop] (8)
+  Stopping.
+  Okay, stopping.
+  All done. I will stop.
+  Stopping now, boss.
+  Task cancelled.
+  On hold. What next?
+  I quit that job.
+  Stopping. I am free.
+
+[ack_wait] (6)
+  Waiting, boss.
+  I will hold on.
+  Okay, I will wait.
+  Waiting right here.
+  Take your time.
+  No rush. I am waiting.
+
+[ack_dance] (6)
+  Watch this!
+  Time to dance!
+  You want a show? Here it is.
+  Spinning time!
+  Party trick incoming!
+  I call this the compass spin.
+
+[ack_status] (5)
+  Checking my status.
+  Here is my report.
+  Let me see.
+  One moment, checking.
+  Reporting in.
+
+[ack_help] (5)
+  Here is what I can do.
+  I can do a lot. Check the list.
+  These are my commands.
+  Let me tell you what I know.
+  Listening for requests now.
+
+[working] (7)
+  Working on it.
+  Give me a minute.
+  Still working.
+  Almost there.
+  Keep your pants on, I am doing it.
+  It takes time, boss.
+  Working, working.
+
+[chopping] (7)
+  Chop chop.
+  Timber!
+  This tree is coming down.
+  Breaking logs now.
+  One log at a time.
+  Hear that? That is me chopping.
+  Down goes the tree.
+
+[digging] (7)
+  Digging now.
+  Working on the stone.
+  Breaking the block.
+  This rock is tough.
+  One hit. Two hits. Done.
+  Dig dig dig.
+  Making a hole, as requested.
+
+[searching_wood] (6)
+  Looking for a tree.
+  I do not see wood yet.
+  Where is a forest when you need one?
+  Scanning for logs.
+  No trees nearby so far.
+  Let me find a nice tree.
+
+[searching_stone] (6)
+  Looking for stone.
+  Scanning the ground for rocks.
+  I need to find some stone.
+  No stone in sight yet.
+  Let me check around.
+  Hunting for cobble.
+
+[searching_ore] (6)
+  Looking for ore.
+  No ore in sight yet.
+  Ore is hard to find up here.
+  Scanning for shiny blocks.
+  Ore, ore, where are you?
+  Still hunting for ore.
+
+[searching_food] (6)
+  Looking for food.
+  No crops nearby.
+  Where is a farm?
+  Scanning for ripe plants.
+  I hope there are berries around.
+  Still looking for something to eat.
+
+[heading_there] (6)
+  On my way.
+  Heading over.
+  Walking there now.
+  Almost at the spot.
+  Moving to it.
+  Going to the block now.
+
+[found_target] (7)
+  Found it!
+  There it is.
+  Got a target.
+  I see it. Going in.
+  Found what I need.
+  That one looks good.
+  Target spotted.
+
+[found_tree] (6)
+  Found a tree.
+  Nice tree over there.
+  That tree is mine.
+  Spotted a tree.
+  Here is some wood.
+  Tree located.
+
+[found_ore] (6)
+  Found ore!
+  Ore spotted.
+  Hello, shiny rocks.
+  That looks like ore.
+  Got an ore block.
+  Ore located.
+
+[found_crop] (5)
+  Found crops.
+  Perfect, some ripe plants.
+  Food located.
+  That looks ready to pick.
+  Spotted something to harvest.
+
+[delivery] (10)
+  Here you go.
+  There you have it, boss.
+  All yours.
+  Delivery for you.
+  Here is the stuff.
+  Take it. {count} {item}.
+  Freshly gathered. {count} {item}.
+  Here you go: {count} {item}.
+  Catch!
+  Special delivery: {count} {item}.
+
+[delivery_partial] (7)
+  That is all I could find.
+  It is not much, but here you go.
+  I only found some. Here.
+  Here is what I got. {count} {item}.
+  Not the full order, but it is something.
+  Ran out of luck. Take what I found.
+  Partial delivery: {count} {item}.
+
+[delivery_nothing] (6)
+  Here, take my whole stash.
+  Emptying my pockets now.
+  All yours, boss.
+  Here is everything I have.
+  Take it all.
+  Here is my backpack, basically.
+
+[got_item] (8)
+  Got {count} {item}.
+  Picked up {count} {item}.
+  That is {count} {item} in the bag.
+  Added {count} {item} to my pack.
+  Nice, {count} {item}.
+  {count} {item}, safely in my hands.
+  I have {count} {item} now.
+  One more: {count} {item}.
+
+[empty_hands] (6)
+  My pockets are empty.
+  I have nothing to give.
+  Nothing in my pack.
+  I have nothing yet, boss.
+  Empty handed right now.
+  No items on me.
+
+[pickup] (6)
+  Picking it up.
+  Grabbing the drops.
+  Mine, mine, mine.
+  Got it.
+  Into the bag it goes.
+  Thank you for the free stuff.
+
+[dropping] (6)
+  Dropping it now.
+  Here it comes.
+  Tossing it over.
+  Catch!
+  Releasing the goods.
+  Item drop, incoming.
+
+[no_wood] (7)
+  I cannot find any trees nearby.
+  No wood around here, boss.
+  I looked, but there are no trees.
+  There is no forest in sight.
+  No logs here. Maybe go further out?
+  I see no wood at all.
+  No tree found. Need to go somewhere greener.
+
+[no_stone] (7)
+  I cannot find stone here.
+  No rocks around.
+  The ground is too soft. No stone here.
+  No stone in reach, boss.
+  I found nothing solid to dig.
+  No cobble around here.
+  Stone? None in sight.
+
+[no_ore] (6)
+  No ore around, boss.
+  I cannot find any ore here.
+  Not a single ore block nearby.
+  No ore in sight.
+  This area has no ore. Try deeper.
+  I looked everywhere and found no ore.
+
+[no_food] (6)
+  I found no food.
+  No crops around here.
+  Nothing edible in sight.
+  There is nothing to harvest here.
+  No food found, boss.
+  No berries, no crops, no luck.
+
+[no_block] (7)
+  I cannot find any {item} nearby.
+  No {item} around here.
+  I looked, but no {item}.
+  There is no {item} in reach.
+  I cannot see any {item}.
+  No {item} found, boss.
+  Where is a {item} when you need one?
+
+[cant_reach] (6)
+  I can see it, but I cannot reach it.
+  That block is out of reach.
+  I am stuck. I cannot get to it.
+  There is no path to that spot.
+  I cannot get close enough.
+  I see the target, but my legs say no.
+
+[owner_far] (7)
+  You are too far away, boss.
+  I cannot reach you. Come closer?
+  Where did you go? I cannot find you.
+  You are too far. Wait for me?
+  I lost you. I will stay here.
+  Come back! I have stuff for you.
+  I cannot deliver if I cannot see you.
+
+[no_owner] (6)
+  I do not know who my boss is.
+  I have no owner. Spawn me properly.
+  I forgot who I work for.
+  No boss found. I will just stand here.
+  Who am I working for again?
+  I need a player to follow.
+
+[inventory_full] (6)
+  My backpack is full.
+  No more room in my pack.
+  I cannot carry any more.
+  My hands are full.
+  That is all I can carry.
+  Backpack at maximum. I should drop this off.
+
+[stuck] (6)
+  I am stuck.
+  Something is in my way.
+  I cannot move. Let me think.
+  I am stuck on the terrain.
+  My path is blocked.
+  I got wedged somewhere.
+
+[follow_yes] (6)
+  I will follow you.
+  Right behind you, boss.
+  Lead the way.
+  I am sticking with you.
+  Following.
+  Following you now.
+
+[stay_here] (7)
+  Staying here.
+  I will wait here.
+  Holding my spot.
+  Not moving an inch.
+  Standing right here.
+  I will guard this spot.
+  Okay, I stay.
+
+[wait_here] (6)
+  Waiting.
+  I will wait, boss.
+  Fine, I will wait.
+  Take your time. I am here.
+  Waiting on you.
+  No hurry. I can wait.
+
+[come_here] (6)
+  Coming!
+  On my way to you.
+  Be right there.
+  Coming over.
+  Here I come.
+  I am on my way, boss.
+
+[wander_yes] (6)
+  I will wander around.
+  Time for a little walk.
+  I will roam a bit.
+  Let me stretch my legs.
+  Wandering now.
+  I will look around this area.
+
+[guard_start] (6)
+  I am on guard.
+  Watching your back.
+  Guard mode on.
+  I will protect you.
+  Nothing gets past me, boss.
+  Standing watch.
+
+[guard_none] (6)
+  No monsters around. Good.
+  All quiet here.
+  Nothing to fight right now.
+  I see no threats.
+  The area looks safe.
+  No enemies in sight, boss.
+
+[guard_engage] (6)
+  Enemy spotted!
+  Got one! Watch me.
+  Hostile nearby. Engaging.
+  I see a monster. Going in.
+  Leaving this one to me.
+  Threat found. I am on it.
+
+[guard_done] (6)
+  Threat cleared.
+  Got it, boss.
+  Another one down.
+  All clear.
+  That was easy.
+  Monster handled.
+
+[explore_start] (6)
+  I will explore the area.
+  Going scouting.
+  Off to look around.
+  Exploring now, boss.
+  Let me check what is out there.
+  Scouting ahead.
+
+[explore_return] (6)
+  I found nothing interesting.
+  I am back. Nothing much out there.
+  Just trees and rocks, boss.
+  Explored the area. All quiet.
+  Back from my walk.
+  Nothing new out there.
+
+[status_idle] (6)
+  I am just wandering around.
+  Nothing much. Just walking.
+  I am idle, boss.
+  Just keeping an eye on things.
+  Wandering and waiting for orders.
+  Idle and ready.
+
+[status_follow] (5)
+  I am following you.
+  Right behind you, boss.
+  Staying close to you.
+  Following your steps.
+  On your trail.
+
+[status_stay] (5)
+  I am staying put.
+  Waiting right here, as told.
+  Holding this spot.
+  Not moving until you say so.
+  Still standing here.
+
+[status_gather] (6)
+  I am gathering {item}.
+  Working on getting {item}.
+  Collecting {item} right now.
+  On the {item} job.
+  Still gathering {item}.
+  I have collected {count} so far.
+
+[status_deliver] (5)
+  I am bringing you the items.
+  On my way to deliver.
+  Coming over with the loot.
+  Heading to you to drop this off.
+  Delivery in progress.
+
+[status_explore] (5)
+  I am exploring.
+  Scouting the area.
+  Out looking around.
+  Walking around and checking things.
+  Still exploring.
+
+[status_guard] (5)
+  I am guarding you.
+  On guard duty.
+  Watching for monsters.
+  Keeping an eye out.
+  Protecting you, boss.
+
+[status_inventory] (6)
+  I am carrying {count} {item}.
+  My pack has {count} {item}.
+  {count} {item} in my backpack.
+  I have {count} {item} on me.
+  Backpack: {count} {item}.
+  Currently carrying {count} {item}.
+
+[status_empty] (5)
+  My backpack is empty.
+  I have nothing on me.
+  Nothing in my pack.
+  Hands are empty.
+  No items carried.
+
+[dont_understand] (12)
+  I do not understand that.
+  Huh?
+  What do you want me to do?
+  I did not get that, boss.
+  Say that again?
+  Not sure what that means.
+  I only do simple jobs.
+  That is not in my script.
+  Sorry, I did not catch that.
+  You lost me.
+  I do not know that one.
+  Try asking me for wood, stone, ore, or food.
+
+[dont_understand_hint] (6)
+  Try: get me wood. Or: come here. Or: give me your items.
+  I know jobs like get wood, mine stone, get ore, and get food.
+  Say help to see my full list.
+  Ask me for wood, stone, ore, food, or a block name.
+  Keep it simple: get wood, come here, stay, follow me.
+  I understand simple orders. Say help.
+
+[help] (8)
+  I can get wood, stone, ore, food, or any block you name. I can come, follow, stay, wait, wander, explore, guard, give you my items, dance, or stop.
+  Try: get me wood. Get me stone. Get me ore. Get me food. Mine sand. Come here. Follow me. Stay. Wait. Wander. Explore. Guard. Give me your items. Stop. Status.
+  My jobs: gather things, drop them at your feet, follow you, wait, explore, guard you, and dance. Say status to check on me.
+  Ask me to get wood, stone, ore, food, or a block. Tell me to come, follow, stay, wait, explore, guard, or stop.
+  I can gather blocks, carry them, and drop them near you. I can also guard you, scout around, and do a little dance.
+  Simple orders work best. Examples: get me wood, mine coal, give me your items, come here, stay, guard, status.
+  Say what you need in plain words. I know wood, stone, ore, food, blocks, and movement orders. Say help anytime.
+  I am a scripted helper. I do not need the internet. I gather, deliver, follow, wait, guard, explore, and dance.
+
+[spawn] (6)
+  Reporting for duty!
+  Companion online. Hello, boss!
+  Here I am. What do we do first?
+  At your service.
+  Ready to work, boss.
+  New helper on the job.
+
+[removed] (5)
+  Goodbye, boss. It was fun.
+  Signing off.
+  Until next time.
+  I will be around somewhere.
+  Removing myself. See you!
+
+[thinking] (6)
+  Hmm.
+  Let me think.
+  One moment.
+  Where did I put my map?
+  Thinking...
+  Let me see here.
+
+[idle_hum] (10)
+  La la la...
+  Nice weather, huh?
+  I wonder what is over that hill.
+  Just walking around.
+  Do not mind me.
+  Hmm, pretty clouds.
+  I could use a snack.
+  This grass is nice.
+  Nothing to do, so I walk.
+  Waiting for orders...
+
+[wander_comment] (10)
+  I will take a look over here.
+  What is behind this tree?
+  Just stretching my legs.
+  Ooh, a flower.
+  This looks like a nice spot.
+  I am going for a short walk.
+  Let me look around a bit.
+  I wonder what is that way.
+  Exploring a little.
+  A quick stroll, boss.
+
+[night_comment] (5)
+  It is getting dark.
+  Night is coming. Stay near me.
+  I hear zombies out there.
+  Maybe light a torch, boss.
+  It is too dark to see well.
+
+[rain_comment] (5)
+  It is raining. I do not mind.
+  Rain again.
+  I am getting wet.
+  Nice weather for crops.
+  Thunder? I am staying close.
