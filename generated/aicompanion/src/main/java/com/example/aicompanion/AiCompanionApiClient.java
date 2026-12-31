@@ -275,12 +275,21 @@ final class AiCompanionApiClient {
                 if (messageEl == null || !messageEl.isJsonObject()) {
                     return new ChatResult(null, "AI response contained no assistant message");
                 }
-                JsonElement contentEl = messageEl.getAsJsonObject().get("content");
-                if (contentEl == null || !contentEl.isJsonPrimitive()) {
-                    return new ChatResult(null, "AI response contained no content");
-                }
+                JsonObject messageObj = messageEl.getAsJsonObject();
+                JsonElement contentEl = messageObj.get("content");
+                JsonArray toolCalls = messageObj.has("tool_calls") ? messageObj.getAsJsonArray("tool_calls") : null;
+                
+                // Build the response message preserving tool calls
                 JsonObject msg = new JsonObject();
-                msg.addProperty("text", contentEl.getAsString());
+                if (contentEl != null && contentEl.isJsonPrimitive()) {
+                    msg.addProperty("text", contentEl.getAsString());
+                }
+                if (toolCalls != null && toolCalls.size() > 0) {
+                    msg.add("tool_calls", toolCalls);
+                }
+                if (msg.entrySet().isEmpty()) {
+                    return new ChatResult(null, "AI response contained no content or tool calls");
+                }
                 return new ChatResult(msg, null);
             }
         } catch (JsonParseException e) {

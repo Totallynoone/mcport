@@ -398,18 +398,18 @@ public class AiCompanionEntity extends PathfinderMob {
             try {
                 this.ownerUuid = UUID.fromString(owner.get());
             } catch (IllegalArgumentException ignored) {
-    // Persistent memory load
-    Optional<String> rememberedTargetOpt = input.getString("RememberedTarget");
-    if (rememberedTargetOpt.isPresent()) {
-        this.rememberedTarget = rememberedTargetOpt.get();
-        this.hasMemory = true;
-    } else {
-        this.rememberedTarget = "";
-    }
-    this.memoryTimeout = input.getIntOr("MemoryTimeout", 0);
                 this.ownerUuid = null;
             }
         }
+        // Load persistent memory independently of owner UUID validity
+        Optional<String> rememberedTargetOpt = input.getString("RememberedTarget");
+        if (rememberedTargetOpt.isPresent()) {
+            this.rememberedTarget = rememberedTargetOpt.get();
+            this.hasMemory = true;
+        } else {
+            this.rememberedTarget = "";
+        }
+        this.memoryTimeout = input.getIntOr("MemoryTimeout", 0);
         this.staying = input.getBooleanOr("Staying", false);
         this.inventory.fromItemList(input.listOrEmpty("Inventory", ItemStack.CODEC));
         // A task cannot resume after a reload, so put any equipped tool back into the inventory.

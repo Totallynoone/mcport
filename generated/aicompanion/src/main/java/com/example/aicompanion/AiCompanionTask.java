@@ -509,11 +509,29 @@ final class AiCompanionTask {
         }
         double distSqr = entity.distanceToSqr(attackTarget);
 
-    // Low health retreat
-    if (entity.getHealth() <= entity.getMaxHealth() * 0.3F) {
+    // Low health retreat - move to safety away from attacker
+    if (entity.getHealth() <= entity.getMaxHealth() * 0.3F && attackTarget != null) {
         entity.getNavigation().stop();
         entity.getLookControl().setLookAt(attackTarget, 30.0F, 30.0F);
-        entity.getNavigation().moveTo(attackTarget, 1.25D);
+        // Retreat: move away from the attacker
+        double rx = entity.getX() - attackTarget.getX();
+        double ry = entity.getY() - attackTarget.getY();
+        double rz = entity.getZ() - attackTarget.getZ();
+        double dist = Math.sqrt(rx * rx + ry * ry + rz * rz);
+        if (dist > 0) {
+            rx /= dist;
+            ry /= dist;
+            rz /= dist;
+        }
+        double retreatRange = 6.0D;
+        boolean moved = entity.getNavigation().moveTo(entity.getX() + rx * retreatRange, 
+                                                        entity.getY() + ry * retreatRange, 
+                                                        entity.getZ() + rz * retreatRange, 
+                                                        1.0F);
+        if (!moved) {
+            // Try finding a random nearby safe spot
+            entity.getNavigation().setSpeedModifier(0.8F);
+        }
         return;
     }        if (distSqr <= 2.7D * 2.7D && Math.abs(entity.getY() - attackTarget.getY()) <= 2.0D) {
             entity.getNavigation().stop();

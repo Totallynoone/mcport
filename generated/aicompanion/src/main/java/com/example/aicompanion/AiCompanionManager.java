@@ -42,8 +42,6 @@ final class AiCompanionManager {
 
     // Rate limit tracking
     private static long lastRequestNanos = 0;
-    private static int failureCount = 0;
-    private static int currentKeyIndex = 0;
 
     private AiCompanionManager() {
     }
@@ -157,17 +155,17 @@ final class AiCompanionManager {
      * Returns true if a key was switched, false if no keys available.
      */
     private static boolean switchCurrentKey() {
-        failureCount++;
-        if (failureCount >= AiCompanionConfig.MAX_FAILURES_BEFORE_SWITCH) {
+        AiCompanionConfig.failureCount++;
+        if (AiCompanionConfig.failureCount >= AiCompanionConfig.MAX_FAILURES_BEFORE_SWITCH) {
             // Switch to next key, cycle back to 0 if at the end
-            currentKeyIndex = (currentKeyIndex + 1) % AiCompanionConfig.api_keys.length;
+            AiCompanionConfig.currentKeyIndex = (AiCompanionConfig.currentKeyIndex + 1) % AiCompanionConfig.api_keys.length;
             // Skip empty keys
-            while (currentKeyIndex > 0
-                    && (AiCompanionConfig.api_keys[currentKeyIndex] == null
-                    || AiCompanionConfig.api_keys[currentKeyIndex].isEmpty())) {
-                currentKeyIndex = (currentKeyIndex + 1) % AiCompanionConfig.api_keys.length;
+            while (AiCompanionConfig.currentKeyIndex > 0
+                    && (AiCompanionConfig.api_keys[AiCompanionConfig.currentKeyIndex] == null
+                    || AiCompanionConfig.api_keys[AiCompanionConfig.currentKeyIndex].isEmpty())) {
+                AiCompanionConfig.currentKeyIndex = (AiCompanionConfig.currentKeyIndex + 1) % AiCompanionConfig.api_keys.length;
             }
-            failureCount = 0;
+            AiCompanionConfig.failureCount = 0;
             return true;
         }
         return false;
