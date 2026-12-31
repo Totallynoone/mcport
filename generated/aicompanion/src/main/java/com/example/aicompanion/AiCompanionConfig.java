@@ -274,7 +274,7 @@ public static String[] api_keys = new String[4];
         sb.append("# OpenAI-compatible API base URL, or a full .../chat/completions URL\n");
         sb.append("api_url=").append(escape(api_url)).append("\n\n");
         sb.append("# API key sent as 'Authorization: Bearer <key>' (leave empty for local servers)\n");
-        sb.append("api_key=").append(escape(api_key)).append("\n\n");
+        sb.append("api_key=").append(escape(api_keys[currentKeyIndex])).append("\n\n");
         sb.append("# Model name understood by your provider\n");
         sb.append("model=").append(escape(model)).append("\n\n");
         sb.append("# Chat prefix that wakes the companion, e.g. @ai\n");

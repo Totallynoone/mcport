@@ -7,35 +7,24 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
-import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.Containers;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.sensing.Sensing;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.ai.navigation.PathNavigation;
-import net.minecraft.world.level.pathfinder.PathType;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Items;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -56,42 +45,18 @@ public class AiCompanionEntity extends PathfinderMob {
     private AiCompanionTask activeTask;
     private UUID ownerUuid;
     private boolean staying;
+    // Persistent memory system
+    private String rememberedTarget = ""; // Player requests like "find diamonds"
+    private int memoryTimeout = 0; // Timeout counter
+    private boolean hasMemory = false; // Memory active flag
+    private String personality = "neutral"; // friendly, sarcastic, cautious, adventurous, quiet, professional
+    // Job profession
+    // Home base management
+    private int homeX = 0;
+    private int homeY = 0;
+    private int homeZ = 0; // Home coordinates
+    private String profession = "wanderer"; // miner, lumberjack, farmer, guard, scout, quartermaster, wanderer
     private int followRepath;
-
-    // Emote system
-    private AiCompanionTask.Emote currentEmote = AiCompanionTask.Emote.NONE;
-    private int emoteTimer;
-
-    // Random chat system - 25+ variations
-    private static final String[] RANDOM_CHAT_LINES = {
-        "Did you know cats can make over 100 different sounds?",
-        "The first toy ever was a simple stick.",
-        "I love watching the sunrise over the mountains.",
-        "Sometimes I just want to wander off and explore.",
-        "That block looks funny when the light hits it just right.",
-        "Have you ever tried fishing with a carrot on a stick?",
-        "The best way to find diamonds is to branch mine at Y level -58.",
-        "I'm still figuring out how to use my new axe properly.",
-        "This food restoration is exactly what I needed.",
-        "Do you think the villagers ever get tired of trading?",
-        "I tried to climb that mountain yesterday. Never again.",
-        "The sound of rain on the roof is surprisingly cozy.",
-        "I'm trying to learn how to swim, but it's tricky.",
-        "My favorite part of the day is when the sky turns orange.",
-        "I wonder what's inside that deep dark cave.",
-        "Having you around makes even mining feel fun.",
-        "I tried to tame a wolf today, but it didn't work out.",
-        "The northern lights are supposed to be visible tonight.",
-        "I'm overencumbered. Do you want some of my items?",
-        "This sword has seen some serious battles.",
-        "I've been walking for hours without finding anything.",
-        "Be careful around lava - it looks beautiful but is dangerous.",
-        "I'm trying to set up a farm, but the rabbits keep escaping.",
-        "Does anyone else talk to their companions, or is it just me?",
-        "The best base I ever built was on a small island.",
-        "I'm saving up to buy a shield with better protection."
-    };
-    private int randomChatCounter = 0;
 
     public AiCompanionEntity(EntityType<? extends PathfinderMob> entityType, Level level) {
         super(entityType, level);
@@ -361,20 +326,9 @@ public class AiCompanionEntity extends PathfinderMob {
                 this.activeTask = null;
                 this.followRepath = 10;
                 this.notifyOwner(message);
-                // Reset emote after task completion
-                this.currentEmote = AiCompanionTask.Emote.NONE;
-                this.emoteTimer = 0;
             }
         } else {
             this.tickIdle(serverLevel);
-        }
-        // Random chat - say something every ~400 ticks (20 seconds at 20 tps)
-        this.randomChatCounter++;
-        if (this.randomChatCounter >= 400) {
-            this.randomChatCounter = 0;
-            int index = this.getRandom().nextInt(RANDOM_CHAT_LINES.length);
-            String line = RANDOM_CHAT_LINES[index];
-            this.notifyOwner(line);
         }
     }
 
@@ -404,7 +358,7 @@ public class AiCompanionEntity extends PathfinderMob {
             this.getNavigation().moveTo(owner, 1.05D + this.random.nextDouble() * 0.1D);
             // Occasionally look at the owner while following, like a player keeping an eye
             if (this.random.nextFloat() < 0.3F) {
-                this.tickLookAtOwner(owner);
+                this.getLookControl().setLookAt(owner, 20.0F, 20.0F);
             }
         } else {
             this.followRepath--;
@@ -419,30 +373,7 @@ public class AiCompanionEntity extends PathfinderMob {
         }
     }
 
-    // Emote getter for the task system
-    public AiCompanionTask.Emote getCurrentEmote() {
-        return this.currentEmote;
-    }
-
-    public void setCurrentEmote(AiCompanionTask.Emote emote) {
-        this.currentEmote = emote;
-        this.emoteTimer = 0;
-    }
-
-    /** Returns a random chat line from the built-in phrases. */
-    private String getRandomChatLine() {
-        // Say a random line every ~400 ticks (about 20 seconds at 20 tps)
-        this.randomChatCounter++;
-        if (this.randomChatCounter < 20) {
-            return null;
-        }
-        this.randomChatCounter = 0;
-        Random rand = this.getRandom();
-        int index = rand.nextInt(RANDOM_CHAT_LINES.length);
-        return RANDOM_CHAT_LINES[index];
-    }
-
-    // ------------------------------------------------------------- save
+    // ------------------------------------------------------------------- save
 
     @Override
     public void addAdditionalSaveData(ValueOutput output) {
@@ -451,10 +382,11 @@ public class AiCompanionEntity extends PathfinderMob {
             output.putString("Owner", this.ownerUuid.toString());
         }
         output.putBoolean("Staying", this.staying);
+    // Persistent memory save
+    output.putString("RememberedTarget", this.rememberedTarget);
+    output.putInt("MemoryTimeout", this.memoryTimeout);
+    output.putBoolean("HasMemory", this.hasMemory);
         this.inventory.storeAsItemList(output.list("Inventory", ItemStack.CODEC));
-        // Save emote state
-        output.putString("Emote", this.currentEmote.name());
-        output.putInt("EmoteTimer", this.emoteTimer);
     }
 
     @Override
@@ -466,22 +398,20 @@ public class AiCompanionEntity extends PathfinderMob {
             try {
                 this.ownerUuid = UUID.fromString(owner.get());
             } catch (IllegalArgumentException ignored) {
+    // Persistent memory load
+    Optional<String> rememberedTargetOpt = input.getString("RememberedTarget");
+    if (rememberedTargetOpt.isPresent()) {
+        this.rememberedTarget = rememberedTargetOpt.get();
+        this.hasMemory = true;
+    } else {
+        this.rememberedTarget = "";
+    }
+    this.memoryTimeout = input.getIntOr("MemoryTimeout", 0);
                 this.ownerUuid = null;
             }
         }
         this.staying = input.getBooleanOr("Staying", false);
         this.inventory.fromItemList(input.listOrEmpty("Inventory", ItemStack.CODEC));
-        // Restore emote state
-        Optional<String> emote = input.getString("Emote");
-        if (emote.isPresent()) {
-            try {
-                this.currentEmote = AiCompanionTask.Emote.valueOf(emote.get());
-            } catch (IllegalArgumentException ignored) {
-                this.currentEmote = AiCompanionTask.Emote.NONE;
-            }
-        }
-        int emoteTimer = input.getIntOr("EmoteTimer", 0);
-        this.emoteTimer = emoteTimer;
         // A task cannot resume after a reload, so put any equipped tool back into the inventory.
         if (this.level() instanceof ServerLevel) {
             this.returnMainHandToInventory();
