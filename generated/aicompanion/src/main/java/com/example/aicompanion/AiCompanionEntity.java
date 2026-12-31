@@ -306,6 +306,34 @@ public class AiCompanionEntity extends PathfinderMob {
     }
 
     @Override
+    public net.minecraft.world.InteractionResult mobInteract(net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand) {
+        if (this.level().isClientSide()) {
+            return net.minecraft.world.InteractionResult.SUCCESS;
+        }
+        if (player instanceof ServerPlayer serverPlayer && serverPlayer.getUUID().equals(this.ownerUuid)) {
+            // Show inventory/status on right-click by owner
+            StringBuilder items = new StringBuilder();
+            int nonEmpty = 0;
+            for (int slot = 0; slot < this.inventory.getContainerSize(); slot++) {
+                ItemStack stack = this.inventory.getItem(slot);
+                if (stack.isEmpty()) continue;
+                nonEmpty++;
+                if (items.length() > 0) items.append(", ");
+                net.minecraft.resources.Identifier key = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem());
+                items.append(key == null ? "unknown" : key.toString()).append(" x").append(stack.getCount());
+                if (items.length() > 300) { items.append(", ..."); break; }
+            }
+            serverPlayer.sendSystemMessage(Component.literal(this.displayName()
+                    + " | HP " + Math.round(this.getHealth()) + "/" + Math.round(this.getMaxHealth())
+                    + " | " + (this.staying ? "staying" : "following")
+                    + " | task: " + (this.activeTask != null ? this.activeTask.describe() : "none")
+                    + " | inventory: " + (nonEmpty == 0 ? "empty" : items.toString())));
+            return net.minecraft.world.InteractionResult.CONSUME;
+        }
+        return super.mobInteract(player, hand);
+    }
+
+    @Override
     public void tick() {
         super.tick();
         if (this.level().isClientSide()) {
@@ -313,6 +341,25 @@ public class AiCompanionEntity extends PathfinderMob {
         }
         if (!(this.level() instanceof ServerLevel serverLevel)) {
             return;
+        }
+        // Passive pickup: absorb nearby dropped items so inventory actually collects loot
+        if (this.tickCount % 10 == 0) {
+            ItemEntity nearby = this.findNearestItem(3.5D);
+            if (nearby != null) {
+                this.absorbItem(nearby);
+            }
+        }
+        // Simple self-defense: if hurt recently by a mob, fight back (player-like reaction)
+        net.minecraft.world.entity.LivingEntity attacker = this.getLastHurtByMob();
+        if (attacker != null && attacker.isAlive() && !(attacker instanceof net.minecraft.world.entity.player.Player) && attacker.level() == this.level()) {
+            this.getLookControl().setLookAt(attacker, 30.0F, 30.0F);
+            double d = this.distanceToSqr(attacker);
+            if (d > 4.0D) {
+                this.getNavigation().moveTo(attacker, 1.2D);
+            } else {
+                this.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+                this.doHurtTarget(serverLevel, attacker);
+            }
         }
         if (this.activeTask == null && !this.taskQueue.isEmpty()) {
             this.activeTask = this.taskQueue.pollFirst();

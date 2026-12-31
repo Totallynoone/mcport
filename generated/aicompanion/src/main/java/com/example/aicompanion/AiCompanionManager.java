@@ -92,19 +92,25 @@ final class AiCompanionManager {
             reply(player, "That message is too long (max " + MAX_PROMPT_LENGTH + " characters).");
             return;
         }
-        if (!AiCompanionConfig.isValidUrl(AiCompanionConfig.api_url)) {
-            reply(player, "The API URL is not configured correctly. Use /ai config to check it.");
+        // No-API mode: if api_url is blank/local/off/none, use built-in script commands (no internet, no key).
+        String apiUrl = AiCompanionConfig.api_url == null ? "" : AiCompanionConfig.api_url.trim();
+        boolean useLocalScripts = apiUrl.isEmpty()
+                || apiUrl.equalsIgnoreCase("local")
+                || apiUrl.equalsIgnoreCase("off")
+                || apiUrl.equalsIgnoreCase("none")
+                || apiUrl.equalsIgnoreCase("script")
+                || apiUrl.equalsIgnoreCase("scripts");
+        if (useLocalScripts) {
+            handleLocalScript(player, text);
             return;
         }
-        // Check if current key is empty (for failover support)
-        if (AiCompanionConfig.api_keys.length > 0 && AiCompanionConfig.api_keys[AiCompanionConfig.currentKeyIndex] == null || AiCompanionConfig.api_keys[AiCompanionConfig.currentKeyIndex].isEmpty()) {
-            // Try next key if current is empty
-            boolean switched = switchCurrentKey();
-            if (AiCompanionConfig.api_keys[AiCompanionConfig.currentKeyIndex] == null || AiCompanionConfig.api_keys[AiCompanionConfig.currentKeyIndex].isEmpty()) {
-                reply(player, "No API keys configured. Run /ai config set api_keys key1,key2,key3,key4");
-                return;
-            }
+        if (!AiCompanionConfig.isValidUrl(apiUrl)) {
+            // Unknown/invalid URL - fall back to local scripts instead of blocking.
+            handleLocalScript(player, text);
+            return;
         }
+        // API key is optional. Local OpenAI-compatible servers (Ollama/LM Studio/etc.) can work without a key.
+        // If a key is configured, it will be sent; if the provider requires one and returns 401/403, the error will be shown.
         UUID playerId = player.getUUID();
         if (PENDING.contains(playerId)) {
             reply(player, "I'm still working on your previous request.");
@@ -512,5 +518,148 @@ final class AiCompanionManager {
             return "";
         }
         return text.length() <= max ? text : text.substring(0, max) + "...";
+    }
+
+    private static void handleLocalScript(ServerPlayer player, String prompt) {
+        MinecraftServer server = player.level().getServer();
+        if (server == null) return;
+        AiCompanionEntity companion = AiCompanionRegistry.findCompanion(server, player.getUUID());
+        if (companion == null) {
+            reply(player, "No companion found. Spawn one with /ai spawn first.");
+            return;
+        }
+        if (companion.level() != player.level()) {
+            reply(player, "Your companion is in another dimension. Use /ai despawn and /ai spawn here.");
+            return;
+        }
+        String p = prompt.toLowerCase(java.util.Locale.ROOT).trim();
+        String reply = "I didn't understand. Try: follow, stay, come, collect, chop wood, mine stone, attack zombie, give <item>, status.";
+
+        // status
+        if (p.equals("status") || p.contains("status") || p.contains("inventory") || p.contains("what do you have")) {
+            companion.notifyOwner("HP " + Math.round(companion.getHealth()) + "/" + Math.round(companion.getMaxHealth())
+                    + " | " + (companion.isStaying() ? "staying" : "following")
+                    + " | task: " + (companion.getActiveTask() != null ? companion.getActiveTask().describe() : "none"));
+            return;
+        }
+        // help
+        if (p.equals("help") || p.contains("what can you do") || p.contains("commands")) {
+            reply(player, "Commands: follow, stay, come, collect, chop wood, mine <block>, attack <mob>, give <item>, status. (No API needed.)");
+            return;
+        }
+        // follow / guard / defend
+        if (p.contains("follow") || p.contains("guard") || p.contains("defend") || p.contains("protect")) {
+            companion.clearTasks();
+            companion.setStaying(false);
+            reply(player, "Following and staying close.");
+            return;
+        }
+        // stay/stop
+        if (p.contains("stay") || p.contains("stop") || p.contains("wait")) {
+            companion.clearTasks();
+            companion.setStaying(true);
+            reply(player, "Staying here.");
+            return;
+        }
+        // come
+        if (p.contains("come") || p.contains("here")) {
+            companion.clearTasks();
+            companion.setStaying(false);
+            companion.enqueueTask(AiCompanionTask.comeToOwner());
+            reply(player, "Coming to you.");
+            return;
+        }
+        // collect / pick up
+        if (p.contains("collect") || p.contains("pick up") || p.contains("pickup") || p.contains("items")) {
+            int radius = AiCompanionConfig.action_radius;
+            companion.enqueueTask(AiCompanionTask.collect(radius));
+            reply(player, "Collecting nearby items.");
+            return;
+        }
+        // chop / wood / log
+        if (p.contains("chop") || p.contains("wood") || p.contains("log") || p.contains("tree")) {
+            int count = extractNumber(p, 4, 1, 16);
+            companion.enqueueTask(AiCompanionTask.chopTree(count));
+            reply(player, "Chopping " + count + " logs.");
+            return;
+        }
+        // mine
+        if (p.contains("mine") || p.contains("dig")) {
+            String block = extractBlockName(p);
+            if (block == null) block = "stone";
+            int count = extractNumber(p, 1, 1, 16);
+            if (AiCompanionTask.resolveBlock(block) == null) {
+                reply(player, "I don't know block '" + block + "'. Try: mine stone, mine oak_log, mine iron_ore.");
+                return;
+            }
+            companion.enqueueTask(AiCompanionTask.mineBlock(block, count));
+            reply(player, "Mining " + count + " " + block + ".");
+            return;
+        }
+        // attack / kill / fight
+        if (p.contains("attack") || p.contains("kill") || p.contains("fight") || p.contains("hunt")) {
+            String target = extractEntityName(p);
+            if (target == null) target = "zombie";
+            int count = extractNumber(p, 1, 1, 8);
+            companion.enqueueTask(AiCompanionTask.attack(target, count));
+            reply(player, "Attacking " + count + " " + target + ".");
+            return;
+        }
+        // give
+        if (p.contains("give") || p.contains("bring") || p.contains("hand")) {
+            String item = extractItemName(p);
+            if (item == null) {
+                reply(player, "What should I give? Try: give oak_log 1");
+                return;
+            }
+            int count = extractNumber(p, 1, 1, 64);
+            companion.enqueueTask(AiCompanionTask.give(item, count));
+            reply(player, "Giving " + count + " " + item + ".");
+            return;
+        }
+
+        reply(player, reply);
+    }
+
+    private static int extractNumber(String text, int def, int min, int max) {
+        try {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("(\\d+)").matcher(text);
+            if (m.find()) {
+                int v = Integer.parseInt(m.group(1));
+                if (v < min) return min;
+                if (v > max) return max;
+                return v;
+            }
+        } catch (Exception ignored) {}
+        return def;
+    }
+
+    private static String extractBlockName(String text) {
+        String[] known = {"stone","cobblestone","dirt","sand","oak_log","birch_log","spruce_log","iron_ore","coal_ore","gold_ore","diamond_ore","copper_ore","deepslate","granite","diorite","andesite","netherrack","oak_planks"};
+        for (String k : known) if (text.contains(k.replace("_", " ")) || text.contains(k)) return k;
+        // try word after mine/dig
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?:mine|dig)\\s+([a-z_]+)").matcher(text);
+        if (m.find()) return m.group(1);
+        return null;
+    }
+
+    private static String extractEntityName(String text) {
+        String[] known = {"zombie","skeleton","spider","creeper","cow","sheep","pig","chicken","wolf","enderman","slime","witch"};
+        for (String k : known) if (text.contains(k)) return k;
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?:attack|kill|fight|hunt)\\s+([a-z_]+)").matcher(text);
+        if (m.find()) return m.group(1);
+        return null;
+    }
+
+    private static String extractItemName(String text) {
+        String[] known = {"oak_log","birch_log","spruce_log","cobblestone","stone","dirt","stick","coal","iron_ingot","diamond","apple","bread","beef","porkchop"};
+        for (String k : known) if (text.contains(k.replace("_", " ")) || text.contains(k)) return k;
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?:give|bring|hand)\\s+(?:me\\s+)?(?:some\\s+)?([a-z_]+)").matcher(text);
+        if (m.find()) {
+            String v = m.group(1);
+            if (v.equals("me") || v.equals("some") || v.equals("the")) return null;
+            return v;
+        }
+        return null;
     }
 }

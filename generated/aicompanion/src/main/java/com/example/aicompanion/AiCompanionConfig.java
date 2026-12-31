@@ -24,7 +24,7 @@ public final class AiCompanionConfig {
             + "# Keep this file private: it may contain your API key.\n\n";
 
     public static boolean enabled = true;
-    public static String api_url = "https://api.openai.com/v1";
+    public static String api_url = "local"; // "local" = built-in scripts (no API key, no URL). Set to an OpenAI-compatible URL for AI mode.
     // Multiple API keys for Gemini failover support
 // Format in config file: api_keys=key1,key2,key3,key4 (comma-separated, up to 4 keys)
 // Currently active key index (cycles on failure)
@@ -64,7 +64,7 @@ public static String[] api_keys = new String[4];
 
     private static void resetDefaults() {
         enabled = true;
-        api_url = "https://api.openai.com/v1";
+        api_url = "local";
         // Initialize 4 API keys for failover support
         api_keys = new String[4];
         currentKeyIndex = 0;
@@ -122,7 +122,9 @@ public static String[] api_keys = new String[4];
                 }
                 case "api_url": {
                     String value = unescape(rawValue).trim();
-                    if (!isValidUrl(value)) {
+                    if (value.isEmpty() || value.equalsIgnoreCase("local") || value.equalsIgnoreCase("off") || value.equalsIgnoreCase("none") || value.equalsIgnoreCase("script") || value.equalsIgnoreCase("scripts")) {
+                        api_url = "local";
+                    } else if (!isValidUrl(value)) {
                         LAST_ERRORS.add("Line " + lineNo + ": invalid URL for 'api_url'");
                     } else {
                         api_url = value;
@@ -325,6 +327,10 @@ public static String[] api_keys = new String[4];
             }
             case "api_url": {
                 String value = raw.trim();
+                if (value.isEmpty() || value.equalsIgnoreCase("local") || value.equalsIgnoreCase("off") || value.equalsIgnoreCase("none") || value.equalsIgnoreCase("script") || value.equalsIgnoreCase("scripts")) {
+                    api_url = "local";
+                    return save();
+                }
                 if (!isValidUrl(value)) {
                     return false;
                 }
