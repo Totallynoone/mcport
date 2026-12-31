@@ -66,6 +66,10 @@ final class AiCompanionTask {
     private int phase;
     private int phaseTimer;
     private int attackCooldown;
+    // Retreat state
+    private boolean isRetreating = false;
+    private int retreatCooldown = 0;
+    private BlockPos retreatTarget = null;
 
     private AiCompanionTask(Type type, String target, int requested, Block targetBlock, EntityType<?> targetType, Item targetItem) {
         this.type = type;

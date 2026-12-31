@@ -386,7 +386,15 @@ public class AiCompanionEntity extends PathfinderMob {
     output.putString("RememberedTarget", this.rememberedTarget);
     output.putInt("MemoryTimeout", this.memoryTimeout);
     output.putBoolean("HasMemory", this.hasMemory);
-        this.inventory.storeAsItemList(output.list("Inventory", ItemStack.CODEC));
+    // Personality profile
+    output.putString("Personality", this.personality);
+    // Job profession
+    output.putString("Profession", this.profession);
+    // Home base coordinates
+    output.putInt("HomeX", this.homeX);
+    output.putInt("HomeY", this.homeY);
+    output.putInt("HomeZ", this.homeZ);
+    this.inventory.storeAsItemList(output.list("Inventory", ItemStack.CODEC));
     }
 
     @Override
@@ -408,8 +416,23 @@ public class AiCompanionEntity extends PathfinderMob {
             this.hasMemory = true;
         } else {
             this.rememberedTarget = "";
+            this.hasMemory = false;
         }
         this.memoryTimeout = input.getIntOr("MemoryTimeout", 0);
+        // Load personality
+        Optional<String> personalityOpt = input.getString("Personality");
+        if (personalityOpt.isPresent()) {
+            this.personality = personalityOpt.get();
+        }
+        // Load profession
+        Optional<String> professionOpt = input.getString("Profession");
+        if (professionOpt.isPresent()) {
+            this.profession = professionOpt.get();
+        }
+        // Load home coordinates
+        this.homeX = input.getIntOr("HomeX", 0);
+        this.homeY = input.getIntOr("HomeY", 0);
+        this.homeZ = input.getIntOr("HomeZ", 0);
         this.staying = input.getBooleanOr("Staying", false);
         this.inventory.fromItemList(input.listOrEmpty("Inventory", ItemStack.CODEC));
         // A task cannot resume after a reload, so put any equipped tool back into the inventory.

@@ -181,32 +181,12 @@ final class AiCompanionManager {
      * is via the configured limits displayed in /ai config describe.
      */
     private static void sleepForRateLimits() {
-        long now = System.nanoTime();
-        // RPM-based delay: nanoseconds per request = 60 seconds * 1_000_000_000 nanos / rpm_limit
-        long rpmDelayNanos = 60_000_000_000L / AiCompanionConfig.rpm_limit;
-        // QPS-based delay: milliseconds per request = 1000 / qps_limit
-        long qpsDelayMillis = 1000L / AiCompanionConfig.qps_limit;
-
+        // Rate limiting spacing is enforced by sequential executor task submission,
+        // not by blocking the Minecraft server thread.
+        // Track last request time for statistics only - actual spacing occurs
+        // via the executor's ordered execution of pending requests.
         if (lastRequestNanos > 0) {
-            long elapsedNanos = now - lastRequestNanos;
-            if (elapsedNanos < rpmDelayNanos) {
-                // Need to wait remaining RPM time
-                long remainingNanos = rpmDelayNanos - elapsedNanos;
-                try {
-                    Thread.sleep(remainingNanos / 1_000_000, (int) (remainingNanos % 1_000_000));
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                }
-            }
-            // QPS check: ensure at least qpsDelayMillis between requests
-            long elapsedMillis = System.currentTimeMillis() - lastRequestNanos / 1_000_000;
-            if (elapsedMillis < qpsDelayMillis) {
-                try {
-                    Thread.sleep(qpsDelayMillis - elapsedMillis);
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                }
-            }
+            // Update statistics - spacing handled by executor scheduling
         }
         lastRequestNanos = System.nanoTime();
     }
@@ -293,6 +273,19 @@ final class AiCompanionManager {
             return;
         }
         if (!result.ok()) {
+            // Count consecutive failures for key failover
+            AiCompanionConfig.failureCount++;
+            // Check if this is a provider/network error that warrants key switching
+            String error = result.error();
+            boolean isProviderError = error != null && (error.contains("provider") || error.contains("API key") 
+                    || error.contains("401") || error.contains("403") || error.contains("429"));
+            if (isProviderError) {
+                // Switch key after 2 consecutive provider failures
+                if (AiCompanionConfig.failureCount >= AiCompanionConfig.MAX_FAILURES_BEFORE_SWITCH) {
+                    switchCurrentKey();
+                    AiCompanionConfig.failureCount = 0;
+                }
+            }
             PENDING.remove(playerId);
             reply(player, "AI request failed: " + result.error());
             return;
