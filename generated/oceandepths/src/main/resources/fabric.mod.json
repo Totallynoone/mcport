@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "oceandepths",
+  "version": "0.1.0",
+  "name": "Ocean Depths",
+  "description": "Adds abyssal ocean materials, water-breathing gear, and underwater tools for sea-based survival",
+  "authors": [
+    {
+      "name": "MCPort AI"
+    }
+  ],
+  "contact": {},
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.example.oceandepths.OceandepthsInitializer"
+    ],
+    "client": [
+      "com.example.oceandepths.client.OceandepthsClient"
+    ],
+    "fabric-gametest": [
+      "com.example.oceandepths.OceandepthsGameTests"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

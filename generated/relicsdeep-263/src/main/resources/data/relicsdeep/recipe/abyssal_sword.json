@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "group": "weapons",
+  "key": {
+    "S": "minecraft:stick",
+    "X": "relicsdeep:abyssal_ingot"
+  },
+  "pattern": [
+    "X",
+    "X",
+    "S"
+  ],
+  "result": {
+    "id": "relicsdeep:abyssal_sword",
+    "count": 1
+  }
+}

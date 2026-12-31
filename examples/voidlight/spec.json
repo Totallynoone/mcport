@@ -1,0 +1,21 @@
+{
+  "schema_version": 2,
+  "mod_id": "voidlight",
+  "mod_name": "Void Light",
+  "version": "0.1.0",
+  "mc_version": "26.3",
+  "description": "Adds luminous underground flora and resonant gear for night-free survival",
+  "authors": [{"name": "MCPort AI"}],
+  "license": "MIT",
+  "maven_group": "com.example",
+  "features": [
+    {"name": "item", "class_name": "LumineShardHandler", "item_name": "lumine_shard", "stack_size": 64, "rarity": "common", "creative_tab": "voidlight"},
+    {"name": "item", "class_name": "ResonantGearHandler", "item_name": "resonant_gear", "stack_size": 1, "durability": 500, "rarity": "epic", "creative_tab": "voidlight", "tool": {"kind": "sword", "material": "netherite", "attack_damage": 8.0, "attack_speed": -3.1}},
+    {"name": "block", "class_name": "GlowingMossBlockHandler", "block_name": "glowing_moss", "hardness": 0.5, "resistance": 1.0, "sound": "grass", "light_level": 15, "creative_tab": "voidlight"},
+    {"name": "block", "class_name": "ResonantCrystalHandler", "block_name": "resonant_crystal", "hardness": 3.0, "resistance": 5.0, "sound": "amethyst", "light_level": 10, "creative_tab": "voidlight", "tool": "pickaxe", "tool_level": "iron"},
+    {"name": "recipe", "recipe_name": "shard_from_moss", "type": "shapeless", "ingredients": ["minecraft:stick"], "result": "voidlight:lumine_shard", "count": 4, "group": "conversion"},
+    {"name": "recipe", "recipe_name": "crystal_from_ingot", "type": "shapeless", "ingredients": ["minecraft:netherite_ingot", "minecraft:diamond", "minecraft:emerald"], "result": "voidlight:resonant_gear", "count": 1, "group": "equipment"},
+    {"name": "creative_tab", "class_name": "VoidLightTabHandler", "tab_name": "voidlight", "display_name": "Void Light", "icon": "voidlight:lumine_shard", "items": ["voidlight:lumine_shard", "voidlight:resonant_gear", "voidlight:glowing_moss", "voidlight:resonant_crystal"]},
+    {"name": "entity", "class_name": "VoidWispHandler", "entity_name": "void_wisp", "category": "creature", "display_name": "Void Wisp", "width": 0.5, "height": 0.5, "health": 8.0, "speed": 0.1, "attack_damage": 1.0, "follow_range": 8.0, "armor": 0.0, "spawn_egg": true, "natural_spawn": true, "ai": "passive", "persistent": false}
+  ]
+}

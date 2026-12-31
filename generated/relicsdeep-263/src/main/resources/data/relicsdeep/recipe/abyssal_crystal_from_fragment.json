@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "materials",
+  "ingredients": [
+    "relicsdeep:relic_fragment",
+    "relicsdeep:abyssal_ingot",
+    "relicsdeep:abyssal_ingot",
+    "relicsdeep:abyssal_ingot",
+    "relicsdeep:abyssal_ingot"
+  ],
+  "result": {
+    "id": "relicsdeep:abyssal_crystal",
+    "count": 1
+  }
+}

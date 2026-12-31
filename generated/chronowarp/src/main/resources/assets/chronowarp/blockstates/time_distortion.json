@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "chronowarp:block/time_distortion"
+    }
+  }
+}

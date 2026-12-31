@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "voidlight",
+  "version": "0.1.0",
+  "name": "Void Light",
+  "description": "Adds luminous underground flora and resonant gear for night-free survival",
+  "authors": [
+    {
+      "name": "MCPort AI"
+    }
+  ],
+  "contact": {},
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.example.voidlight.VoidlightInitializer"
+    ],
+    "client": [
+      "com.example.voidlight.client.VoidlightClient"
+    ],
+    "fabric-gametest": [
+      "com.example.voidlight.VoidlightGameTests"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "chronowarp",
+  "version": "0.1.0",
+  "name": "Chrono Warp",
+  "description": "Adds time-manipulation artifacts and velocity-based gear for speedrunning progression",
+  "authors": [
+    {
+      "name": "MCPort AI"
+    }
+  ],
+  "contact": {},
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.example.chronowarp.ChronowarpInitializer"
+    ],
+    "client": [
+      "com.example.chronowarp.client.ChronowarpClient"
+    ],
+    "fabric-gametest": [
+      "com.example.chronowarp.ChronowarpGameTests"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

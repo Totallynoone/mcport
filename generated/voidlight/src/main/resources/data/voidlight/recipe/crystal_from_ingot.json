@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "equipment",
+  "ingredients": [
+    "minecraft:netherite_ingot",
+    "minecraft:diamond",
+    "minecraft:emerald"
+  ],
+  "result": {
+    "id": "voidlight:resonant_gear",
+    "count": 1
+  }
+}

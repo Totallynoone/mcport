@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "materials",
+  "ingredients": [
+    "relicsdeep:ancient_shard",
+    "relicsdeep:ancient_shard",
+    "relicsdeep:ancient_shard",
+    "relicsdeep:ancient_shard"
+  ],
+  "result": {
+    "id": "relicsdeep:abyssal_ingot",
+    "count": 1
+  }
+}

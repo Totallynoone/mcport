@@ -1,0 +1,33 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version '7.4.0'
+    id 'maven-publish'
+}
+
+version = '1.0.0'
+group = 'com.example'
+base {
+    archivesName = 'my_test_mod'
+}
+
+repositories {}
+
+dependencies {
+    minecraft 'com.mojang:minecraft:26.3'
+    implementation 'net.fabricmc:fabric-loader:0.20.1'
+    implementation 'net.fabricmc.fabric-api:fabric-api:8.2.0'
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filteringCharset = 'UTF-8'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_27
+    targetCompatibility = JavaVersion.VERSION_27
+    withSourcesJar()
+}
+
+jar {
+    from('LICENSE')
+}

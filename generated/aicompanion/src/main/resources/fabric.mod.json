@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "aicompanion",
+  "version": "1.0.0",
+  "name": "AI Companion",
+  "description": "Adds an AI companion that chats with you in-game and actually performs survival tasks such as chopping wood, mining, fighting mobs and handing over items using any OpenAI-compatible chat completions API",
+  "authors": [
+    {
+      "name": "MCPort AI"
+    }
+  ],
+  "contact": {},
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.example.aicompanion.AicompanionInitializer"
+    ],
+    "client": [
+      "com.example.aicompanion.client.AicompanionClient"
+    ],
+    "fabric-gametest": [
+      "com.example.aicompanion.AicompanionGameTests"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

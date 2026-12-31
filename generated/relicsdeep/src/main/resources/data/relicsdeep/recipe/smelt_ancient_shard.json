@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "cookingtime": 200,
+  "experience": 0.5,
+  "group": "conversion",
+  "ingredient": "relicsdeep:abyssal_ore",
+  "result": {
+    "id": "relicsdeep:ancient_shard"
+  }
+}

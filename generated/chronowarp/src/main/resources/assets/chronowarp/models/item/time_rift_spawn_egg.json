@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "chronowarp:item/time_rift_spawn_egg"
+  }
+}

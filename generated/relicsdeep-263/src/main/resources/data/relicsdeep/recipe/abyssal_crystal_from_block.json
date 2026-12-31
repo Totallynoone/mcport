@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "decoration",
+  "ingredients": [
+    "relicsdeep:abyssal_crystal_block"
+  ],
+  "result": {
+    "id": "relicsdeep:abyssal_crystal",
+    "count": 9
+  }
+}

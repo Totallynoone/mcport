@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "conversion",
+  "ingredients": [
+    "minecraft:quartz",
+    "minecraft:quartz"
+  ],
+  "result": {
+    "id": "oceandepths:marine_shard",
+    "count": 1
+  }
+}

@@ -88,6 +88,13 @@ class ModIR:
     def tags(self) -> list[FeatureIR]:
         return self.by_type("tag")
 
+    def ai_companion_feature(self) -> FeatureIR | None:
+        features = self.by_type("ai_companion")
+        return features[0] if features else None
+
+    def has_ai_companion(self) -> bool:
+        return bool(self.ai_companion_feature())
+
     def iter_features(self) -> Iterator[FeatureIR]:
         return iter(self.features)
 

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "conversion",
+  "ingredients": [
+    "minecraft:stick"
+  ],
+  "result": {
+    "id": "voidlight:lumine_shard",
+    "count": 4
+  }
+}

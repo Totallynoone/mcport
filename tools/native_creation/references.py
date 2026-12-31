@@ -62,6 +62,8 @@ def finalize_ir(ir: ModIR, *, legacy: bool, mod_id: str) -> None:
             feature.id = p["tab_name"]
         elif feature.type == "tag":
             feature.id = p["tag_name"]
+        elif feature.type == "ai_companion":
+            feature.id = "companion"
 
     # ------------------------------------------------------- duplicate ids
     mod_items: set[str] = set()
@@ -97,6 +99,8 @@ def finalize_ir(ir: ModIR, *, legacy: bool, mod_id: str) -> None:
         elif feature.type == "command":
             if p["command_name"] in mod_commands:
                 add(prefix + ": duplicate command name '" + p["command_name"] + "'")
+            if p["command_name"] == "ai" and ir.has_ai_companion():
+                add(prefix + ": command name 'ai' collides with the ai_companion /ai command")
             mod_commands.add(p["command_name"])
         elif feature.type == "recipe":
             if p["recipe_name"] in mod_recipes:
@@ -109,6 +113,10 @@ def finalize_ir(ir: ModIR, *, legacy: bool, mod_id: str) -> None:
             mod_tags.add(key)
         elif feature.type == "config":
             pass
+        elif feature.type == "ai_companion":
+            if "companion" in mod_entities:
+                add(prefix + ": ai_companion companion entity id 'companion' collides with another entity id")
+            mod_entities.add("companion")
 
     # Spawn egg item ids share the item registry namespace.
     for feature in ir.features:
@@ -144,6 +152,8 @@ def finalize_ir(ir: ModIR, *, legacy: bool, mod_id: str) -> None:
                 feature.class_name = pascal_case(p["entity_name"]) + "EntityHandler"
             elif feature.type == "creative_tab":
                 feature.class_name = pascal_case(p["tab_name"]) + "Tab"
+            elif feature.type == "ai_companion":
+                feature.class_name = "AiCompanion"
 
     reserved = {
         ir.initializer_class: "mod initializer",
@@ -169,6 +179,14 @@ def finalize_ir(ir: ModIR, *, legacy: bool, mod_id: str) -> None:
                     add(prefix + ": generated entity class '" + impl_name + "' collides with another class")
                 else:
                     seen_classes[impl_name] = "entity implementation"
+            if feature.type == "ai_companion":
+                for suffix in ("Config", "ApiClient", "Task", "Entity", "Tools", "Manager", "Command", "Registry", "Events"):
+                    generated = feature.class_name + suffix
+                    if generated in seen_classes:
+                        add(prefix + ": ai_companion class prefix '" + feature.class_name
+                            + "' makes generated class '" + generated + "' collide with another class")
+                    else:
+                        seen_classes[generated] = "ai_companion generated class"
 
     # ------------------------------------------------------ reference helpers
     vanilla_items = vanilla_item_ids()

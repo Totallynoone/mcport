@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "relicsdeep",
+  "version": "1.0.0",
+  "name": "Relics of the Deep",
+  "description": "Adds ancient underground materials, equipment, and a creative tab for survival and exploration progression",
+  "authors": [
+    {
+      "name": "MCPort AI"
+    }
+  ],
+  "contact": {},
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.example.relicsdeep.RelicsdeepInitializer"
+    ],
+    "client": [
+      "com.example.relicsdeep.client.RelicsdeepClient"
+    ],
+    "fabric-gametest": [
+      "com.example.relicsdeep.RelicsdeepGameTests"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

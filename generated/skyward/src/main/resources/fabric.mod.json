@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "skyward",
+  "version": "0.1.0",
+  "name": "Skyward",
+  "description": "Adds aerial mobility gear and sky island resources for high-altitude survival",
+  "authors": [
+    {
+      "name": "MCPort AI"
+    }
+  ],
+  "contact": {},
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.example.skyward.SkywardInitializer"
+    ],
+    "client": [
+      "com.example.skyward.client.SkywardClient"
+    ],
+    "fabric-gametest": [
+      "com.example.skyward.SkywardGameTests"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

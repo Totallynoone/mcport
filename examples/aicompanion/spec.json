@@ -1,0 +1,24 @@
+{
+  "schema_version": 2,
+  "mod_id": "aicompanion",
+  "mod_name": "AI Companion",
+  "version": "1.0.0",
+  "mc_version": "26.3",
+  "description": "Adds an AI companion that chats with you in-game and actually performs survival tasks such as chopping wood, mining, fighting mobs and handing over items using any OpenAI-compatible chat completions API",
+  "authors": [{"name": "MCPort AI"}],
+  "license": "MIT",
+  "maven_group": "com.example",
+  "features": [
+    {
+      "name": "ai_companion",
+      "companion_name": "Companion",
+      "api_url": "https://api.openai.com/v1",
+      "model": "gpt-4o-mini",
+      "trigger": "@ai",
+      "request_timeout_seconds": 45,
+      "action_radius": 16,
+      "max_tool_rounds": 8,
+      "max_history_turns": 6
+    }
+  ]
+}

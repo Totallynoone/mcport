@@ -19,6 +19,7 @@ SUPPORTED_FEATURES = (
     "creative_tab",
     "tool_set",
     "tag",
+    "ai_companion",
 )
 # Features that are purely data driven and therefore never emit a Java handler class.
 DATA_ONLY_FEATURES = ("recipe", "tag")
@@ -138,6 +139,30 @@ FEATURE_KEYS_V2 = {
         "recipe_material", "creative_tab", "rarity", "fire_resistant",
     },
     "tag": COMMON_FEATURE_KEYS | {"tag_name", "kind", "values"},
+    "ai_companion": COMMON_FEATURE_KEYS | {
+        "companion_name", "api_url", "model", "trigger",
+        "request_timeout_seconds", "action_radius", "max_tool_rounds",
+        "max_history_turns",
+    },
+}
+
+# AI companion configurable integer settings: (min, max, default).
+AI_COMPANION_INT_SETTINGS = {
+    "request_timeout_seconds": (5, 180, 45),
+    "action_radius": (4, 32, 16),
+    "max_tool_rounds": (1, 20, 8),
+    "max_history_turns": (0, 20, 6),
+}
+
+AI_COMPANION_DEFAULTS = {
+    "companion_name": "Companion",
+    "api_url": "https://api.openai.com/v1",
+    "model": "gpt-4o-mini",
+    "trigger": "@ai",
+    "request_timeout_seconds": 45,
+    "action_radius": 16,
+    "max_tool_rounds": 8,
+    "max_history_turns": 6,
 }
 
 VANILLA_CREATIVE_TABS = (

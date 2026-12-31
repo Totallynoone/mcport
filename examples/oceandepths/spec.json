@@ -1,0 +1,20 @@
+{
+  "schema_version": 2,
+  "mod_id": "oceandepths",
+  "mod_name": "Ocean Depths",
+  "version": "0.1.0",
+  "mc_version": "26.3",
+  "description": "Adds abyssal ocean materials, water-breathing gear, and underwater tools for sea-based survival",
+  "authors": [{"name": "MCPort AI"}],
+  "license": "MIT",
+  "maven_group": "com.example",
+  "features": [
+    {"name": "item", "class_name": "MarineShardHandler", "item_name": "marine_shard", "stack_size": 64, "rarity": "common", "creative_tab": "oceandepths"},
+    {"name": "item", "class_name": "OxygenMaskHandler", "item_name": "oxygen_mask", "stack_size": 1, "durability": 150, "rarity": "rare", "creative_tab": "oceandepths", "tool": {"kind": "sword", "material": "iron", "attack_damage": 3.0, "attack_speed": -2.8}},
+    {"name": "block", "class_name": "CoralReefBlockHandler", "block_name": "coral_reef", "hardness": 0.8, "resistance": 2.0, "sound": "grass", "light_level": 3, "creative_tab": "oceandepths"},
+    {"name": "recipe", "recipe_name": "shard_from_quartz", "type": "shapeless", "ingredients": ["minecraft:quartz", "minecraft:quartz"], "result": "oceandepths:marine_shard", "count": 1, "group": "conversion"},
+    {"name": "recipe", "recipe_name": "mask_from_ingots", "type": "shapeless", "ingredients": ["minecraft:iron_ingot", "minecraft:iron_ingot", "minecraft:iron_ingot"], "result": "oceandepths:oxygen_mask", "count": 1, "group": "equipment"},
+    {"name": "creative_tab", "class_name": "OceanDepthsTabHandler", "tab_name": "oceandepths", "display_name": "Ocean Depths", "icon": "oceandepths:marine_shard", "items": ["oceandepths:marine_shard", "oceandepths:oxygen_mask", "oceandepths:coral_reef"]},
+    {"name": "entity", "class_name": "AbyssalDwellerHandler", "entity_name": "abyssal_dweller", "category": "monster", "display_name": "Abyssal Dweller", "width": 0.6, "height": 1.95, "health": 25.0, "speed": 0.2, "attack_damage": 5.0, "follow_range": 16.0, "armor": 0.0, "spawn_egg": true, "natural_spawn": false, "ai": "hostile", "persistent": false}
+  ]
+}

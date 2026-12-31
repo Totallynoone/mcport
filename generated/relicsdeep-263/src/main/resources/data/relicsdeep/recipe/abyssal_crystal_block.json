@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "decoration",
+  "key": {
+    "C": "relicsdeep:abyssal_crystal"
+  },
+  "pattern": [
+    "CCC",
+    "CCC",
+    "CCC"
+  ],
+  "result": {
+    "id": "relicsdeep:abyssal_crystal_block",
+    "count": 1
+  }
+}

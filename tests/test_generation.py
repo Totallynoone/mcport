@@ -455,3 +455,135 @@ if __name__ == "__main__":
         sys.exit(1)
     else:
         print("All tests passed!")
+
+
+AI_COMPANION_SPEC = {
+    "schema_version": 2,
+    "mod_id": "aicompanion",
+    "mod_name": "AI Companion",
+    "version": "1.0.0",
+    "mc_version": "26.3",
+    "description": "AI companion test spec",
+    "authors": [{"name": "Test"}],
+    "features": [
+        {
+            "name": "ai_companion",
+            "companion_name": "Buddy",
+            "api_url": "http://127.0.0.1:11434/v1",
+            "model": "local-model",
+            "trigger": "@buddy",
+            "request_timeout_seconds": 30,
+            "action_radius": 12,
+            "max_tool_rounds": 5,
+            "max_history_turns": 3,
+        }
+    ],
+}
+
+
+def test_ai_companion_parse_and_generate():
+    """ai_companion feature parses defaults and generates self-contained sources/assets."""
+    from tools.native_creation.assets import build_assets
+    from tools.native_creation.ir import ModIR
+
+    ir = parse_spec(AI_COMPANION_SPEC)
+    feature = ir.ai_companion_feature()
+    assert feature is not None
+    assert feature.class_name == "AiCompanion"
+    assert feature.params["companion_name"] == "Buddy"
+    assert feature.params["api_url"] == "http://127.0.0.1:11434/v1"
+    assert feature.params["trigger"] == "@buddy"
+    assert feature.params["action_radius"] == 12
+
+    defaults_ir = parse_spec({
+        "schema_version": 2, "mod_id": "aicompanion2", "mod_name": "AI2", "version": "1.0.0",
+        "mc_version": "26.3", "description": "d", "authors": [{"name": "a"}],
+        "features": [{"name": "ai_companion"}],
+    })
+    dp = defaults_ir.ai_companion_feature().params
+    assert dp == {
+        "companion_name": "Companion", "api_url": "https://api.openai.com/v1",
+        "model": "gpt-4o-mini", "trigger": "@ai", "request_timeout_seconds": 45,
+        "action_radius": 16, "max_tool_rounds": 8, "max_history_turns": 6,
+    }
+
+    sources = generate_sources(parse_spec(AI_COMPANION_SPEC))
+    joined = {k: v.decode("utf-8") for k, v in sources.items() if k.endswith((".java", ".json"))}
+    pkg = "src/main/java/com/example/aicompanion/"
+    for expected in [
+        "AiCompanionConfig.java", "AiCompanionApiClient.java", "AiCompanionTask.java",
+        "AiCompanionEntity.java", "AiCompanionTools.java", "AiCompanionRegistry.java",
+        "AiCompanionManager.java", "AiCompanionCommand.java", "AiCompanionEvents.java",
+        "client/AiCompanionEntityRenderer.java", "client/AicompanionClient.java",
+        "AicompanionGameTests.java",
+    ]:
+        assert pkg + expected in joined, f"missing generated source {expected}"
+    for path, text in joined.items():
+        assert "@@" not in text, f"unresolved template placeholder in {path}"
+    init_java = joined[pkg + "AicompanionInitializer.java"]
+    for call in ["AiCompanionConfig.load();", "AiCompanionRegistry.register();",
+                 "AiCompanionCommand.register();", "AiCompanionEvents.register();"]:
+        assert call in init_java, f"initializer missing {call}"
+    config_java = joined[pkg + "AiCompanionConfig.java"]
+    assert 'api_url = "http://127.0.0.1:11434/v1"' in config_java
+    assert 'trigger = "@buddy"' in config_java
+    assert "action_radius = 12" in config_java
+    assert "api_key = \"\"" in config_java
+    mod_json = json.loads(joined["src/main/resources/fabric.mod.json"])
+    assert mod_json["entrypoints"]["client"] == ["com.example.aicompanion.client.AicompanionClient"]
+    tests_java = joined[pkg + "AicompanionGameTests.java"]
+    for method in [
+        "testAiCompanionRegistration", "testAiCompanionConfig", "testAiCompanionLogic",
+        "testAiCompanionMockHttp", "testAiCompanionTools", "testAiCompanionChopAndMine",
+        "testAiCompanionGiveItems", "testAiCompanionAttackCow",
+        "testAiCompanionGivePartialInventory", "testAiCompanionContainerDrops",
+    ]:
+        assert "public void " + method in tests_java, f"missing GameTest {method}"
+
+    assets = build_assets(parse_spec(AI_COMPANION_SPEC))
+    assert "src/main/resources/assets/aicompanion/textures/entity/companion.png" in assets
+    lang = json.loads(assets["src/main/resources/assets/aicompanion/lang/en_us.json"])
+    assert lang["entity.aicompanion.companion"] == "Buddy"
+    # Determinism: same spec produces identical output.
+    again = generate_sources(parse_spec(AI_COMPANION_SPEC))
+    assert again == sources
+    print("PASS: test_ai_companion_parse_and_generate")
+
+
+def test_ai_companion_validation_errors():
+    """ai_companion rejects secrets in specs, bad values, duplicates and collisions."""
+    from tools.native_creation.schema import SpecValidationError
+
+    base = {
+        "schema_version": 2, "mod_id": "aicompanion", "mod_name": "AI", "version": "1.0.0",
+        "mc_version": "26.3", "description": "d", "authors": [{"name": "a"}],
+    }
+
+    def errors_for(features):
+        spec = dict(base)
+        spec["features"] = features
+        try:
+            parse_spec(spec)
+        except SpecValidationError as exc:
+            return " | ".join(exc.errors)
+        raise AssertionError("spec unexpectedly accepted: " + repr(features))
+
+    assert "api_key must not be stored" in errors_for([{"name": "ai_companion", "api_key": "sk-x"}])
+    assert "at most one 'ai_companion'" in errors_for([{"name": "ai_companion"}, {"name": "ai_companion"}])
+    assert "api_url must be a http:// or https:// URL" in errors_for([{"name": "ai_companion", "api_url": "file:///x"}])
+    assert "trigger must not contain whitespace" in errors_for([{"name": "ai_companion", "trigger": "a b"}])
+    assert "action_radius must be between" in errors_for([{"name": "ai_companion", "action_radius": 1}])
+    assert "max_tool_rounds must be between" in errors_for([{"name": "ai_companion", "max_tool_rounds": 0}])
+    assert "unknown key" in errors_for([{"name": "ai_companion", "bogus": 1}])
+    assert "collides with the ai_companion /ai command" in errors_for([
+        {"name": "ai_companion"},
+        {"name": "command", "command_name": "ai", "actions": [{"type": "message", "text": "hi"}]},
+    ])
+    assert "companion entity id 'companion' collides" in errors_for([
+        {"name": "entity", "entity_name": "companion"}, {"name": "ai_companion"},
+    ])
+    assert "duplicate class_name 'AiCompanionTools'" in errors_for([
+        {"name": "ai_companion"},
+        {"name": "item", "class_name": "AiCompanionTools", "item_name": "thing"},
+    ])
+    print("PASS: test_ai_companion_validation_errors")

@@ -1,0 +1,20 @@
+{
+  "schema_version": 2,
+  "mod_id": "chronowarp",
+  "mod_name": "Chrono Warp",
+  "version": "0.1.0",
+  "mc_version": "26.3",
+  "description": "Adds time-manipulation artifacts and velocity-based gear for speedrunning progression",
+  "authors": [{"name": "MCPort AI"}],
+  "license": "MIT",
+  "maven_group": "com.example",
+  "features": [
+    {"name": "item", "class_name": "TemporalShardHandler", "item_name": "temporal_shard", "stack_size": 64, "rarity": "common", "creative_tab": "chronowarp"},
+    {"name": "item", "class_name": "VelocityGlovesHandler", "item_name": "velocity_gloves", "stack_size": 1, "durability": 200, "rarity": "rare", "creative_tab": "chronowarp", "tool": {"kind": "sword", "material": "gold", "attack_damage": 4.0, "attack_speed": -4.0}},
+    {"name": "block", "class_name": "TimeDistortionBlockHandler", "block_name": "time_distortion", "hardness": 1.0, "resistance": 2.0, "sound": "metal", "light_level": 0, "creative_tab": "chronowarp"},
+    {"name": "recipe", "recipe_name": "shard_from_glow", "type": "shapeless", "ingredients": ["minecraft:glow_ink_sac", "minecraft:glow_ink_sac"], "result": "chronowarp:temporal_shard", "count": 1, "group": "conversion"},
+    {"name": "recipe", "recipe_name": "gloves_from_ingots", "type": "shapeless", "ingredients": ["minecraft:gold_ingot", "minecraft:gold_ingot", "minecraft:gold_ingot", "minecraft:gold_ingot"], "result": "chronowarp:velocity_gloves", "count": 1, "group": "equipment"},
+    {"name": "creative_tab", "class_name": "ChronoWarpTabHandler", "tab_name": "chronowarp", "display_name": "Chrono Warp", "icon": "chronowarp:temporal_shard", "items": ["chronowarp:temporal_shard", "chronowarp:velocity_gloves", "chronowarp:time_distortion"]},
+    {"name": "entity", "class_name": "TimeRiftEntityHandler", "entity_name": "time_rift", "category": "monster", "display_name": "Time Rift", "width": 0.8, "height": 1.8, "health": 25.0, "speed": 0.15, "attack_damage": 8.0, "follow_range": 20.0, "armor": 0.0, "spawn_egg": true, "natural_spawn": false, "ai": "hostile", "persistent": false}
+  ]
+}

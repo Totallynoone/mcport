@@ -1,0 +1,14 @@
+{
+  "item.relicsdeep.ancient_shard": "Ancient Shard",
+  "item.relicsdeep.abyssal_ingot": "Abyssal Ingot",
+  "item.relicsdeep.relic_fragment": "Relic Fragment",
+  "item.relicsdeep.abyssal_crystal": "Abyssal Crystal",
+  "item.relicsdeep.abyssal_sword": "Abyssal Sword",
+  "item.relicsdeep.abyssal_pickaxe": "Abyssal Pickaxe",
+  "block.relicsdeep.abyssal_ore": "Abyssal Ore",
+  "block.relicsdeep.ancient_relic_block": "Ancient Relic Block",
+  "block.relicsdeep.abyssal_crystal_block": "Abyssal Crystal Block",
+  "entity.relicsdeep.abyssal_monster": "Abyssal Monster",
+  "item.relicsdeep.abyssal_monster_spawn_egg": "Abyssal Monster Spawn Egg",
+  "itemGroup.relicsdeep.relicsdeep": "Relics of the Deep"
+}

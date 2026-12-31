@@ -1,0 +1,9 @@
+{
+  "item.voidlight.lumine_shard": "Lumine Shard",
+  "item.voidlight.resonant_gear": "Resonant Gear",
+  "block.voidlight.glowing_moss": "Glowing Moss",
+  "block.voidlight.resonant_crystal": "Resonant Crystal",
+  "entity.voidlight.void_wisp": "Void Wisp",
+  "item.voidlight.void_wisp_spawn_egg": "Void Wisp Spawn Egg",
+  "itemGroup.voidlight.voidlight": "Void Light"
+}

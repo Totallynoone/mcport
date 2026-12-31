@@ -1,0 +1,22 @@
+{
+  "schema_version": 2,
+  "mod_id": "astraltools",
+  "mod_name": "Astral Tools",
+  "version": "0.1.0",
+  "mc_version": "26.3",
+  "description": "Adds celestial-tier equipment and starbound tools for endgame progression",
+  "authors": [{"name": "MCPort AI"}],
+  "license": "MIT",
+  "maven_group": "com.example",
+  "features": [
+    {"name": "item", "class_name": "StarlightIngotHandler", "item_name": "starling_ingot", "stack_size": 64, "rarity": "rare", "creative_tab": "astraltools"},
+    {"name": "item", "class_name": "NovaSwordHandler", "item_name": "nova_sword", "stack_size": 1, "durability": 500, "rarity": "epic", "creative_tab": "astraltools", "tool": {"kind": "sword", "material": "diamond", "attack_damage": 7.0, "attack_speed": -3.0}},
+    {"name": "item", "class_name": "PulsePickaxeHandler", "item_name": "pulse_pickaxe", "stack_size": 1, "durability": 500, "rarity": "epic", "creative_tab": "astraltools", "tool": {"kind": "pickaxe", "material": "diamond", "attack_damage": 1.5, "attack_speed": -3.0}},
+    {"name": "block", "class_name": "StarforgedAnvilHandler", "block_name": "starforged_anvil", "hardness": 8.0, "resistance": 1200.0, "sound": "anvil", "light_level": 0, "creative_tab": "astraltools"},
+    {"name": "recipe", "recipe_name": "ingot_from_shards", "type": "shapeless", "ingredients": ["minecraft:diamond", "minecraft:diamond", "minecraft:diamond", "minecraft:diamond"], "result": "astraltools:starling_ingot", "count": 1, "group": "materials"},
+    {"name": "recipe", "recipe_name": "nova_sword", "type": "shaped", "pattern": ["X", "X", "S"], "key": {"X": "astraltools:starling_ingot", "S": "minecraft:stick"}, "result": "astraltools:nova_sword", "count": 1, "group": "weapons", "category": "equipment"},
+    {"name": "recipe", "recipe_name": "pulse_pickaxe", "type": "shaped", "pattern": ["XXX", " S ", " S "], "key": {"X": "astraltools:starling_ingot", "S": "minecraft:stick"}, "result": "astraltools:pulse_pickaxe", "count": 1, "group": "tools", "category": "equipment"},
+    {"name": "creative_tab", "class_name": "AstralToolsTabHandler", "tab_name": "astraltools", "display_name": "Astral Tools", "icon": "astraltools:starling_ingot", "items": ["astraltools:starling_ingot", "astraltools:nova_sword", "astraltools:pulse_pickaxe", "astraltools:starforged_anvil"]},
+    {"name": "entity", "class_name": "StarSpriteHandler", "entity_name": "star_sprite", "category": "creature", "display_name": "Star Sprite", "width": 0.3, "height": 0.3, "health": 6.0, "speed": 0.05, "attack_damage": 0.5, "follow_range": 8.0, "armor": 0.0, "spawn_egg": true, "natural_spawn": false, "ai": "passive", "persistent": false}
+  ]
+}

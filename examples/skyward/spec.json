@@ -1,0 +1,20 @@
+{
+  "schema_version": 2,
+  "mod_id": "skyward",
+  "mod_name": "Skyward",
+  "version": "0.1.0",
+  "mc_version": "26.3",
+  "description": "Adds aerial mobility gear and sky island resources for high-altitude survival",
+  "authors": [{"name": "MCPort AI"}],
+  "license": "MIT",
+  "maven_group": "com.example",
+  "features": [
+    {"name": "item", "class_name": "AerialCompassHandler", "item_name": "aerial_compass", "stack_size": 1, "rarity": "rare", "creative_tab": "skyward", "tool": {"kind": "sword", "material": "gold", "attack_damage": 4.0, "attack_speed": -4.0}},
+    {"name": "item", "class_name": "WindriderBootsHandler", "item_name": "windrider_boots", "stack_size": 1, "durability": 250, "rarity": "epic", "creative_tab": "skyward", "tool": {"kind": "sword", "material": "gold", "attack_damage": 4.0, "attack_speed": -4.0}},
+    {"name": "block", "class_name": "SkyCloudBlockHandler", "block_name": "sky_cloud", "hardness": 0.1, "resistance": 0.5, "sound": "grass", "light_level": 1, "creative_tab": "skyward"},
+    {"name": "recipe", "recipe_name": "compass_from_quartz", "type": "shapeless", "ingredients": ["minecraft:quartz", "minecraft:quartz", "minecraft:quartz"], "result": "skyward:aerial_compass", "count": 1, "group": "conversion"},
+    {"name": "recipe", "recipe_name": "boots_from_sand", "type": "shapeless", "ingredients": ["minecraft:sand", "minecraft:sand", "minecraft:sand", "minecraft:sand"], "result": "skyward:windrider_boots", "count": 1, "group": "equipment"},
+    {"name": "creative_tab", "class_name": "SkywardTabHandler", "tab_name": "skyward", "display_name": "Skyward", "icon": "skyward:aerial_compass", "items": ["skyward:aerial_compass", "skyward:windrider_boots", "skyward:sky_cloud"]},
+    {"name": "entity", "class_name": "SkyWhaleHandler", "entity_name": "sky_whale", "category": "creature", "display_name": "Sky Whale", "width": 8.0, "height": 6.0, "health": 100.0, "speed": 0.5, "attack_damage": 15.0, "follow_range": 50.0, "armor": 0.0, "spawn_egg": true, "natural_spawn": false, "ai": "passive", "persistent": false}
+  ]
+}

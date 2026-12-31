@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "relicsdeep:block/ancient_relic_block"
+    }
+  }
+}

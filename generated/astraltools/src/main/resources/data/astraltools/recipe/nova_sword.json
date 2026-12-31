@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "group": "weapons",
+  "key": {
+    "S": "minecraft:stick",
+    "X": "astraltools:starling_ingot"
+  },
+  "pattern": [
+    "X",
+    "X",
+    "S"
+  ],
+  "result": {
+    "id": "astraltools:nova_sword",
+    "count": 1
+  }
+}

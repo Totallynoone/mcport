@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "decoration",
+  "key": {
+    "R": "relicsdeep:relic_fragment"
+  },
+  "pattern": [
+    "RR",
+    "RR"
+  ],
+  "result": {
+    "id": "relicsdeep:ancient_relic_block",
+    "count": 1
+  }
+}

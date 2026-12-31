@@ -1,0 +1,41 @@
+{
+  "mod_id": "aicompanion",
+  "mc_version": "26.3",
+  "summary": {
+    "total": 3,
+    "pass": 3,
+    "fail": 0,
+    "not_tested": 0,
+    "blocked": 0,
+    "success_rate": "3/3 (100%)"
+  },
+  "results": [
+    {
+      "name": "gradle_build",
+      "status": "PASS",
+      "details": "exit_code=0\nstdout: To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.4/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.\nWarning: Unable to set daemon's environment variables to match the client because: \n  There is no native integration with this operating environment.\n  If the daemon was started with a significantly different environment from the client, and your build \n  relies on environment variables, you may experience unexpected behavior.\nDaemon will be stopped at the end of the build \n\n> Configure project :\nFabric Loom: 1.20.2\n\n> Task :compileJava UP-TO-DATE\n> Task :processResources UP-TO-DATE\n> Task :classes UP-TO-DATE\n> Task :processIncludeJars UP-TO-DATE\n> Task :jar\n> Task :sourcesJar\n> Task :assemble\n> Task :compileTestJava NO-SOURCE\n> Task :processTestResources NO-SOURCE\n> Task :testClasses UP-TO-DATE\n> Task :test NO-SOURCE\n> Task :validateAccessWidener NO-SOURCE\n> Task :check UP-TO-DATE\n> Task :build\n\nBUILD SUCCESSFUL in 7s\n5 actionable tasks: 2 executed, 3 up-to-date\nConsider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.4/userguide/configuration_cache_enabling.html\n",
+      "exit_code": 0,
+      "log_path": null,
+      "jar_path": null,
+      "sha256": null
+    },
+    {
+      "name": "jar_resources",
+      "status": "PASS",
+      "details": "JAR contents validated (17 classes, 32 entries)",
+      "exit_code": 0,
+      "log_path": null,
+      "jar_path": "/data/user/0/ai.antigem/files/home/projects/mcport/generated/aicompanion/build/libs/aicompanion-1.0.0.jar",
+      "sha256": "f6d643f41b3c1f176992de2946f79909feb460163d88140eeb5626423a5809b9"
+    },
+    {
+      "name": "runGameTest",
+      "status": "PASS",
+      "details": "exit_code=0; total=10 passed=10 failed=0 complete=True",
+      "exit_code": 0,
+      "log_path": "/data/user/0/ai.antigem/files/home/projects/mcport/generated/aicompanion/build/run/gameTest/logs/latest.log",
+      "jar_path": null,
+      "sha256": null
+    }
+  ]
+}

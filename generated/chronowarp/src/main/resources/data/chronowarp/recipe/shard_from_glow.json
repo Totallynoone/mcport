@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "conversion",
+  "ingredients": [
+    "minecraft:glow_ink_sac",
+    "minecraft:glow_ink_sac"
+  ],
+  "result": {
+    "id": "chronowarp:temporal_shard",
+    "count": 1
+  }
+}

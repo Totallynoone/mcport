@@ -168,6 +168,13 @@ def build_assets(ir: ModIR) -> dict[str, bytes]:
             files[assets + "/textures/item/" + egg_id + ".png"] = _texture_bytes(mod_id, "egg", egg_id, egg_texture)
             lang["item." + mod_id + "." + egg_id] = p["display_name"] + " Spawn Egg"
 
+    # ---------------------------------------------------------- ai companion
+    companion = ir.ai_companion_feature()
+    if companion is not None:
+        files[assets + "/textures/entity/companion.png"] = _texture_bytes(
+            mod_id, "entity", "companion", {"style": "entity_humanoid", "palette": None, "file": None})
+        lang["entity." + mod_id + ".companion"] = companion.params["companion_name"]
+
     # ------------------------------------------------------------ creative tabs
     for feature in ir.creative_tabs():
         p = feature.params

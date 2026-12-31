@@ -8,6 +8,8 @@ from pathlib import Path
 from typing import Any
 
 from .constants import (
+    AI_COMPANION_DEFAULTS,
+    AI_COMPANION_INT_SETTINGS,
     BLOCK_TEXTURE_STYLES,
     BLOCK_TOOL_LEVELS,
     BLOCK_TOOLS,
@@ -1066,6 +1068,54 @@ def _norm_config(raw: dict, prefix: str, errors: _Errors, mod_id: str) -> dict[s
 
 
 # ---------------------------------------------------------------------------
+# AI companion
+# ---------------------------------------------------------------------------
+
+def _norm_ai_companion(raw: dict, prefix: str, errors: _Errors) -> dict[str, Any]:
+    params: dict[str, Any] = dict(AI_COMPANION_DEFAULTS)
+
+    def _text(key: str, max_len: int, forbid_whitespace: bool = False) -> None:
+        if key not in raw:
+            return
+        value = raw[key]
+        if not isinstance(value, str) or not value.strip() or len(value) > max_len:
+            errors.add(prefix + ": " + key + " must be a non-empty string (max " + str(max_len) + " chars)")
+            return
+        if any(ord(ch) < 32 for ch in value):
+            errors.add(prefix + ": " + key + " must not contain control characters")
+            return
+        if forbid_whitespace and any(ch.isspace() for ch in value):
+            errors.add(prefix + ": " + key + " must not contain whitespace")
+            return
+        params[key] = value if forbid_whitespace else value.strip()
+
+    _text("companion_name", 32)
+    _text("model", 128)
+    _text("trigger", 16, forbid_whitespace=True)
+    if "api_url" in raw:
+        url = raw["api_url"]
+        if not isinstance(url, str) or len(url) > 2048 or not (
+            url.startswith("https://") or url.startswith("http://")
+        ) or any(ch.isspace() or ord(ch) < 32 for ch in url):
+            errors.add(prefix + ": api_url must be a http:// or https:// URL without whitespace (max 2048 chars)")
+        else:
+            params["api_url"] = url
+
+    for key, (lo, hi, _default) in AI_COMPANION_INT_SETTINGS.items():
+        if key not in raw:
+            continue
+        value = raw[key]
+        if not is_int(value):
+            errors.add(prefix + ": " + key + " must be an integer")
+            continue
+        if value < lo or value > hi:
+            errors.add(prefix + ": " + key + " must be between " + str(lo) + " and " + str(hi))
+            continue
+        params[key] = int(value)
+    return params
+
+
+# ---------------------------------------------------------------------------
 # Entities
 # ---------------------------------------------------------------------------
 
@@ -1643,6 +1693,7 @@ def parse_spec(spec: Any, base_dir: Path | str | None = None) -> ModIR:
     migration_notes: list[str] = []
     if legacy:
         migration_notes.append("Migrated from schema v1 (legacy spec without schema_version 2).")
+    seen_ai_companion = False
 
     for i, raw in enumerate(raw_features):
         prefix = "features[" + str(i) + "]"
@@ -1663,6 +1714,16 @@ def parse_spec(spec: Any, base_dir: Path | str | None = None) -> ModIR:
         if legacy and ftype not in FEATURE_KEYS_V1:
             errors.add(prefix + ": feature '" + ftype + "' requires schema_version 2")
             continue
+
+        if ftype == "ai_companion":
+            if seen_ai_companion:
+                errors.add(prefix + ": at most one 'ai_companion' feature is supported per mod")
+                continue
+            seen_ai_companion = True
+            if "api_key" in raw:
+                errors.add(prefix + ": api_key must not be stored in the spec; configure it at runtime in config/"
+                           + str(mod_id) + ".properties or with /ai config set api_key <key>")
+                raw = {k: v for k, v in raw.items() if k != "api_key"}
 
         if legacy:
             _validate_v1_feature_keys(ftype, raw, prefix, errors)
@@ -1755,6 +1816,8 @@ def parse_spec(spec: Any, base_dir: Path | str | None = None) -> ModIR:
                 else:
                     pending.append((i, "recipe", item_params, None))
             continue
+        elif ftype == "ai_companion":
+            params = _norm_ai_companion(raw, prefix, errors)
 
         if params is not None:
             pending.append((i, ftype, params, class_name))

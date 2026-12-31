@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 from .constants import GENERATOR_VERSION, SOUND_TYPE_NAMES
@@ -160,6 +161,80 @@ jar {
         + "## Game tests\n\n```\ngradle runGameTest -PnativeCreationGameTests=true\n```\n\n"
         + "## Dedicated server\n\nCreate `run/eula.txt` with `eula=true` and run `gradle runServer`.\n"
     )
+    companion = ir.ai_companion_feature()
+    if companion is not None:
+        cfg_file = "config/" + ir.mod_id + ".properties"
+        readme += (
+            "\n## AI companion quick start\n\n"
+            "1. Build and install the mod together with Fabric API for Minecraft " + ir.mc_version + ".\n"
+            "2. Launch the game once; `" + cfg_file + "` is created with empty `api_key`.\n"
+            "   In-game you can also use `/ai config set api_key <key>` (singleplayer world owners and\n"
+            "   server moderators/ops only) and `/ai config reload` after editing the file.\n"
+            "3. Point it at any OpenAI-compatible chat completions provider:\n"
+            "   - OpenAI: `api_url=https://api.openai.com/v1`, `model=gpt-4o-mini`, `api_key=sk-...`\n"
+            "   - Other hosted providers: set `api_url` to their base URL (for example `https://host/v1`)\n"
+            "     and `model` to one of their tool-calling models.\n"
+            "   - Local servers (llama.cpp, Ollama, LM Studio, vLLM, ...): use a loopback/LAN URL such as\n"
+            "     `http://127.0.0.1:11434/v1`; the API key may stay empty.\n"
+            "   A full `.../chat/completions` URL is accepted too.\n"
+            "4. Run `/ai spawn` to summon your companion.\n"
+            "5. Talk to it in normal chat by starting a message with the trigger (default `" + str(companion.params["trigger"]) + "`),\n"
+            "   for example `" + str(companion.params["trigger"]) + " chop some wood` or `" + str(companion.params["trigger"]) + " bring me 4 logs`.\n"
+            "   It replies in chat and actually performs the work in the world: it walks up to trees or\n"
+            "   blocks, equips the best tool from its inventory, swings, breaks, picks up drops and hands\n"
+            "   items over to you.\n\n"
+            "### Commands\n\n"
+            "| Command | Description |\n"
+            "| --- | --- |\n"
+            "| `/ai spawn` | Summon your companion (or bring it back if it is in another dimension). |\n"
+            "| `/ai ask <message>` | Same as chatting with the trigger, without needing the prefix. |\n"
+            "| `/ai status` | Show health, position, follow/stay mode, active/queued tasks and inventory. |\n"
+            "| `/ai come` | Walk to you (teleports only when very far away). |\n"
+            "| `/ai follow` | Follow you again when idle. |\n"
+            "| `/ai stay` | Stop all tasks and stay where it is. |\n"
+            "| `/ai stop` | Cancel the current task and clear the queue. |\n"
+            "| `/ai reset` | Clear the conversation history with the AI. |\n"
+            "| `/ai despawn` | Remove the companion and drop its inventory. |\n"
+            "| `/ai config` | Show the current configuration (the API key is masked). |\n"
+            "| `/ai config set <key> <value>` | Update and save one setting. |\n"
+            "| `/ai config reload` | Reload `" + cfg_file + "` from disk. |\n\n"
+            "### Built-in tools\n\n"
+            "`get_status`, `follow_player`, `come_to_player`, `stay`, `chop_tree`, `mine_block`,\n"
+            "`attack_nearest`, `collect_items`, `give_items`. The companion decides which to call through\n"
+            "OpenAI function calling (a plain-text JSON tool-call fallback exists for models without\n"
+            "native tool support). Tool arguments are validated server-side; it cannot attack players.\n\n"
+            "### Settings (`" + cfg_file + "`)\n\n"
+            "`enabled`, `api_url`, `api_key`, `model`, `trigger`, `companion_name`, `extra_instructions`,\n"
+            "`request_timeout_seconds` (5-180), `action_radius` (4-32), `max_tool_rounds` (1-20),\n"
+            "`max_history_turns` (0-20).\n\n"
+            "### Privacy and security\n\n"
+            "- The API key is never hardcoded, logged or printed by this mod; `/ai config` masks it and\n"
+            "  it is only stored in `" + cfg_file + "` (the mod attempts owner-only `600` permissions on\n"
+            "  POSIX filesystems).\n"
+            "- Typing the key with `/ai config set api_key <key>` is convenient, but Minecraft itself may\n"
+            "  write player commands to the server log (`logAdminCommands` in server.properties). For the\n"
+            "  best secrecy on a dedicated server, edit `" + cfg_file + "` directly and run\n"
+            "  `/ai config reload` instead, and never paste keys into public chat.\n"
+            "- Use `https://` for remote providers: the key is sent in the `Authorization` header and\n"
+            "  plain `http://` is only appropriate for loopback/LAN servers you control. Redirects are not\n"
+            "  followed, so the header is never forwarded to another host.\n"
+            "- Chat requests go directly from your server to the `api_url` you configure; nothing is sent\n"
+            "  anywhere else. Messages you send with the trigger, recent history and the companion state\n"
+            "  are included in the request; recent turns are kept in memory only and cleared with\n"
+            "  `/ai reset` or a restart.\n"
+            "- On a dedicated server, the AI can act on behalf of any player who owns a companion; review\n"
+            "  who has access to the server and keep `/ai config` restricted to moderators.\n"
+            "\n"
+            "### Limitations\n\n"
+            "- The companion uses pathfinding like a player and can get stuck in complex terrain; it\n"
+            "  gives up on a task after a timeout. A task cannot be resumed across a server restart.\n"
+            "- The companion mines blocks it can see within reach; without a proper tool some blocks drop\n"
+            "  nothing. It cannot use water, boats, portals, crafting tables or chests.\n"
+            "- Live chat, rendering and real LLM providers could not be exercised in the automated\n"
+            "  headless GameTest run; only registration, config, HTTP, tool validation and task execution\n"
+            "  against an included mock HTTP server are covered automatically. Verify in-game with your\n"
+            "  own API key.\n"
+        )
     files["README.md"] = readme.encode("utf-8")
     return files
 
@@ -1023,9 +1098,68 @@ def _gen_entity_handler(ir: ModIR, feature: FeatureIR) -> str:
     return "\n".join(lines) + "\n"
 
 
+AI_COMPANION_TEMPLATES = Path(__file__).resolve().parent / "templates" / "ai_companion"
+AI_COMPANION_CLASS_SUFFIXES = (
+    ("Config", "config.java.tpl"),
+    ("ApiClient", "api_client.java.tpl"),
+    ("Task", "task.java.tpl"),
+    ("Entity", "entity.java.tpl"),
+    ("Tools", "tools.java.tpl"),
+    ("Registry", "registry.java.tpl"),
+    ("Manager", "manager.java.tpl"),
+    ("Command", "command.java.tpl"),
+    ("Events", "events.java.tpl"),
+)
+
+
+def _companion_prefix(feature: FeatureIR) -> str:
+    return feature.class_name or "AiCompanion"
+
+
+def _render_template(name: str, replacements: dict[str, str]) -> str:
+    text = (AI_COMPANION_TEMPLATES / name).read_text(encoding="utf-8")
+    for key in sorted(replacements, key=len, reverse=True):
+        text = text.replace(key, replacements[key])
+    return text
+
+
+def _companion_replacements(ir: ModIR, feature: FeatureIR) -> dict[str, str]:
+    p = feature.params
+    return {
+        "@@PKG@@": ir.package,
+        "@@P@@": _companion_prefix(feature),
+        "@@MOD_ID@@": ir.mod_id,
+        "@@INIT@@": ir.initializer_class,
+        "@@MOD_ID_JAVA@@": ir.initializer_class,
+        "@@API_URL@@": java_string(p["api_url"]),
+        "@@MODEL@@": java_string(p["model"]),
+        "@@TRIGGER@@": java_string(p["trigger"]),
+        "@@COMPANION_NAME@@": java_string(p["companion_name"]),
+        "@@TIMEOUT@@": str(int(p["request_timeout_seconds"])),
+        "@@RADIUS@@": str(int(p["action_radius"])),
+        "@@MAX_ROUNDS@@": str(int(p["max_tool_rounds"])),
+        "@@MAX_TURNS@@": str(int(p["max_history_turns"])),
+        "@@RPM_LIMIT@@": "15",
+        "@@TPM_LIMIT@@": "250000",
+        "@@RPD_LIMIT@@": "500",
+        "@@QPS_LIMIT@@": "1000",
+    }
+
+
+def _gen_ai_companion_sources(ir: ModIR, feature: FeatureIR) -> dict[str, str]:
+    """Generate the self-contained AI companion classes from bundled templates."""
+    prefix = _companion_prefix(feature)
+    replacements = _companion_replacements(ir, feature)
+    files: dict[str, str] = {}
+    for suffix, template in AI_COMPANION_CLASS_SUFFIXES:
+        files[_java_file(ir.package, prefix + suffix, [])] = _render_template(template, replacements)
+    return files
+
+
 def _gen_client_sources(ir: ModIR) -> dict[str, str]:
     render_entities = [f for f in ir.entities() if f.params.get("client_render")]
-    if not render_entities:
+    companion = ir.ai_companion_feature()
+    if not render_entities and companion is None:
         return {}
     pkg = ir.package + ".client"
     init_cls = ir.client_initializer_class
@@ -1039,6 +1173,9 @@ def _gen_client_sources(ir: ModIR) -> dict[str, str]:
     for feature in render_entities:
         handler = feature.class_name or (pascal_case(feature.params["entity_name"]) + "EntityHandler")
         imports.append(ir.package + "." + handler)
+    companion_prefix = _companion_prefix(companion) if companion is not None else None
+    if companion_prefix is not None:
+        imports.append(ir.package + "." + companion_prefix + "Registry")
     lines = _class_header(pkg, imports, "public class " + init_cls + " implements ClientModInitializer {")
     lines.append("    @Override")
     lines.append("    public void onInitializeClient() {")
@@ -1049,9 +1186,17 @@ def _gen_client_sources(ir: ModIR) -> dict[str, str]:
         renderer = handler + "EntityRenderer"
         lines.append("        ModelLayerRegistry.registerModelLayer(" + renderer + ".LAYER_LOCATION, " + renderer + "::createLayerDefinition);")
         lines.append("        EntityRendererRegistry.register(" + handler + ".ENTITY, " + renderer + "::new);")
+    if companion_prefix is not None:
+        renderer = companion_prefix + "EntityRenderer"
+        lines.append("        ModelLayerRegistry.registerModelLayer(" + renderer + ".LAYER_LOCATION, " + renderer + "::createLayerDefinition);")
+        lines.append("        EntityRendererRegistry.register(" + companion_prefix + "Registry.ENTITY, " + renderer + "::new);")
     lines.append("    }")
     lines.append("}")
     files[_java_file(pkg, init_cls, [])] = "\n".join(lines) + "\n"
+    if companion is not None and companion_prefix is not None:
+        replacements = _companion_replacements(ir, companion)
+        replacements["@@CLIENT_INIT@@"] = init_cls
+        files[_java_file(pkg, companion_prefix + "EntityRenderer", [])] = _render_template("entity_renderer.java.tpl", replacements)
 
     for feature in render_entities:
         p = feature.params
@@ -1390,6 +1535,9 @@ def _gen_initializer(ir: ModIR) -> str:
     lines.append("")
     lines.append("    @Override")
     lines.append("    public void onInitialize() {")
+    companion = ir.ai_companion_feature()
+    if companion is not None:
+        lines.append("        " + _companion_prefix(companion) + "Config.load();")
     config_feature = ir.config_feature()
     if config_feature is not None:
         lines.append("        " + _config_class(ir, config_feature) + ".load();")
@@ -1399,10 +1547,15 @@ def _gen_initializer(ir: ModIR) -> str:
         lines.append("        " + (feature.class_name or "") + ".register();")
     for feature in ir.entities():
         lines.append("        " + (feature.class_name or "") + ".register();")
+    if companion is not None:
+        lines.append("        " + _companion_prefix(companion) + "Registry.register();")
     for feature in ir.creative_tabs():
         lines.append("        " + (feature.class_name or "") + ".register();")
     for feature in ir.commands():
         lines.append("        " + (feature.class_name or "") + ".register();")
+    if companion is not None:
+        lines.append("        " + _companion_prefix(companion) + "Command.register();")
+        lines.append("        " + _companion_prefix(companion) + "Events.register();")
     lines.append("        LOGGER.info(\"Initialized {}\", MOD_ID);")
     lines.append("    }")
     lines.append("}")
@@ -1442,6 +1595,10 @@ def generate_sources(ir: ModIR) -> dict[str, bytes]:
     for feature in ir.commands():
         cls = feature.class_name or ""
         files[_java_file(pkg, cls, [])] = _gen_command_class(ir, feature).encode("utf-8")
+    companion = ir.ai_companion_feature()
+    if companion is not None:
+        for rel, source in _gen_ai_companion_sources(ir, companion).items():
+            files[rel] = source.encode("utf-8")
 
     from .javahelpers import has_actions
     if has_actions(ir):
