@@ -493,6 +493,9 @@ final class AiCompanionTask {
             attackCooldown = 0;
             repathTimer = 0;
             phaseTimer = 0;
+            if (attackTarget != null) {
+                entity.equipBestWeapon();
+            }
             if (attackTarget == null) {
                 if (progress > 0) {
                     done();

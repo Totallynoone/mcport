@@ -57,6 +57,11 @@ public class AiCompanionEntity extends PathfinderMob {
     private int homeZ = 0; // Home coordinates
     private String profession = "wanderer"; // miner, lumberjack, farmer, guard, scout, quartermaster, wanderer
     private int followRepath;
+    // Extra memory/dialogue
+    private String lastRequest = "";
+    private String lastReply = "";
+    private String ownerName = "";
+    private int interactionCount = 0;
 
     public AiCompanionEntity(EntityType<? extends PathfinderMob> entityType, Level level) {
         super(entityType, level);
@@ -84,6 +89,7 @@ public class AiCompanionEntity extends PathfinderMob {
 
     public void setOwner(ServerPlayer player) {
         this.ownerUuid = player.getUUID();
+        this.ownerName = player.getName().getString();
         this.staying = false;
         this.followRepath = 0;
         this.setCustomName(Component.literal(AiCompanionConfig.companion_name));
@@ -117,6 +123,38 @@ public class AiCompanionEntity extends PathfinderMob {
             owner.sendSystemMessage(Component.literal(this.displayName() + ": " + message));
         }
     }
+
+    // ------------------------------------------------------------- memory/dialogue
+
+    public void rememberInteraction(String request, String reply) {
+        if (request != null && !request.isBlank()) {
+            this.lastRequest = request.trim();
+            this.rememberedTarget = this.lastRequest;
+            this.hasMemory = true;
+            this.memoryTimeout = 20 * 60 * 5; // 5 minutes
+        }
+        if (reply != null && !reply.isBlank()) {
+            this.lastReply = reply.trim();
+        }
+        this.interactionCount++;
+    }
+
+    public String getLastRequest() { return this.lastRequest; }
+    public String getLastReply() { return this.lastReply; }
+    public String getOwnerName() { return this.ownerName == null ? "" : this.ownerName; }
+    public void setOwnerName(String name) { if (name != null && !name.isBlank()) this.ownerName = name.trim(); }
+
+    public void setHome(BlockPos pos) {
+        if (pos == null) return;
+        this.homeX = pos.getX();
+        this.homeY = pos.getY();
+        this.homeZ = pos.getZ();
+    }
+    public BlockPos getHomePos() { return new BlockPos(this.homeX, this.homeY, this.homeZ); }
+    public boolean hasHome() { return !(this.homeX == 0 && this.homeY == 0 && this.homeZ == 0); }
+    public int getInteractionCount() { return this.interactionCount; }
+    public String getPersonality() { return this.personality; }
+    public String getProfession() { return this.profession; }
 
     // ------------------------------------------------------------- inventory
 
@@ -218,6 +256,88 @@ public class AiCompanionEntity extends PathfinderMob {
     }
 
     // ----------------------------------------------------------------- tasks
+
+    /** Tries to eat one food item from inventory when hurt. Returns true if ate. */
+    public boolean tryEatFood() {
+        if (this.getHealth() >= this.getMaxHealth() - 0.5F) return false;
+        for (int slot = 0; slot < this.inventory.getContainerSize(); slot++) {
+            ItemStack stack = this.inventory.getItem(slot);
+            if (stack.isEmpty()) continue;
+            float heal = foodHealAmount(stack);
+            if (heal <= 0.0F) continue;
+            stack.shrink(1);
+            if (stack.isEmpty()) this.inventory.setItem(slot, ItemStack.EMPTY);
+            this.heal(heal);
+            this.level().playSound(null, this.blockPosition(), SoundEvents.GENERIC_EAT.value(), SoundSource.NEUTRAL, 0.7F, 1.0F);
+            return true;
+        }
+        return false;
+    }
+
+    private static float foodHealAmount(ItemStack stack) {
+        net.minecraft.resources.Identifier key = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem());
+        if (key == null) return 0.0F;
+        String name = key.getPath();
+        if (name.contains("golden_apple") || name.contains("enchanted_golden_apple")) return 8.0F;
+        if (name.contains("cooked_beef") || name.contains("steak") || name.contains("cooked_porkchop") || name.contains("pumpkin_pie")) return 8.0F;
+        if (name.contains("cooked_mutton") || name.contains("cooked_salmon") || name.contains("cooked_chicken")) return 6.0F;
+        if (name.contains("bread") || name.contains("baked_potato") || name.contains("cooked_cod") || name.contains("cooked_rabbit")) return 5.0F;
+        if (name.contains("apple") || name.contains("carrot") || name.contains("beetroot")) return 3.0F;
+        if (name.contains("cookie") || name.contains("melon") || name.contains("sweet_berries") || name.contains("glow_berries")) return 2.0F;
+        if (name.contains("dried_kelp") || name.contains("potato")) return 1.0F;
+        if (name.contains("rotten_flesh")) return 2.0F; // desperate
+        return 0.0F;
+    }
+
+    /** Equips the strongest melee weapon from inventory (sword/axe/trident/etc) if better than current. */
+    public void equipBestWeapon() {
+        int bestSlot = -1;
+        double bestDamage = 1.0D; // bare hands baseline
+        ItemStack current = this.getMainHandItem();
+        if (!current.isEmpty()) {
+            bestDamage = getAttackDamage(current);
+        }
+        for (int slot = 0; slot < this.inventory.getContainerSize(); slot++) {
+            ItemStack stack = this.inventory.getItem(slot);
+            if (stack.isEmpty()) continue;
+            double dmg = getAttackDamage(stack);
+            if (dmg > bestDamage + 0.01D) {
+                bestDamage = dmg;
+                bestSlot = slot;
+            }
+        }
+        if (bestSlot < 0) return;
+        ItemStack selected = this.inventory.removeItem(bestSlot, 1);
+        if (selected.isEmpty()) return;
+        if (!current.isEmpty()) {
+            ItemStack leftover = this.inventory.addItem(current);
+            if (!leftover.isEmpty() && this.level() instanceof ServerLevel serverLevel) {
+                this.spawnAtLocation(serverLevel, leftover);
+            }
+        }
+        this.setItemSlot(EquipmentSlot.MAINHAND, selected);
+    }
+
+    private static double getAttackDamage(ItemStack stack) {
+        net.minecraft.resources.Identifier key = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem());
+        if (key == null) return 1.0D;
+        String name = key.getPath();
+        double base = 1.0D;
+        if (name.contains("netherite_sword")) base = 8.0D;
+        else if (name.contains("diamond_sword")) base = 7.0D;
+        else if (name.contains("iron_sword")) base = 6.0D;
+        else if (name.contains("stone_sword")) base = 5.0D;
+        else if (name.contains("golden_sword") || name.contains("wooden_sword")) base = 4.0D;
+        else if (name.contains("netherite_axe")) base = 10.0D;
+        else if (name.contains("diamond_axe")) base = 9.0D;
+        else if (name.contains("iron_axe")) base = 9.0D;
+        else if (name.contains("stone_axe")) base = 9.0D;
+        else if (name.contains("trident")) base = 9.0D;
+        else if (name.contains("mace")) base = 6.0D;
+        else if (name.endsWith("_axe")) base = 7.0D;
+        else if (name.endsWith("_sword")) base = 4.0D;
+        return base;
+    }
 
     public void enqueueTask(AiCompanionTask task) {
         if (task != null) {
@@ -349,10 +469,15 @@ public class AiCompanionEntity extends PathfinderMob {
                 this.absorbItem(nearby);
             }
         }
+        // Auto-eat when hurt (player-like)
+        if (this.tickCount % 40 == 0 && this.getHealth() < this.getMaxHealth() - 2.0F) {
+            this.tryEatFood();
+        }
         // Simple self-defense: if hurt recently by a mob, fight back (player-like reaction)
         net.minecraft.world.entity.LivingEntity attacker = this.getLastHurtByMob();
         if (attacker != null && attacker.isAlive() && !(attacker instanceof net.minecraft.world.entity.player.Player) && attacker.level() == this.level()) {
             this.getLookControl().setLookAt(attacker, 30.0F, 30.0F);
+            this.equipBestWeapon();
             double d = this.distanceToSqr(attacker);
             if (d > 4.0D) {
                 this.getNavigation().moveTo(attacker, 1.2D);
@@ -433,6 +558,11 @@ public class AiCompanionEntity extends PathfinderMob {
     output.putString("RememberedTarget", this.rememberedTarget);
     output.putInt("MemoryTimeout", this.memoryTimeout);
     output.putBoolean("HasMemory", this.hasMemory);
+    // Extra memory/dialogue
+    output.putString("LastRequest", this.lastRequest);
+    output.putString("LastReply", this.lastReply);
+    output.putString("OwnerName", this.ownerName);
+    output.putInt("InteractionCount", this.interactionCount);
     // Personality profile
     output.putString("Personality", this.personality);
     // Job profession
@@ -495,6 +625,14 @@ public class AiCompanionEntity extends PathfinderMob {
             }
             this.memoryTimeout = 0;
         }
+        // Load extra memory/dialogue
+        Optional<String> lastRequestOpt = input.getString("LastRequest");
+        if (lastRequestOpt.isPresent()) this.lastRequest = lastRequestOpt.get();
+        Optional<String> lastReplyOpt = input.getString("LastReply");
+        if (lastReplyOpt.isPresent()) this.lastReply = lastReplyOpt.get();
+        Optional<String> ownerNameOpt = input.getString("OwnerName");
+        if (ownerNameOpt.isPresent()) this.ownerName = ownerNameOpt.get();
+        this.interactionCount = input.getIntOr("InteractionCount", 0);
         // Load personality
         Optional<String> personalityOpt = input.getString("Personality");
         if (personalityOpt.isPresent()) {

@@ -533,32 +533,144 @@ final class AiCompanionManager {
             return;
         }
         String p = prompt.toLowerCase(java.util.Locale.ROOT).trim();
-        String reply = "I didn't understand. Try: follow, stay, come, collect, chop wood, mine stone, attack zombie, give <item>, status.";
+        String owner = companion.getOwnerName().isEmpty() ? player.getName().getString() : companion.getOwnerName();
+        String name = companion.displayName();
+        java.util.Random rng = new java.util.Random();
+
+        // remember/greet/name
+        if (p.contains("hello") || p.contains("hi") || p.contains("hey") || p.contains("yo")) {
+            String msg = pick(rng, new String[]{
+                    "Hey " + owner + "! What do you need?",
+                    "Hi " + owner + ". I'm here.",
+                    "Yo! Ready when you are, " + owner + ".",
+                    "Hey! Tell me what to do."
+            });
+            companion.rememberInteraction(prompt, msg);
+            reply(player, msg);
+            return;
+        }
+        if (p.contains("thank")) {
+            String msg = pick(rng, new String[]{
+                    "Anytime, " + owner + ".",
+                    "Got you.",
+                    "No problem!",
+                    "Of course."
+            });
+            companion.rememberInteraction(prompt, msg);
+            reply(player, msg);
+            return;
+        }
+        if (p.contains("your name") || p.contains("who are you")) {
+            String msg = "I'm " + name + ". I'm here with you, " + owner + ".";
+            companion.rememberInteraction(prompt, msg);
+            reply(player, msg);
+            return;
+        }
+        if (p.contains("my name is")) {
+            String newName = prompt.substring(prompt.toLowerCase(java.util.Locale.ROOT).indexOf("my name is") + 10).trim();
+            // trim trailing punctuation
+            newName = newName.replaceAll("[.!?]+$", "").trim();
+            if (!newName.isEmpty()) {
+                companion.setOwnerName(newName);
+                String msg = "Got it. I'll remember you as " + newName + ".";
+                companion.rememberInteraction(prompt, msg);
+                reply(player, msg);
+                return;
+            }
+        }
+        if (p.startsWith("remember ") || p.startsWith("remember that ")) {
+            String note = prompt.trim();
+            companion.rememberInteraction(note, "I'll remember that.");
+            reply(player, "Okay, I'll remember that: \"" + note + "\"");
+            return;
+        }
+        if (p.contains("what did i say") || p.contains("what was last") || p.contains("do you remember") || p.equals("remember")) {
+            String last = companion.getLastRequest();
+            String msg = last.isEmpty() ? "I don't remember anything yet." : "You last asked: \"" + last + "\".";
+            companion.rememberInteraction(prompt, msg);
+            reply(player, msg);
+            return;
+        }
+        if (p.contains("how are you")) {
+            String msg = pick(rng, new String[]{
+                    "Doing good. Ready to help, " + owner + ".",
+                    "I'm fine. HP " + Math.round(companion.getHealth()) + "/" + Math.round(companion.getMaxHealth()) + ".",
+                    "All good here. What should we do?",
+                    "Hanging in there. Got a job for me?"
+            });
+            companion.rememberInteraction(prompt, msg);
+            reply(player, msg);
+            return;
+        }
+        if (p.contains("joke")) {
+            String msg = pick(rng, new String[]{
+                    "Why did the creeper cross the road? To get to the other ssssside.",
+                    "I tried mining with a wooden pickaxe. It was a rocky start.",
+                    "I'd tell you a skeleton joke, but it doesn't have the guts.",
+                    "I asked a villager for directions. He just said 'hrmm'."
+            });
+            companion.rememberInteraction(prompt, msg);
+            reply(player, msg);
+            return;
+        }
 
         // status
         if (p.equals("status") || p.contains("status") || p.contains("inventory") || p.contains("what do you have")) {
+            String inv = inventorySummary(companion);
+            companion.rememberInteraction(prompt, "status");
             companion.notifyOwner("HP " + Math.round(companion.getHealth()) + "/" + Math.round(companion.getMaxHealth())
                     + " | " + (companion.isStaying() ? "staying" : "following")
-                    + " | task: " + (companion.getActiveTask() != null ? companion.getActiveTask().describe() : "none"));
+                    + " | task: " + (companion.getActiveTask() != null ? companion.getActiveTask().describe() : "none")
+                    + " | inv: " + inv);
             return;
         }
         // help
         if (p.equals("help") || p.contains("what can you do") || p.contains("commands")) {
-            reply(player, "Commands: follow, stay, come, collect, chop wood, mine <block>, attack <mob>, give <item>, status. (No API needed.)");
+            String msg = "I can follow, stay, come, collect items, chop wood, mine blocks, attack mobs, give items, set home, go home, and remember what you said. (No API needed.)";
+            companion.rememberInteraction(prompt, msg);
+            reply(player, msg);
+            return;
+        }
+        // home
+        if (p.contains("set home") || p.contains("this is home") || p.contains("remember home")) {
+            companion.setHome(companion.blockPosition());
+            String msg = "Home set here (" + companion.blockPosition().getX() + ", " + companion.blockPosition().getY() + ", " + companion.blockPosition().getZ() + ").";
+            companion.rememberInteraction(prompt, msg);
+            reply(player, msg);
+            return;
+        }
+        if (p.contains("go home") || p.equals("home") || p.contains("back home")) {
+            if (!companion.hasHome()) {
+                String msg = "I don't have a home set yet. Say 'set home' first.";
+                companion.rememberInteraction(prompt, msg);
+                reply(player, msg);
+                return;
+            }
+            net.minecraft.core.BlockPos home = companion.getHomePos();
+            companion.clearTasks();
+            companion.setStaying(true);
+            companion.getNavigation().moveTo(home.getX() + 0.5D, home.getY(), home.getZ() + 0.5D, 1.1D);
+            String msg = "Heading home to " + home.getX() + ", " + home.getY() + ", " + home.getZ() + ".";
+            companion.rememberInteraction(prompt, msg);
+            reply(player, msg);
             return;
         }
         // follow / guard / defend
         if (p.contains("follow") || p.contains("guard") || p.contains("defend") || p.contains("protect")) {
             companion.clearTasks();
             companion.setStaying(false);
-            reply(player, "Following and staying close.");
+            String msg = pick(rng, new String[]{"Following you, " + owner + ".", "Right behind you.", "Sticking with you.", "I'll stay close."});
+            companion.rememberInteraction(prompt, msg);
+            reply(player, msg);
             return;
         }
         // stay/stop
         if (p.contains("stay") || p.contains("stop") || p.contains("wait")) {
             companion.clearTasks();
             companion.setStaying(true);
-            reply(player, "Staying here.");
+            String msg = pick(rng, new String[]{"I'll stay here.", "Holding position.", "Okay, waiting here.", "Not moving."});
+            companion.rememberInteraction(prompt, msg);
+            reply(player, msg);
             return;
         }
         // come
@@ -566,21 +678,27 @@ final class AiCompanionManager {
             companion.clearTasks();
             companion.setStaying(false);
             companion.enqueueTask(AiCompanionTask.comeToOwner());
-            reply(player, "Coming to you.");
+            String msg = pick(rng, new String[]{"On my way!", "Coming, " + owner + ".", "I'm coming.", "Heading to you now."});
+            companion.rememberInteraction(prompt, msg);
+            reply(player, msg);
             return;
         }
         // collect / pick up
-        if (p.contains("collect") || p.contains("pick up") || p.contains("pickup") || p.contains("items")) {
+        if (p.contains("collect") || p.contains("pick up") || p.contains("pickup") || p.contains("items") || p.contains("loot")) {
             int radius = AiCompanionConfig.action_radius;
             companion.enqueueTask(AiCompanionTask.collect(radius));
-            reply(player, "Collecting nearby items.");
+            String msg = pick(rng, new String[]{"Collecting nearby items.", "I'll grab the loot around here.", "Picking stuff up."});
+            companion.rememberInteraction(prompt, msg);
+            reply(player, msg);
             return;
         }
         // chop / wood / log
         if (p.contains("chop") || p.contains("wood") || p.contains("log") || p.contains("tree")) {
             int count = extractNumber(p, 4, 1, 16);
             companion.enqueueTask(AiCompanionTask.chopTree(count));
-            reply(player, "Chopping " + count + " logs.");
+            String msg = pick(rng, new String[]{"Chopping " + count + " logs.", "On it — getting wood (" + count + ").", "I'll chop " + count + " logs."});
+            companion.rememberInteraction(prompt, msg);
+            reply(player, msg);
             return;
         }
         // mine
@@ -589,11 +707,15 @@ final class AiCompanionManager {
             if (block == null) block = "stone";
             int count = extractNumber(p, 1, 1, 16);
             if (AiCompanionTask.resolveBlock(block) == null) {
-                reply(player, "I don't know block '" + block + "'. Try: mine stone, mine oak_log, mine iron_ore.");
+                String msg = "I don't know block '" + block + "'. Try: mine stone, mine oak_log, mine iron_ore.";
+                companion.rememberInteraction(prompt, msg);
+                reply(player, msg);
                 return;
             }
             companion.enqueueTask(AiCompanionTask.mineBlock(block, count));
-            reply(player, "Mining " + count + " " + block + ".");
+            String msg = pick(rng, new String[]{"Mining " + count + " " + block + ".", "Digging " + count + " " + block + " now.", "On it — mining " + block + "."});
+            companion.rememberInteraction(prompt, msg);
+            reply(player, msg);
             return;
         }
         // attack / kill / fight
@@ -602,23 +724,54 @@ final class AiCompanionManager {
             if (target == null) target = "zombie";
             int count = extractNumber(p, 1, 1, 8);
             companion.enqueueTask(AiCompanionTask.attack(target, count));
-            reply(player, "Attacking " + count + " " + target + ".");
+            String msg = pick(rng, new String[]{"Attacking " + count + " " + target + ".", "Engaging " + target + "!", "I'll fight " + count + " " + target + "."});
+            companion.rememberInteraction(prompt, msg);
+            reply(player, msg);
             return;
         }
         // give
         if (p.contains("give") || p.contains("bring") || p.contains("hand")) {
             String item = extractItemName(p);
             if (item == null) {
-                reply(player, "What should I give? Try: give oak_log 1");
+                String msg = "What should I give? Try: give oak_log 1";
+                companion.rememberInteraction(prompt, msg);
+                reply(player, msg);
                 return;
             }
             int count = extractNumber(p, 1, 1, 64);
             companion.enqueueTask(AiCompanionTask.give(item, count));
-            reply(player, "Giving " + count + " " + item + ".");
+            String msg = "Giving " + count + " " + item + (owner.isEmpty() ? "" : " to " + owner) + ".";
+            companion.rememberInteraction(prompt, msg);
+            reply(player, msg);
             return;
         }
 
-        reply(player, reply);
+        String last = companion.getLastRequest();
+        String msg = last.isEmpty()
+                ? "I didn't catch that. Try: follow, stay, come, collect, chop wood, mine stone, attack zombie, give <item>, status."
+                : "I didn't catch that. Last thing you asked: \"" + last + "\". Try: follow, stay, come, collect, chop wood, mine stone, attack zombie, give <item>.";
+        companion.rememberInteraction(prompt, msg);
+        reply(player, msg);
+    }
+
+    private static String pick(java.util.Random rng, String[] options) {
+        return options[rng.nextInt(options.length)];
+    }
+
+    private static String inventorySummary(AiCompanionEntity companion) {
+        SimpleContainer inv = companion.getCompanionInventory();
+        StringBuilder items = new StringBuilder();
+        int nonEmpty = 0;
+        for (int slot = 0; slot < inv.getContainerSize(); slot++) {
+            ItemStack stack = inv.getItem(slot);
+            if (stack.isEmpty()) continue;
+            nonEmpty++;
+            if (items.length() > 0) items.append(", ");
+            Identifier key = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem());
+            items.append(key == null ? "unknown" : key.toString()).append(" x").append(stack.getCount());
+            if (items.length() > 200) { items.append(", ..."); break; }
+        }
+        return nonEmpty == 0 ? "empty" : items.toString();
     }
 
     private static int extractNumber(String text, int def, int min, int max) {
