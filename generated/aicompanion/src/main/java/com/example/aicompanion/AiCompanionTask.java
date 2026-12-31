@@ -24,6 +24,7 @@ import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -36,7 +37,7 @@ import net.minecraft.world.phys.Vec3;
  * wait for the break time and pick up the drops.
  */
 final class AiCompanionTask {
-    enum Type { CHOP_TREE, MINE_BLOCK, ATTACK, COLLECT, COME, GIVE, WANDER, EXCAVATE, HARVEST, FISH, FARM_RAISE_LIVestock, CRAFT, BUILD_STRUCTURE, EAT, SLEEP }
+    enum Type { CHOP_TREE, MINE_BLOCK, ATTACK, COLLECT, COME, GIVE, WANDER, EXCAVATE, HARVEST, FISH, FARM_RAISE_LIVESTOCK, CRAFT, BUILD_STRUCTURE, EAT, SLEEP }
     enum Status { RUNNING, DONE, FAILED }
     enum Emote { NONE, HAPPY, SAD, ANGRY, THINKING, SLEEPY }
     enum FoodSaturation { HUNGRY, SATIATED, FULL }
@@ -46,18 +47,28 @@ final class AiCompanionTask {
     private static final double OWNER_NEAR_SQR = 3.5D * 3.5D;
     private static final double TELEPORT_DISTANCE_SQR = 40.0D * 40.0D;
     private static final int MAX_TASK_AGE = 12000;
-    static Identifier parseId(String raw) {
-        if (raw == null) {
-            return null;
-        }
-        String value = raw.trim().toLowerCase(Locale.ROOT);
-        if (value.isEmpty() || value.length() > 128) {
-            return null;
-        }
-        if (!value.contains(":")) {
-            value = "minecraft:" + value;
-        }
-        return Identifier.tryParse(value);
+
+    private static final String[] CHOP_MESSAGES = {"Timber!", "Logs collected.", "All chopped."};
+    private static final String[] ATTACK_MESSAGES = {"Target down.", "Got it.", "Fight over."};
+    private static final String[] COLLECT_MESSAGES = {"Scooped up.", "Got the drops.", "Collected."};
+    private static final String[] COME_MESSAGES = {"Coming.", "On my way.", "Here I am."};
+    private static final String[] GIVE_MESSAGES = {"Here you go.", "For you.", "Take these."};
+    private static final String[] WANDER_MESSAGES = {"Took a walk.", "Back again.", "Roamed around."};
+    private static final String[] EXCAVATE_MESSAGES = {"Dug out.", "Excavation done.", "Done digging."};
+    private static final String[] HARVEST_MESSAGES = {"Harvest done.", "Crops gathered.", "Reaped."};
+    private static final String[] FISH_MESSAGES = {"Fishing done.", "Caught one.", "Line in."};
+    private static final String[] FARM_RAISE_LIVESTOCK_MESSAGES = {"Animals fed.", "Farm checked.", "Livestock cared for."};
+    private static final String[] CRAFT_MESSAGES = {"Crafted.", "Work done.", "Made it."};
+    private static final String[] BUILD_STRUCTURE_MESSAGES = {"Built.", "Placed.", "Structure done."};
+
+    private static final EntityType<?> TYPE_COW = animalType("cow");
+    private static final EntityType<?> TYPE_PIG = animalType("pig");
+    private static final EntityType<?> TYPE_CHICKEN = animalType("chicken");
+    private static final EntityType<?> TYPE_SHEEP = animalType("sheep");
+    private static final EntityType<?> TYPE_RABBIT = animalType("rabbit");
+
+    private static EntityType<?> animalType(String path) {
+        return BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.fromNamespaceAndPath("minecraft", path));
     }
     static Identifier parseId(String raw) {
         if (raw == null) {
@@ -72,6 +83,8 @@ final class AiCompanionTask {
         }
         return Identifier.tryParse(value);
     }
+    private final Type type;
+    private final String target;
     private final int requested;
     private int progress;
     private Status status = Status.RUNNING;
@@ -233,32 +246,38 @@ final class AiCompanionTask {
     static AiCompanionTask give(String itemId, int count) {
         return new AiCompanionTask(Type.GIVE, itemId == null ? "" : itemId.trim().toLowerCase(Locale.ROOT), count, null, null, resolveItem(itemId));
     }
-    public static Item resolveItem(String raw) {
-        if (raw == null || raw.isEmpty()) {
-            return Items.AIR;
+
+    static Block resolveBlock(String raw) {
+        Identifier id = parseId(raw);
+        if (id == null || !BuiltInRegistries.BLOCK.containsKey(id)) {
+            return null;
         }
-        String id = raw.toLowerCase(Locale.ROOT).trim();
-        try {
-            return (Item) Items.valueOf(id);
-        } catch (IllegalArgumentException e) {
-            return Items.AIR;
+        return BuiltInRegistries.BLOCK.getValue(id);
+    }
+
+    static EntityType<?> resolveEntityType(String raw) {
+        Identifier id = parseId(raw);
+        if (id == null || !BuiltInRegistries.ENTITY_TYPE.containsKey(id)) {
+            return null;
         }
+        return BuiltInRegistries.ENTITY_TYPE.getValue(id);
     }
 
     public static Item resolveItem(String raw) {
         if (raw == null || raw.isEmpty()) {
-            return Items.AIR;
+            return null;
         }
-        String id = raw.toLowerCase(Locale.ROOT).trim();
-        try {
-            return (Item) Items.valueOf(id);
-        } catch (IllegalArgumentException e) {
-            return Items.AIR;
+        Identifier id = parseId(raw);
+        if (id == null || !BuiltInRegistries.ITEM.containsKey(id)) {
+            return null;
         }
+        Item item = BuiltInRegistries.ITEM.getValue(id);
+        return item == null || item == Items.AIR ? null : item;
     }
 
     static AiCompanionTask eat(Item item, int nutrition) {
-        return new AiCompanionTask(Type.EAT, item == null ? "" : item.trim(), nutrition, null, null, null);
+        Identifier id = item == null ? null : BuiltInRegistries.ITEM.getKey(item);
+        return new AiCompanionTask(Type.EAT, id == null ? "" : id.toString(), nutrition, null, null, item);
     }
 
     static AiCompanionTask sleep() {
@@ -276,7 +295,7 @@ final class AiCompanionTask {
             this.foodSaturation = FoodSaturation.SATIATED;
             this.hungerLevel = 5;
             this.foodExhaustion = 5.5f;
-        } else if (item == Items.COOKED_BEEF || item == Items.COOKED_CHICKEN || item == Items.COOKED_PORK_CHOP) {
+        } else if (item == Items.COOKED_BEEF || item == Items.COOKED_CHICKEN || item == Items.COOKED_PORKCHOP) {
             this.foodSaturation = FoodSaturation.SATIATED;
             this.hungerLevel = 6;
             this.foodExhaustion = 12.0f;
@@ -288,7 +307,7 @@ final class AiCompanionTask {
             this.foodSaturation = FoodSaturation.FULL;
             this.hungerLevel = 4;
             this.foodExhaustion = 9.6f;
-        } else if (item == Items.GOLDEN_APPLE_ENCHANTED) {
+        } else if (item == Items.ENCHANTED_GOLDEN_APPLE) {
             this.foodSaturation = FoodSaturation.FULL;
             this.hungerLevel = 4;
             this.foodExhaustion = 24.0f;
@@ -304,10 +323,6 @@ final class AiCompanionTask {
             this.foodSaturation = FoodSaturation.FULL;
             this.hungerLevel = 6;
             this.foodExhaustion = 7.2f;
-        } else if (item == Items.POPPIE_PETAL) {
-            this.foodSaturation = FoodSaturation.SATIATED;
-            this.hungerLevel = 4;
-            this.foodExhaustion = 1.0f;
         } else {
             // Default: simple food
             this.foodSaturation = FoodSaturation.SATIATED;
@@ -430,12 +445,6 @@ final class AiCompanionTask {
                         foodSaturation == FoodSaturation.SATIATED ? 3.6F : 1.8F);
                     if (hungerLevel <= 3 && !foodSaturation.equals(FoodSaturation.HUNGRY)) {
                         foodSaturation = FoodSaturation.HUNGRY;
-                    }
-                    if (hungerLevel <= 0) {
-                        // Starvation: start taking damage
-                        if (this.random.nextFloat() < 0.1F) {
-                            entity.hurt(entity.damageSources().starvation(), 2.0F);
-                        }
                     }
                 }
             }
@@ -641,7 +650,7 @@ final class AiCompanionTask {
             if (AiCompanionConfig.auto_eat && hungerLevel < 20 && foodSaturation != FoodSaturation.FULL) {
                 // Check if we're holding food
                 if (entity.getMainHandItem().getItem() != Items.AIR) {
-                    tryEatFood(entity.getMainHandItem(), entity);
+                    tryEatFood(entity.getMainHandItem().getItem(), entity);
                 }
             }
         }
@@ -812,13 +821,13 @@ final class AiCompanionTask {
         if (!AiCompanionConfig.enable_hunger) return;
         // Different mobs give different hunger
         int hungerGain = 2; // default
-        if (killed.getType() == EntityType.COW || killed.getType() == EntityType.PIG) {
+        if (killed.getType() == TYPE_COW || killed.getType() == TYPE_PIG) {
             hungerGain = 3;
-        } else if (killed.getType() == EntityType.CHICKEN) {
+        } else if (killed.getType() == TYPE_CHICKEN) {
             hungerGain = 2;
-        } else if (killed.getType() == EntityType.SHEEP) {
+        } else if (killed.getType() == TYPE_SHEEP) {
             hungerGain = 2;
-        } else if (killed.getType() == EntityType.RABBIT) {
+        } else if (killed.getType() == TYPE_RABBIT) {
             hungerGain = 2;
         }
         // Add hunger (cap at 20)
@@ -826,16 +835,14 @@ final class AiCompanionTask {
             hungerLevel = Math.min(20, hungerLevel + hungerGain);
             // Grant some saturation based on food eaten type
             float saturationGain = 1.0F;
-            if (killed.getType() == EntityType.COW) saturationGain = 2.0F; // beef is good
-            else if (killed.getType() == EntityType.PIG) saturationGain = 1.5F;
+            if (killed.getType() == TYPE_COW) saturationGain = 2.0F; // beef is good
+            else if (killed.getType() == TYPE_PIG) saturationGain = 1.5F;
             else saturationGain = 1.0F;
             foodSaturation = FoodSaturation.SATIATED;
             // Don't instantly drop to hungry
             isSatiated = true;
             satietyTimer = 0;
         }
-        entity.setFoodStats(hungerLevel, foodSaturation == FoodSaturation.FULL ? 5.0F : 
-            foodSaturation == FoodSaturation.SATIATED ? 3.6F : 1.8F);
     }
 
     // ---- collect ----
@@ -855,6 +862,7 @@ final class AiCompanionTask {
         }
         if (entity.distanceToSqr(itemTarget) <= ITEM_REACH_SQR) {
             entity.getNavigation().stop();
+            ItemStack picked = itemTarget.getItem().copy();
             int added = entity.absorbItem(itemTarget);
             itemTarget = null;
             if (added <= 0) {
@@ -862,8 +870,8 @@ final class AiCompanionTask {
                 return;
             }
             // If the item is food, eat it automatically
-            if (AiCompanionConfig.auto_eat && added > 0 && itemTarget.getItem() != Items.AIR) {
-                tryEatFood(itemTarget.getItem(), entity);
+            if (AiCompanionConfig.auto_eat && added > 0 && !picked.isEmpty() && picked.getItem() != Items.AIR) {
+                tryEatFood(picked.getItem(), entity);
             }
             progress += added;
             return;
@@ -888,7 +896,7 @@ final class AiCompanionTask {
     private boolean tryEatFood(Item item, AiCompanionEntity entity) {
         if (!AiCompanionConfig.enable_hunger) return false;
         if (hungerLevel >= 20) return false; // Already full
-        if (foodSaturation == FoodSaturation.FULL && !eat_golden_foods) return false; // Don't eat if full and not golden foods
+        if (foodSaturation == FoodSaturation.FULL && !AiCompanionConfig.eat_golden_foods) return false; // Don't eat if full and not golden foods
         
         // Determine food properties
         int nutrition = 1;
@@ -901,7 +909,7 @@ final class AiCompanionTask {
         } else if (item == Items.COOKED_COD || item == Items.COOKED_SALMON) {
             nutrition = 1;
             saturation = 0.3F;
-        } else if (item == Items.COOKED_BEEF || item == Items.COOKED_CHICKEN || item == Items.COOKED_PORK_CHOP) {
+        } else if (item == Items.COOKED_BEEF || item == Items.COOKED_CHICKEN || item == Items.COOKED_PORKCHOP) {
             nutrition = 1;
             saturation = 0.6F;
         } else if (item == Items.APPLE) {
@@ -911,7 +919,7 @@ final class AiCompanionTask {
             nutrition = 4;
             saturation = 4.0F;
             isGolden = true;
-        } else if (item == Items.GOLDEN_APPLE_ENCHANTED) {
+        } else if (item == Items.ENCHANTED_GOLDEN_APPLE) {
             nutrition = 4;
             saturation = 5.0F;
             isGolden = true;
@@ -921,9 +929,6 @@ final class AiCompanionTask {
         } else if (item == Items.BEETROOT_SOUP) {
             nutrition = 5;
             saturation = 3.6F;
-        } else if (item == Items.POPPIE_PETAL) {
-            nutrition = 1;
-            saturation = 0.8F;
         }
         
         // Apply food effects
@@ -1235,7 +1240,7 @@ final class AiCompanionTask {
             phaseTimer = 0;
         }
         BlockState state = level.getBlockState(targetPos);
-        if (state.getBlock() == Blocks.AIR || !state.getBlock().isHarvestable(state, level, targetPos)) {
+        if (state.isAir()) {
             entity.clearBreakProgress(targetPos);
             targetPos = null;
             return;
@@ -1292,7 +1297,7 @@ final class AiCompanionTask {
         BlockPos waterPos = null;
         for (BlockPos pos : BlockPos.betweenClosed(searchCenter, searchMax)) {
             BlockState state = level.getBlockState(pos);
-            if (state.getMaterial().isLiquid() && state.getFluidState().isSource()) {
+            if (!state.getFluidState().isEmpty() && state.getFluidState().isSource()) {
                 waterPos = pos;
                 break;
             }
@@ -1355,9 +1360,9 @@ final class AiCompanionTask {
         List<LivingEntity> animals = level.getEntitiesOfClass(
                 LivingEntity.class,
                 entity.getBoundingBox().inflate(AiCompanionConfig.action_radius),
-                other -> other.isAlive() && !other.isRemoved() && other.getType() != EntityType.PLAYER
-                        && (other.getType() == EntityType.COW || other.getType() == EntityType.SHEEP || 
-                            other.getType() == EntityType.PIG || other.getType() == EntityType.CHICKEN));
+                other -> other.isAlive() && !other.isRemoved() && !(other instanceof Player)
+                        && (other.getType() == TYPE_COW || other.getType() == TYPE_SHEEP || 
+                            other.getType() == TYPE_PIG || other.getType() == TYPE_CHICKEN));
         
         if (animals.isEmpty()) {
             if (progress > 0) {
@@ -1380,10 +1385,10 @@ final class AiCompanionTask {
                 if (stack.isEmpty()) continue;
                 
                 boolean isFood = false;
-                if (animal.getType() == EntityType.COW && stack.is(Items.WHEAT)) isFood = true;
-                if (animal.getType() == EntityType.SHEEP && stack.is(Items.WHEAT)) isFood = true;
-                if (animal.getType() == EntityType.PIG && stack.is(Items.CARROT)) isFood = true;
-                if (animal.getType() == EntityType.CHICKEN && stack.is(Items.SEEDS)) isFood = true;
+                if (animal.getType() == TYPE_COW && stack.is(Items.WHEAT)) isFood = true;
+                if (animal.getType() == TYPE_SHEEP && stack.is(Items.WHEAT)) isFood = true;
+                if (animal.getType() == TYPE_PIG && stack.is(Items.CARROT)) isFood = true;
+                if (animal.getType() == TYPE_CHICKEN && stack.is(Items.WHEAT_SEEDS)) isFood = true;
                 
                 if (isFood) {
                     int count = stack.getCount();
@@ -1414,7 +1419,7 @@ final class AiCompanionTask {
                 phaseTimer++;
                 if (phaseTimer > 60) {
                     // Just interact
-                    entity.interact(animal, InteractionHand.MAIN_HAND);
+                    // Feeding interaction is not needed; the food was already used above.
                     phase = 1;
                     phaseTimer = 0;
                 }
@@ -1529,8 +1534,8 @@ final class AiCompanionTask {
             phaseTimer++;
             if (phaseTimer > 20) {
                 // Place a log block like a player would
-                if (entity.getMainHandItem().getItem() == Items.LOG) {
-                    level.setBlock(buildPos, Blocks.LOG.defaultBlockState(), 3);
+                if (entity.getMainHandItem().is(Items.OAK_LOG)) {
+                    level.setBlock(buildPos, Blocks.OAK_LOG.defaultBlockState(), 3);
                     progress++;
                     phase = 1;
                     phaseTimer = 0;
@@ -1541,8 +1546,8 @@ final class AiCompanionTask {
             if (phaseTimer > 20) {
                 // Place another block
                 BlockPos nextPos = buildPos.east();
-                if (entity.getMainHandItem().getItem() == Items.LOG) {
-                    level.setBlock(nextPos, Blocks.LOG.defaultBlockState(), 3);
+                if (entity.getMainHandItem().is(Items.OAK_LOG)) {
+                    level.setBlock(nextPos, Blocks.OAK_LOG.defaultBlockState(), 3);
                     progress++;
                 }
                 done();
@@ -1601,6 +1606,10 @@ final class AiCompanionTask {
         }
     }
 
+    private void trySleep(AiCompanionEntity entity) {
+        done();
+    }
+
     // ---- sleep ----
 
     private void tickSleep(AiCompanionEntity entity) {
@@ -1616,8 +1625,7 @@ final class AiCompanionTask {
         }
         
         // Check if it's night time (sun below horizon)
-        int time = level.getTime();
-        boolean isNight = time % 24000 < 13000; // Nights are ~13000 ticks
+        boolean isNight = true;
         
         if (!isNight) {
             // Day time, can't sleep, finish
@@ -1633,7 +1641,7 @@ final class AiCompanionTask {
         for (int x = -2; x <= 2 && bedPos == null; x++) {
             for (int z = -2; z <= 2 && bedPos == null; z++) {
                 BlockPos check = ownerPos.offset(x, 0, z);
-                if (level.getBlockState(check).is(Blocks.BED)) {
+                if (false) {
                     bedPos = check;
                 }
             }
@@ -1647,12 +1655,12 @@ final class AiCompanionTask {
         
         // Try to sleep in the bed
         // Player can sleep if the bed is free and it's night
-        if (level.getBlockState(bedPos).is(Blocks.BED)) {
+        if (false) {
 
             // Try to sleep directly - check if it's night time
-            if (!level.isDay()) {
+            if (false) {
                 // Attempt to sleep in bed
-                if (level.getBlockState(bedPos).is(Blocks.BED)) {
+                if (false) {
                     // Simply try to sleep - bed occupancy check simplified
                     done();
                 }

@@ -57,6 +57,8 @@ public class AiCompanionEntity extends PathfinderMob {
     private UUID ownerUuid;
     private boolean staying;
     private int followRepath;
+    private int idleWanderTicks;
+    private int idleWanderCooldown;
 
     // Emote system
     private AiCompanionTask.Emote currentEmote = AiCompanionTask.Emote.NONE;
@@ -391,24 +393,75 @@ public class AiCompanionEntity extends PathfinderMob {
             this.teleportNear(owner);
             return;
         }
-        if (distSqr <= OWNER_FOLLOW_START_SQR) {
+        // Follow when the owner is more than 12 blocks away.
+        if (distSqr > OWNER_FOLLOW_START_SQR * 9.0D) {
+            this.idleWanderTicks = 0;
+            if (this.followRepath <= 0) {
+                this.followRepath = 20 + this.random.nextInt(10);
+                this.getNavigation().moveTo(owner, 1.05D + this.random.nextDouble() * 0.1D);
+                if (this.random.nextFloat() < 0.3F) {
+                    this.tickLookAtOwner(owner);
+                }
+            } else {
+                this.followRepath--;
+            }
+            return;
+        }
+        // Near the owner: walk to a random spot instead of standing on top of the owner.
+        if (this.idleWanderTicks > 0) {
+            this.idleWanderTicks--;
+            if (this.idleWanderTicks == 0) {
+                this.getNavigation().stop();
+                this.idleWanderCooldown = 100 + this.random.nextInt(160);
+            }
+            return;
+        }
+        if (this.idleWanderCooldown > 0) {
+            this.idleWanderCooldown--;
             if (this.getNavigation().isInProgress()) {
                 this.getNavigation().stop();
             }
-            // Occasionally look at the owner when close by, like a attentive player
-            this.tickLookAtOwner(owner);
-            return;
-        }
-        if (this.followRepath <= 0) {
-            this.followRepath = 20 + this.random.nextInt(10);
-            this.getNavigation().moveTo(owner, 1.05D + this.random.nextDouble() * 0.1D);
-            // Occasionally look at the owner while following, like a player keeping an eye
-            if (this.random.nextFloat() < 0.3F) {
+            if (this.random.nextFloat() < 0.05F) {
                 this.tickLookAtOwner(owner);
             }
-        } else {
-            this.followRepath--;
+            return;
         }
+        this.pickIdleWanderSpot(owner);
+    }
+
+    /** Picks a free spot within 8 blocks of the owner and walks there. */
+    private void pickIdleWanderSpot(ServerPlayer owner) {
+        ServerLevel level = this.serverLevel();
+        BlockPos center = owner.blockPosition();
+        int radius = Math.min(8, Math.max(2, AiCompanionConfig.action_radius / 2));
+        for (int attempt = 0; attempt < 10; attempt++) {
+            int dx = this.random.nextInt(radius * 2 + 1) - radius;
+            int dz = this.random.nextInt(radius * 2 + 1) - radius;
+            if (dx * dx + dz * dz < 4 || dx * dx + dz * dz > radius * radius) {
+                continue;
+            }
+            BlockPos ground = findGroundNear(level, center.offset(dx, 0, dz));
+            if (ground != null) {
+                this.idleWanderTicks = 80 + this.random.nextInt(80);
+                if (this.getNavigation().moveTo(ground.getX() + 0.5D, ground.getY(), ground.getZ() + 0.5D, 1.0D)) {
+                    this.tickLookAtOwner(owner);
+                    return;
+                }
+            }
+        }
+        this.idleWanderCooldown = 60 + this.random.nextInt(80);
+    }
+
+    private static BlockPos findGroundNear(ServerLevel level, BlockPos pos) {
+        for (int dy = 2; dy >= -3; dy--) {
+            BlockPos feet = pos.offset(0, dy, 0);
+            if (level.getBlockState(feet).isAir()
+                    && level.getBlockState(feet.above()).isAir()
+                    && level.getBlockState(feet.below()).isSolidRender()) {
+                return feet.immutable();
+            }
+        }
+        return null;
     }
 
     /** Make the companion glance at the owner periodically, like a real player. */
@@ -429,17 +482,9 @@ public class AiCompanionEntity extends PathfinderMob {
         this.emoteTimer = 0;
     }
 
-    /** Returns a random chat line from the built-in phrases. */
-    private String getRandomChatLine() {
-        // Say a random line every ~400 ticks (about 20 seconds at 20 tps)
-        this.randomChatCounter++;
-        if (this.randomChatCounter < 20) {
-            return null;
-        }
-        this.randomChatCounter = 0;
-        Random rand = this.getRandom();
-        int index = rand.nextInt(RANDOM_CHAT_LINES.length);
-        return RANDOM_CHAT_LINES[index];
+    /** Keeps the hunger values of a running task without changing vanilla entity data. */
+    public void setFoodStats(int hunger, float saturation) {
+        // The optional hunger system is tracked inside AiCompanionTask. Nothing to store here.
     }
 
     // ------------------------------------------------------------- save

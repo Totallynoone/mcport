@@ -1,5 +1,6 @@
 package com.example.aicompanion;
 
+import com.google.gson.JsonArray;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.core.BlockPos;
@@ -77,6 +78,65 @@ public class AicompanionGameTests {
         }
         if (AiCompanionConfig.qps_limit != 1000) {
             helper.fail("QPS limit mismatch");
+            return;
+        }
+        helper.succeed();
+    }
+
+    @GameTest
+    public void testToolResolution(GameTestHelper helper) {
+        if (AiCompanionTask.resolveItem("oak_log") == null) {
+            helper.fail("oak_log should resolve to an item");
+            return;
+        }
+        if (AiCompanionTask.resolveItem("not_a_real_item") != null) {
+            helper.fail("unknown items must resolve to null");
+            return;
+        }
+        if (AiCompanionTask.resolveBlock("stone") == null) {
+            helper.fail("stone should resolve to a block");
+            return;
+        }
+        if (AiCompanionTask.resolveBlock("not_a_real_block") != null) {
+            helper.fail("unknown blocks must resolve to null");
+            return;
+        }
+        if (AiCompanionTask.resolveEntityType("zombie") == null) {
+            helper.fail("zombie should resolve to an entity type");
+            return;
+        }
+        Identifier id = AiCompanionTask.parseId("oak_log");
+        if (id == null || !id.toString().equals("minecraft:oak_log")) {
+            helper.fail("parseId should add the minecraft namespace");
+            return;
+        }
+        helper.succeed();
+    }
+
+    @GameTest
+    public void testTextToolCallFallback(GameTestHelper helper) {
+        JsonArray calls = AiCompanionApiClient.parseTextToolCall("{\"tool\":\"chop_tree\",\"arguments\":{\"count\":3}}", 0);
+        if (calls == null || calls.size() != 1) {
+            helper.fail("plain-text JSON tool call should parse");
+            return;
+        }
+        String name = calls.get(0).getAsJsonObject().getAsJsonObject("function").get("name").getAsString();
+        if (!"chop_tree".equals(name)) {
+            helper.fail("wrong tool name: " + name);
+            return;
+        }
+        helper.succeed();
+    }
+
+    @GameTest
+    public void testConfigKeyRoundTrip(GameTestHelper helper) {
+        boolean saved = AiCompanionConfig.set("api_key", "test-key-123");
+        boolean reloaded = AiCompanionConfig.reload();
+        String active = AiCompanionConfig.activeApiKey();
+        AiCompanionConfig.set("api_key", "");
+        AiCompanionConfig.reload();
+        if (!saved || !reloaded || !"test-key-123".equals(active)) {
+            helper.fail("api_key did not survive save and reload (saved=" + saved + ", reloaded=" + reloaded + ", active=" + active + ")");
             return;
         }
         helper.succeed();

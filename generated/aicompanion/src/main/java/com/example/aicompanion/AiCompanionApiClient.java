@@ -78,11 +78,7 @@ final class AiCompanionApiClient {
         }
         StringBuilder out = new StringBuilder();
         out.append(uri.getScheme()).append("://").append(uri.getRawAuthority()).append(rawPath);
-        // For Gemini, add ?key={apiKey} query parameter
-        if (isGemini && uri.getRawQuery() == null) {
-            out.append("?key=").append(uri.getHost()); // host won't have the key, this is just a placeholder
-            // Actually, the key will be added as X-goog-api-key header in chat()
-        }
+        // Gemini uses the X-goog-api-key header, so the query string stays as given.
         if (uri.getRawQuery() != null && !uri.getRawQuery().isEmpty()) {
             out.append('?').append(uri.getRawQuery());
         }
@@ -257,7 +253,8 @@ final class AiCompanionApiClient {
                 String text = extractGeminiText(first);
                 if (text != null && !text.isEmpty()) {
                     JsonObject msg = new JsonObject();
-                    msg.addProperty("text", text);
+                    msg.addProperty("role", "assistant");
+                    msg.addProperty("content", text);
                     return new ChatResult(msg, null);
                 }
                 return new ChatResult(null, "AI response contained no text");
@@ -275,12 +272,18 @@ final class AiCompanionApiClient {
                 if (messageEl == null || !messageEl.isJsonObject()) {
                     return new ChatResult(null, "AI response contained no assistant message");
                 }
-                JsonElement contentEl = messageEl.getAsJsonObject().get("content");
-                if (contentEl == null || !contentEl.isJsonPrimitive()) {
+                JsonObject message = messageEl.getAsJsonObject();
+                JsonElement contentEl = message.get("content");
+                JsonElement toolCallsEl = message.get("tool_calls");
+                boolean hasContent = contentEl != null && contentEl.isJsonPrimitive() && !contentEl.getAsString().isBlank();
+                boolean hasToolCalls = toolCallsEl != null && toolCallsEl.isJsonArray() && toolCallsEl.getAsJsonArray().size() > 0;
+                // A tool-call reply normally has content=null. Keep the full message so
+                // AiCompanionManager can read tool_calls from it.
+                if (!hasContent && !hasToolCalls) {
                     return new ChatResult(null, "AI response contained no content");
                 }
-                JsonObject msg = new JsonObject();
-                msg.addProperty("text", contentEl.getAsString());
+                JsonObject msg = message.deepCopy();
+                msg.addProperty("role", "assistant");
                 return new ChatResult(msg, null);
             }
         } catch (JsonParseException e) {
@@ -415,7 +418,7 @@ final class AiCompanionApiClient {
                 JsonElement err = obj.get("error");
                 if (err != null && !err.isJsonNull()) {
                     if (err.isJsonObject()) {
-                        JsonElement msg = obj.getAsJsonObject().get("message");
+                        JsonElement msg = err.getAsJsonObject().get("message");
                         if (msg != null && msg.isJsonPrimitive()) {
                             return truncate(msg.getAsString(), 240);
                         }

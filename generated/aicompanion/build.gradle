@@ -11,6 +11,16 @@ base {
 
 repositories {}
 
+if (project.findProperty('nativeCreationGameTests') == 'true') {
+    fabricApi {
+        configureTests {
+            enableGameTests = true
+            eula = true
+            clearRunDirectory = true
+        }
+    }
+}
+
 dependencies {
     minecraft 'com.mojang:minecraft:26.3'
     implementation 'net.fabricmc:fabric-loader:0.20.1'

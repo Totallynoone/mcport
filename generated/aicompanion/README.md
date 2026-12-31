@@ -48,7 +48,7 @@ Create `run/eula.txt` with `eula=true` and run `gradle runServer`.
 | `/ai ask <message>` | Same as chatting with the trigger, without needing the prefix. |
 | `/ai status` | Show health, position, follow/stay mode, active/queued tasks and inventory. |
 | `/ai come` | Walk to you (teleports only when very far away). |
-| `/ai follow` | Follow you again when idle. |
+| `/ai follow` | Stop staying. When idle, the companion wanders within about 8 blocks of you and follows when you are more than 12 blocks away. |
 | `/ai stay` | Stop all tasks and stay where it is. |
 | `/ai stop` | Cancel the current task and clear the queue. |
 | `/ai reset` | Clear the conversation history with the AI. |
@@ -66,9 +66,15 @@ native tool support). Tool arguments are validated server-side; it cannot attack
 
 ### Settings (`config/aicompanion.properties`)
 
-`enabled`, `api_url`, `api_key`, `model`, `trigger`, `companion_name`, `extra_instructions`,
+`enabled`, `api_url`, `api_keys` (comma-separated, up to 4; `api_key` is accepted as an alias for the first key), `model`, `trigger`, `companion_name`, `extra_instructions`,
 `request_timeout_seconds` (5-180), `action_radius` (4-32), `max_tool_rounds` (1-20),
-`max_history_turns` (0-20).
+`max_history_turns` (0-20), `rpm_limit` (1-100), `tpm_limit`, `rpd_limit`, `qps_limit`.
+Optional play features (off by default): `enable_hunger`, `auto_eat`, `eat_golden_foods`,
+`emote_on_task_complete`, `regen_when_satiated`.
+
+`rpm_limit` defaults to 15. That adds about 4 seconds between API requests for one companion.
+Raise it if your provider allows more, or lower `max_tool_rounds`.
+If keys are set and a request fails, the mod tries the next key (up to 4 keys).
 
 ### Privacy and security
 
@@ -95,7 +101,8 @@ native tool support). Tool arguments are validated server-side; it cannot attack
   gives up on a task after a timeout. A task cannot be resumed across a server restart.
 - The companion mines blocks it can see within reach; without a proper tool some blocks drop
   nothing. It cannot use water, boats, portals, crafting tables or chests.
-- Live chat, rendering and real LLM providers could not be exercised in the automated
-  headless GameTest run; only registration, config, HTTP, tool validation and task execution
-  against an included mock HTTP server are covered automatically. Verify in-game with your
-  own API key.
+- The automated GameTests cover the API URL helpers, text tool-call parsing, config defaults,
+  an API key save/reload round trip, and item/block/entity lookup. They do NOT start an
+  HTTP server, call a real provider, or run in-game tasks. Live chat, the client renderer
+  and real LLM providers were not tested automatically. Verify them in a world with your
+  own provider.

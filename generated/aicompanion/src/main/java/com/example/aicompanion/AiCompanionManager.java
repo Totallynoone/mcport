@@ -42,8 +42,6 @@ final class AiCompanionManager {
 
     // Rate limit tracking
     private static long lastRequestNanos = 0;
-    private static int failureCount = 0;
-    private static int currentKeyIndex = 0;
 
     private AiCompanionManager() {
     }
@@ -98,14 +96,11 @@ final class AiCompanionManager {
             reply(player, "The API URL is not configured correctly. Use /ai config to check it.");
             return;
         }
-        // Check if current key is empty (for failover support)
-        if (AiCompanionConfig.api_keys.length > 0 && AiCompanionConfig.api_keys[AiCompanionConfig.currentKeyIndex] == null || AiCompanionConfig.api_keys[AiCompanionConfig.currentKeyIndex].isEmpty()) {
-            // Try next key if current is empty
-            boolean switched = switchCurrentKey();
-            if (AiCompanionConfig.api_keys[AiCompanionConfig.currentKeyIndex] == null || AiCompanionConfig.api_keys[AiCompanionConfig.currentKeyIndex].isEmpty()) {
-                reply(player, "No API keys configured. Run /ai config set api_keys key1,key2,key3,key4");
-                return;
-            }
+        // A key is optional for local servers, but required for remote providers.
+        if (AiCompanionConfig.activeApiKey().isEmpty()
+                && !AiCompanionApiClient.isLocalEndpoint(AiCompanionConfig.api_url)) {
+            reply(player, "No API key configured. Run /ai config set api_key <key> or use a local API server.");
+            return;
         }
         UUID playerId = player.getUUID();
         if (PENDING.contains(playerId)) {
@@ -138,7 +133,7 @@ final class AiCompanionManager {
         userMessage.addProperty("content", text);
         messages.add(userMessage);
         PENDING.add(playerId);
-        startRound(server, playerId, text, 0, messages);
+        startRound(server, playerId, text, 0, messages, 0);
     }
 
     static void reset(UUID playerId) {
@@ -151,29 +146,6 @@ final class AiCompanionManager {
     }
 
     /**
-     * Switch to the next API key in the failover sequence.
-     * Called after consecutive failures with the current key.
-     * Switches after MAX_FAILURES_BEFORE_SWITCH failures (user configured: 2).
-     * Returns true if a key was switched, false if no keys available.
-     */
-    private static boolean switchCurrentKey() {
-        failureCount++;
-        if (failureCount >= AiCompanionConfig.MAX_FAILURES_BEFORE_SWITCH) {
-            // Switch to next key, cycle back to 0 if at the end
-            currentKeyIndex = (currentKeyIndex + 1) % AiCompanionConfig.api_keys.length;
-            // Skip empty keys
-            while (currentKeyIndex > 0
-                    && (AiCompanionConfig.api_keys[currentKeyIndex] == null
-                    || AiCompanionConfig.api_keys[currentKeyIndex].isEmpty())) {
-                currentKeyIndex = (currentKeyIndex + 1) % AiCompanionConfig.api_keys.length;
-            }
-            failureCount = 0;
-            return true;
-        }
-        return false;
-    }
-
-    /**
      * Enforce rate limits before making an API request.
      * Uses RPM-based delay: delay_nanos = 60_000_000_000 / rpm_limit
      * For 15 RPM: ~4 seconds between requests
@@ -182,29 +154,17 @@ final class AiCompanionManager {
      * TPM/RPD limits are tracked configurably but the primary enforcement
      * is via the configured limits displayed in /ai config describe.
      */
-    private static void sleepForRateLimits() {
+    /** Must be called from an HTTP worker thread, never from the server thread. */
+    private static synchronized void sleepForRateLimits() {
         long now = System.nanoTime();
-        // RPM-based delay: nanoseconds per request = 60 seconds * 1_000_000_000 nanos / rpm_limit
-        long rpmDelayNanos = 60_000_000_000L / AiCompanionConfig.rpm_limit;
-        // QPS-based delay: milliseconds per request = 1000 / qps_limit
-        long qpsDelayMillis = 1000L / AiCompanionConfig.qps_limit;
-
+        long rpmDelayNanos = 60_000_000_000L / Math.max(1, AiCompanionConfig.rpm_limit);
+        long qpsDelayNanos = 1_000_000_000L / Math.max(1, AiCompanionConfig.qps_limit);
         if (lastRequestNanos > 0) {
             long elapsedNanos = now - lastRequestNanos;
-            if (elapsedNanos < rpmDelayNanos) {
-                // Need to wait remaining RPM time
-                long remainingNanos = rpmDelayNanos - elapsedNanos;
+            long waitNanos = Math.max(rpmDelayNanos, qpsDelayNanos) - elapsedNanos;
+            if (waitNanos > 0) {
                 try {
-                    Thread.sleep(remainingNanos / 1_000_000, (int) (remainingNanos % 1_000_000));
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                }
-            }
-            // QPS check: ensure at least qpsDelayMillis between requests
-            long elapsedMillis = System.currentTimeMillis() - lastRequestNanos / 1_000_000;
-            if (elapsedMillis < qpsDelayMillis) {
-                try {
-                    Thread.sleep(qpsDelayMillis - elapsedMillis);
+                    Thread.sleep(waitNanos / 1_000_000L, (int) (waitNanos % 1_000_000L));
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                 }
@@ -260,22 +220,22 @@ final class AiCompanionManager {
         return message;
     }
 
-    private static void startRound(MinecraftServer server, UUID playerId, String userText, int round, List<JsonObject> messages) {
+    private static void startRound(MinecraftServer server, UUID playerId, String userText, int round, List<JsonObject> messages, int attempt) {
         AiCompanionApiClient.Settings settings = new AiCompanionApiClient.Settings(
-                AiCompanionConfig.api_url, AiCompanionConfig.api_keys[AiCompanionConfig.currentKeyIndex], AiCompanionConfig.model, AiCompanionConfig.request_timeout_seconds);
+                AiCompanionConfig.api_url, AiCompanionConfig.activeApiKey(), AiCompanionConfig.model, AiCompanionConfig.request_timeout_seconds);
         JsonArray tools = AiCompanionTools.toolDefinitions();
         JsonArray wireMessages = new JsonArray();
         for (JsonObject message : messages) {
             wireMessages.add(message.deepCopy());
         }
-        // Enforce rate limits before making the API request
-        sleepForRateLimits();
 
         EXECUTOR.execute(() -> {
+            // Rate limits can wait for seconds, so they run on the worker thread.
+            sleepForRateLimits();
             AiCompanionApiClient.ChatResult result = AiCompanionApiClient.chat(settings, wireMessages, tools);
             server.execute(() -> {
                 try {
-                    onRoundResult(server, playerId, userText, round, messages, result);
+                    onRoundResult(server, playerId, userText, round, messages, result, attempt);
                 } catch (RuntimeException e) {
                     // Never leave a player stuck in the pending state if a response is malformed.
                     PENDING.remove(playerId);
@@ -288,13 +248,17 @@ final class AiCompanionManager {
         });
     }
 
-    private static void onRoundResult(MinecraftServer server, UUID playerId, String userText, int round, List<JsonObject> messages, AiCompanionApiClient.ChatResult result) {
+    private static void onRoundResult(MinecraftServer server, UUID playerId, String userText, int round, List<JsonObject> messages, AiCompanionApiClient.ChatResult result, int attempt) {
         ServerPlayer player = server.getPlayerList().getPlayer(playerId);
         if (player == null) {
             PENDING.remove(playerId);
             return;
         }
         if (!result.ok()) {
+            if (attempt + 1 < AiCompanionConfig.api_keys.length && AiCompanionConfig.rotateKey()) {
+                startRound(server, playerId, userText, round, messages, attempt + 1);
+                return;
+            }
             PENDING.remove(playerId);
             reply(player, "AI request failed: " + result.error());
             return;
@@ -338,7 +302,7 @@ final class AiCompanionManager {
                 finish(playerId, player, userText, content.isEmpty() ? "[performed tool calls]" : content, true);
                 return;
             }
-            startRound(server, playerId, userText, round + 1, messages);
+            startRound(server, playerId, userText, round + 1, messages, 0);
             return;
         }
         // No native tool calls: try the plain-text JSON fallback for providers without tool calling.
@@ -363,7 +327,7 @@ final class AiCompanionManager {
                 toolNotice.addProperty("content", "Result of tool " + toolName + ": " + toolResult
                         + "\nIf another tool is needed, reply with only a JSON object like {\"tool\":\"name\",\"arguments\":{...}}. Otherwise answer the player briefly.");
                 messages.add(toolNotice);
-                startRound(server, playerId, userText, round + 1, messages);
+                startRound(server, playerId, userText, round + 1, messages, 0);
                 return;
             }
         }

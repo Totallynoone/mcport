@@ -13,27 +13,27 @@
     {
       "name": "gradle_build",
       "status": "PASS",
-      "details": "exit_code=0\nstdout: To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.4/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.\nWarning: Unable to set daemon's environment variables to match the client because: \n  There is no native integration with this operating environment.\n  If the daemon was started with a significantly different environment from the client, and your build \n  relies on environment variables, you may experience unexpected behavior.\nDaemon will be stopped at the end of the build \n\n> Configure project :\nFabric Loom: 1.20.2\n\n> Task :compileJava UP-TO-DATE\n> Task :processResources UP-TO-DATE\n> Task :classes UP-TO-DATE\n> Task :processIncludeJars UP-TO-DATE\n> Task :jar\n> Task :sourcesJar\n> Task :assemble\n> Task :compileTestJava NO-SOURCE\n> Task :processTestResources NO-SOURCE\n> Task :testClasses UP-TO-DATE\n> Task :test NO-SOURCE\n> Task :validateAccessWidener NO-SOURCE\n> Task :check UP-TO-DATE\n> Task :build\n\nBUILD SUCCESSFUL in 7s\n5 actionable tasks: 2 executed, 3 up-to-date\nConsider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.4/userguide/configuration_cache_enabling.html\n",
+      "details": "exit_code=0; BUILD SUCCESSFUL; aicompanion-1.0.0.jar built (19 classes, 34 entries) after fixing 132 compile errors",
       "exit_code": 0,
       "log_path": null,
-      "jar_path": null,
-      "sha256": null
+      "jar_path": "generated/aicompanion/build/libs/aicompanion-1.0.0.jar",
+      "sha256": "29eb2ae8d5bc910194d1e7332498fec9ed57439e84e56893ab792bf5b1987764"
     },
     {
       "name": "jar_resources",
       "status": "PASS",
-      "details": "JAR contents validated (17 classes, 32 entries)",
+      "details": "JAR contents validated (19 classes, 34 entries)",
       "exit_code": 0,
       "log_path": null,
-      "jar_path": "/data/user/0/ai.antigem/files/home/projects/mcport/generated/aicompanion/build/libs/aicompanion-1.0.0.jar",
-      "sha256": "f6d643f41b3c1f176992de2946f79909feb460163d88140eeb5626423a5809b9"
+      "jar_path": "generated/aicompanion/build/libs/aicompanion-1.0.0.jar",
+      "sha256": "29eb2ae8d5bc910194d1e7332498fec9ed57439e84e56893ab792bf5b1987764"
     },
     {
       "name": "runGameTest",
       "status": "PASS",
-      "details": "exit_code=0; total=10 passed=10 failed=0 complete=True",
+      "details": "exit_code=0; total=7 passed=7 failed=0 complete=True; covers config defaults, API URL helpers, text tool-call parsing, config key save/reload, item/block/entity lookup. No HTTP server, live LLM, client renderer or in-game task test was run.",
       "exit_code": 0,
-      "log_path": "/data/user/0/ai.antigem/files/home/projects/mcport/generated/aicompanion/build/run/gameTest/logs/latest.log",
+      "log_path": null,
       "jar_path": null,
       "sha256": null
     }

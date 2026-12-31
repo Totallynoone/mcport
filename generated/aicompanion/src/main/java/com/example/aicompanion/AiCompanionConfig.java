@@ -41,6 +41,11 @@ public static String[] api_keys = new String[4];
     public static String extra_instructions = "";
     public static int request_timeout_seconds = 45;
     // Rate limit configuration for Gemini API
+    public static boolean enable_hunger = false;
+    public static boolean auto_eat = false;
+    public static boolean eat_golden_foods = false;
+    public static boolean emote_on_task_complete = false;
+    public static boolean regen_when_satiated = false;
     public static int rpm_limit = 15;        // Requests per minute (default: 15)
     public static int tpm_limit = 250000;        // Tokens per million (default: 250000)
     public static int rpd_limit = 500;        // Requests per day (default: 500)
@@ -74,6 +79,11 @@ public static String[] api_keys = new String[4];
         companion_name = "Companion";
         extra_instructions = "";
         request_timeout_seconds = 45;
+        enable_hunger = false;
+        auto_eat = false;
+        eat_golden_foods = false;
+        emote_on_task_complete = false;
+        regen_when_satiated = false;
         action_radius = 16;
         max_tool_rounds = 8;
         max_history_turns = 6;
@@ -129,18 +139,41 @@ public static String[] api_keys = new String[4];
                     }
                     break;
                 }
+                case "api_key": {
+                    String value = unescape(rawValue).trim();
+                    if (!isValidApiKey(value)) {
+                        LAST_ERRORS.add("Line " + lineNo + ": invalid value for 'api_key'");
+                    } else {
+                        api_keys[0] = value;
+                        currentKeyIndex = 0;
+                        failureCount = 0;
+                    }
+                    break;
+                }
                 case "api_keys": {
                     String value = rawValue.trim();
                     // Parse comma-separated keys, max 4
                     String[] keys = value.split(",");
                     for (int i = 0; i < keys.length && i < api_keys.length; i++) {
-                        api_keys[i] = api_keys[i].replaceAll("^\\s+|\\s+$", ""); // trim existing values
                         api_keys[i] = keys[i].trim(); // set new value
                     }
                     // Start with first key if any keys provided
                     if (api_keys.length > 0 && keys.length > 0) {
                         currentKeyIndex = 0;
                         failureCount = 0;
+                    }
+                    break;
+                }
+                case "enable_hunger":
+                case "auto_eat":
+                case "eat_golden_foods":
+                case "emote_on_task_complete":
+                case "regen_when_satiated": {
+                    Boolean parsed = parseBool(rawValue);
+                    if (parsed == null) {
+                        LAST_ERRORS.add("Line " + lineNo + ": invalid boolean for '" + key + "'");
+                    } else {
+                        setBooleanFlag(key, parsed);
                     }
                     break;
                 }
@@ -273,8 +306,8 @@ public static String[] api_keys = new String[4];
         sb.append("enabled=").append(enabled).append("\n\n");
         sb.append("# OpenAI-compatible API base URL, or a full .../chat/completions URL\n");
         sb.append("api_url=").append(escape(api_url)).append("\n\n");
-        sb.append("# API key sent as 'Authorization: Bearer <key>' (leave empty for local servers)\n");
-        sb.append("api_key=").append(escape(api_key)).append("\n\n");
+        sb.append("# API keys sent as 'Authorization: Bearer <key>' (comma-separated, up to 4; leave empty for local servers)\n");
+        sb.append("api_keys=").append(escape(joinApiKeys())).append("\n\n");
         sb.append("# Model name understood by your provider\n");
         sb.append("model=").append(escape(model)).append("\n\n");
         sb.append("# Chat prefix that wakes the companion, e.g. @ai\n");
@@ -290,7 +323,18 @@ public static String[] api_keys = new String[4];
         sb.append("# Maximum model round-trips per player request (1..20)\n");
         sb.append("max_tool_rounds=").append(max_tool_rounds).append("\n\n");
         sb.append("# Number of previous conversation turns kept in memory (0..20)\n");
-        sb.append("max_history_turns=").append(max_history_turns).append("\n");
+        sb.append("max_history_turns=").append(max_history_turns).append("\n\n");
+        sb.append("# Rate limits for the API provider\n");
+        sb.append("rpm_limit=").append(rpm_limit).append("\n");
+        sb.append("tpm_limit=").append(tpm_limit).append("\n");
+        sb.append("rpd_limit=").append(rpd_limit).append("\n");
+        sb.append("qps_limit=").append(qps_limit).append("\n\n");
+        sb.append("# Optional play features (off by default)\n");
+        sb.append("enable_hunger=").append(enable_hunger).append("\n");
+        sb.append("auto_eat=").append(auto_eat).append("\n");
+        sb.append("eat_golden_foods=").append(eat_golden_foods).append("\n");
+        sb.append("emote_on_task_complete=").append(emote_on_task_complete).append("\n");
+        sb.append("regen_when_satiated=").append(regen_when_satiated).append("\n");
         try {
             Path path = configPath();
             Path parent = path.getParent();
@@ -346,13 +390,26 @@ public static String[] api_keys = new String[4];
                 }
                 return save();
             }
-            case "api_key": { // Backward compatibility - set just the current key
+            case "api_key": { // Backward compatibility - set the first key
                 String value = raw.trim();
                 if (!isValidApiKey(value)) {
                     return false;
                 }
-                api_keys[currentKeyIndex] = value;
-                // Save and also update any config file if needed
+                api_keys[0] = value;
+                currentKeyIndex = 0;
+                failureCount = 0;
+                return save();
+            }
+            case "enable_hunger":
+            case "auto_eat":
+            case "eat_golden_foods":
+            case "emote_on_task_complete":
+            case "regen_when_satiated": {
+                Boolean parsed = parseBool(raw);
+                if (parsed == null) {
+                    return false;
+                }
+                setBooleanFlag(key, parsed);
                 return save();
             }
             case "model": {
@@ -456,24 +513,15 @@ public static String[] api_keys = new String[4];
 
     /** Human-readable config summary with the API key masked. */
     public static String describe() {
-        // Show current key index and total keys
-        String keyInfo = "api_keys=[" + (currentKeyIndex + 1) + "/" + api_keys.length + "] ";
-        // Show current key (masked: first 3 chars + "...")
-        String currentKeyDisplay = "";
-        if (api_keys[currentKeyIndex] != null && !api_keys[currentKeyIndex].isEmpty()) {
-            currentKeyDisplay = api_keys[currentKeyIndex].substring(0, Math.min(3, api_keys[currentKeyIndex].length())) + "...";
-        } else {
-            currentKeyDisplay = "(empty)";
-        }
-        keyInfo += "current=" + currentKeyDisplay + "] ";
-        // Show total configured keys (non-empty)
         int configured = 0;
         for (String k : api_keys) {
             if (k != null && !k.isEmpty()) configured++;
         }
-        keyInfo += "configured=" + configured + "/4] ";
-        // Rate limit info
-        String rateInfo = "rpm=" + rpm_limit + "rpm tpm=" + tpm_limit + "tpm rpd=" + rpd_limit + "rpd qps=" + qps_limit + "qps ";
+        boolean currentSet = api_keys[currentKeyIndex] != null && !api_keys[currentKeyIndex].isEmpty();
+        String keyInfo = "api_keys=" + configured + "/" + api_keys.length
+                + " current=" + (currentKeyIndex + 1) + "/" + api_keys.length
+                + " key=" + (currentSet ? "(set)" : "(not set)") + "\n";
+        String rateInfo = "rpm_limit=" + rpm_limit + "\ntpm_limit=" + tpm_limit + "\nrpd_limit=" + rpd_limit + "\nqps_limit=" + qps_limit + "\n";
         return "enabled=" + enabled + "\n"
                 + "api_url=" + api_url + "\n"
                 + keyInfo
@@ -530,6 +578,31 @@ public static String[] api_keys = new String[4];
             }
         }
         return true;
+    }
+
+    private static String joinApiKeys() {
+        StringBuilder sb = new StringBuilder();
+        for (String key : api_keys) {
+            if (key == null || key.isEmpty()) {
+                continue;
+            }
+            if (sb.length() > 0) {
+                sb.append(',');
+            }
+            sb.append(key);
+        }
+        return sb.toString();
+    }
+
+    private static void setBooleanFlag(String key, boolean value) {
+        switch (key) {
+            case "enable_hunger" -> enable_hunger = value;
+            case "auto_eat" -> auto_eat = value;
+            case "eat_golden_foods" -> eat_golden_foods = value;
+            case "emote_on_task_complete" -> emote_on_task_complete = value;
+            case "regen_when_satiated" -> regen_when_satiated = value;
+            default -> { }
+        }
     }
 
     private static Boolean parseBool(String raw) {
@@ -605,6 +678,37 @@ public static String[] api_keys = new String[4];
             }
         }
         return sb.toString();
+    }
+
+    /** Current API key, or the first non-empty key, or "" when none is set. */
+    public static String activeApiKey() {
+        if (currentKeyIndex >= 0 && currentKeyIndex < api_keys.length) {
+            String key = api_keys[currentKeyIndex];
+            if (key != null && !key.isEmpty()) {
+                return key;
+            }
+        }
+        for (String key : api_keys) {
+            if (key != null && !key.isEmpty()) {
+                return key;
+            }
+        }
+        return "";
+    }
+
+    /** Moves to the next non-empty key after an API error. Returns true if the key changed. */
+    public static boolean rotateKey() {
+        int total = api_keys.length;
+        for (int step = 1; step < total; step++) {
+            int next = (currentKeyIndex + step) % total;
+            String key = api_keys[next];
+            if (key != null && !key.isEmpty()) {
+                currentKeyIndex = next;
+                failureCount = 0;
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Best-effort owner-only permissions on POSIX filesystems. */
