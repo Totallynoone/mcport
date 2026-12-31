@@ -410,15 +410,38 @@ public class AiCompanionEntity extends PathfinderMob {
             }
         }
         // Load persistent memory independently of owner UUID validity
-        Optional<String> rememberedTargetOpt = input.getString("RememberedTarget");
-        if (rememberedTargetOpt.isPresent()) {
-            this.rememberedTarget = rememberedTargetOpt.get();
-            this.hasMemory = true;
+        // Read HasMemory first to determine if memory was previously active
+        Optional<String> hasMemoryOpt = input.getString("HasMemory");
+        if (hasMemoryOpt.isPresent()) {
+            this.hasMemory = Boolean.parseBoolean(hasMemoryOpt.get());
+            // If HasMemory was saved as true, then load RememberedTarget and MemoryTimeout
+            if (this.hasMemory) {
+                Optional<String> rememberedTargetOpt = input.getString("RememberedTarget");
+                if (rememberedTargetOpt.isPresent()) {
+                    this.rememberedTarget = rememberedTargetOpt.get();
+                } else {
+                    this.rememberedTarget = "";
+                }
+                this.memoryTimeout = input.getIntOr("MemoryTimeout", 0);
+            } else {
+                // HasMemory was explicitly false - clear memory state
+                this.rememberedTarget = "";
+                this.memoryTimeout = 0;
+            }
         } else {
-            this.rememberedTarget = "";
-            this.hasMemory = false;
+            // No HasMemory field (old save format) - treat as inactive memory
+            // But still try to load RememberedTarget for backward compatibility
+            Optional<String> rememberedTargetOpt = input.getString("RememberedTarget");
+            if (rememberedTargetOpt.isPresent()) {
+                // Old save had RememberedTarget but no HasMemory - treat as active memory
+                this.hasMemory = true;
+                this.rememberedTarget = rememberedTargetOpt.get();
+            } else {
+                this.hasMemory = false;
+                this.rememberedTarget = "";
+            }
+            this.memoryTimeout = 0;
         }
-        this.memoryTimeout = input.getIntOr("MemoryTimeout", 0);
         // Load personality
         Optional<String> personalityOpt = input.getString("Personality");
         if (personalityOpt.isPresent()) {

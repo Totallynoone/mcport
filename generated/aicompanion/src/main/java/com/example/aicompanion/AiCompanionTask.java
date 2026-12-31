@@ -513,30 +513,39 @@ final class AiCompanionTask {
         }
         double distSqr = entity.distanceToSqr(attackTarget);
 
-    // Low health retreat - move to safety away from attacker
-    if (entity.getHealth() <= entity.getMaxHealth() * 0.3F && attackTarget != null) {
-        entity.getNavigation().stop();
-        entity.getLookControl().setLookAt(attackTarget, 30.0F, 30.0F);
-        // Retreat: move away from the attacker
-        double rx = entity.getX() - attackTarget.getX();
-        double ry = entity.getY() - attackTarget.getY();
-        double rz = entity.getZ() - attackTarget.getZ();
-        double dist = Math.sqrt(rx * rx + ry * ry + rz * rz);
-        if (dist > 0) {
-            rx /= dist;
-            ry /= dist;
-            rz /= dist;
+    // Low health retreat state machine
+    if (entity.getHealth() <= entity.getMaxHealth() * 0.3F) {
+        // Start retreat if not already retreating and have a target
+        if (!isRetreating && attackTarget != null && attackTarget.isAlive()) {
+            isRetreating = true;
+            retreatCooldown = 20; // 1 second cooldown before attempting movement
         }
-        double retreatRange = 6.0D;
-        boolean moved = entity.getNavigation().moveTo(entity.getX() + rx * retreatRange, 
-                                                        entity.getY() + ry * retreatRange, 
-                                                        entity.getZ() + rz * retreatRange, 
-                                                        1.0F);
-        if (!moved) {
-            // Try finding a random nearby safe spot
-            entity.getNavigation().setSpeedModifier(0.8F);
+        // If retreating, manage the state
+        if (isRetreating) {
+            retreatCooldown--;
+            // After cooldown, attempt navigation away from attacker
+            if (retreatCooldown <= 0) {
+                // Calculate retreat direction away from attacker
+                double rx = entity.getX() - attackTarget.getX();
+                double ry = entity.getY() - attackTarget.getY();
+                double rz = entity.getZ() - attackTarget.getZ();
+                double dist = Math.sqrt(rx * rx + ry * ry + rz * rz);
+                if (dist > 0.1F) {
+                    rx /= dist;
+                    ry /= dist;
+                    rz /= dist;
+                }
+                // Try to move retreat distance
+                entity.getNavigation().moveTo(entity.getX() + rx * 6, entity.getY() + ry * 0, entity.getZ() + rz * 6, 1.0F);
+                // After attempting movement, stop attacking for this cycle
+                isRetreating = false;
+                retreatCooldown = 0;
+                return;
+            }
+            // Still in cooldown, stop attacking
+            entity.getNavigation().stop();
+            return;
         }
-        return;
     }        if (distSqr <= 2.7D * 2.7D && Math.abs(entity.getY() - attackTarget.getY()) <= 2.0D) {
             entity.getNavigation().stop();
             entity.getLookControl().setLookAt(attackTarget, 30.0F, 30.0F);

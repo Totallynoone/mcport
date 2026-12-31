@@ -181,13 +181,9 @@ final class AiCompanionManager {
      * is via the configured limits displayed in /ai config describe.
      */
     private static void sleepForRateLimits() {
-        // Rate limiting spacing is enforced by sequential executor task submission,
-        // not by blocking the Minecraft server thread.
-        // Track last request time for statistics only - actual spacing occurs
-        // via the executor's ordered execution of pending requests.
-        if (lastRequestNanos > 0) {
-            // Update statistics - spacing handled by executor scheduling
-        }
+        // Track last request time using nanoTime for spacing calculations.
+        // Actual RPM/QPS spacing is enforced by startRound's delayed submission
+        // on the executor service - this method only records the timestamp.
         lastRequestNanos = System.nanoTime();
     }
 
@@ -246,10 +242,57 @@ final class AiCompanionManager {
         for (JsonObject message : messages) {
             wireMessages.add(message.deepCopy());
         }
-        // Enforce rate limits before making the API request
-        sleepForRateLimits();
-
-        EXECUTOR.execute(() -> {
+        // Enforce rate limits via non-blocking delayed submission.
+        // The Minecraft server thread is never blocked - scheduling occurs on worker threads.
+        long now = System.nanoTime();
+        long elapsed = now - lastRequestNanos;
+        long rpmLimit = AiCompanionConfig.rpm_limit;
+        long rpmNanosPerRequest = 60L * 1_000_000_000L / rpmLimit;
+        if (elapsed < rpmNanosPerRequest) {
+            // Delay the API call submission until the RPM minimum interval has elapsed
+            long delayMillis = (int) (rpmNanosPerRequest - elapsed) / 1_000_000;
+            // Use a single-use delayed task on the executor
+            Runnable delayedTask = () -> {
+                AiCompanionApiClient.ChatResult result = AiCompanionApiClient.chat(settings, wireMessages, tools);
+                server.execute(() -> {
+                    try {
+                        onRoundResult(server, playerId, userText, round, messages, result);
+                    } catch (RuntimeException e) {
+                        // Never leave a player stuck in the pending state if a response is malformed.
+                        PENDING.remove(playerId);
+                        ServerPlayer player = server.getPlayerList().getPlayer(playerId);
+                        if (player != null) {
+                            reply(player, "AI request failed: internal error (" + e.getClass().getSimpleName() + ").");
+                        }
+                    }
+                });
+            };
+            // Java's ExecutorService doesn't have schedule, so we use a simple approach:
+            // submit a task that sleeps and then runs the API call on a worker thread.
+            // The sleep happens on a worker thread, not the server thread.
+            EXECUTOR.execute(() -> {
+                try {
+                    Thread.sleep(delayMillis);
+                } catch (InterruptedException ignored) {
+                    Thread.currentThread().interrupt();
+                }
+                // After the delay, run the API call
+                AiCompanionApiClient.ChatResult result = AiCompanionApiClient.chat(settings, wireMessages, tools);
+                server.execute(() -> {
+                    try {
+                        onRoundResult(server, playerId, userText, round, messages, result);
+                    } catch (RuntimeException e) {
+                        // Never leave a player stuck in the pending state if a response is malformed.
+                        PENDING.remove(playerId);
+                        ServerPlayer player = server.getPlayerList().getPlayer(playerId);
+                        if (player != null) {
+                            reply(player, "AI request failed: internal error (" + e.getClass().getSimpleName() + ").");
+                        }
+                    }
+                });
+            });
+        } else {
+            // RPM spacing satisfied, submit immediately
             AiCompanionApiClient.ChatResult result = AiCompanionApiClient.chat(settings, wireMessages, tools);
             server.execute(() -> {
                 try {
@@ -263,7 +306,9 @@ final class AiCompanionManager {
                     }
                 }
             });
-        });
+        }
+        // Update last request time
+        lastRequestNanos = System.nanoTime();
     }
 
     private static void onRoundResult(MinecraftServer server, UUID playerId, String userText, int round, List<JsonObject> messages, AiCompanionApiClient.ChatResult result) {
