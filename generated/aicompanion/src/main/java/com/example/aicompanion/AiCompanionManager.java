@@ -155,7 +155,7 @@ final class AiCompanionManager {
      * Returns true if a key was switched, false if no keys available.
      */
     private static boolean switchCurrentKey() {
-        AiCompanionConfig.failureCount++;
+        // removed - single source of truth
         if (AiCompanionConfig.failureCount >= AiCompanionConfig.MAX_FAILURES_BEFORE_SWITCH) {
             // Switch to next key, cycle back to 0 if at the end
             AiCompanionConfig.currentKeyIndex = (AiCompanionConfig.currentKeyIndex + 1) % AiCompanionConfig.api_keys.length;
@@ -319,7 +319,7 @@ final class AiCompanionManager {
         }
         if (!result.ok()) {
             // Count consecutive failures for key failover
-            AiCompanionConfig.failureCount++;
+            // removed - single source of truth
             // Check if this is a provider/network error that warrants key switching
             String error = result.error();
             boolean isProviderError = error != null && (error.contains("provider") || error.contains("API key") 

@@ -419,8 +419,13 @@ public class AiCompanionEntity extends PathfinderMob {
                 Optional<String> rememberedTargetOpt = input.getString("RememberedTarget");
                 if (rememberedTargetOpt.isPresent()) {
                     this.rememberedTarget = rememberedTargetOpt.get();
+                    // Only keep memory active if RememberedTarget has non-empty content
+                    if (this.rememberedTarget.isEmpty()) {
+                        this.hasMemory = false;
+                    }
                 } else {
                     this.rememberedTarget = "";
+                    this.hasMemory = false;
                 }
                 this.memoryTimeout = input.getIntOr("MemoryTimeout", 0);
             } else {
@@ -431,9 +436,10 @@ public class AiCompanionEntity extends PathfinderMob {
         } else {
             // No HasMemory field (old save format) - treat as inactive memory
             // But still try to load RememberedTarget for backward compatibility
+            // Only activate memory if RememberedTarget has non-empty content
             Optional<String> rememberedTargetOpt = input.getString("RememberedTarget");
-            if (rememberedTargetOpt.isPresent()) {
-                // Old save had RememberedTarget but no HasMemory - treat as active memory
+            if (rememberedTargetOpt.isPresent() && !rememberedTargetOpt.get().isEmpty()) {
+                // Old save had RememberedTarget with content - treat as active memory
                 this.hasMemory = true;
                 this.rememberedTarget = rememberedTargetOpt.get();
             } else {
