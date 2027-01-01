@@ -25,6 +25,7 @@ import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -473,14 +474,14 @@ public class AiCompanionEntity extends PathfinderMob {
         if (this.tickCount % 40 == 0 && this.getHealth() < this.getMaxHealth() - 2.0F) {
             this.tryEatFood();
         }
-        // Simple self-defense: if hurt recently by a mob, fight back (player-like reaction)
+        // Self-defense: if hurt recently by a mob, fight back (player-like reaction)
         net.minecraft.world.entity.LivingEntity attacker = this.getLastHurtByMob();
         if (attacker != null && attacker.isAlive() && !(attacker instanceof net.minecraft.world.entity.player.Player) && attacker.level() == this.level()) {
             this.getLookControl().setLookAt(attacker, 30.0F, 30.0F);
-            this.equipBestWeapon();
+            // Move toward attacker gradually, not instant teleport
             double d = this.distanceToSqr(attacker);
             if (d > 4.0D) {
-                this.getNavigation().moveTo(attacker, 1.2D);
+                this.getNavigation().moveTo(attacker, 1.0D);
             } else {
                 this.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
                 this.doHurtTarget(serverLevel, attacker);
@@ -500,6 +501,7 @@ public class AiCompanionEntity extends PathfinderMob {
                 this.notifyOwner(message);
             }
         } else {
+            // Smooth idle: gentle look-around, no instant teleport
             this.tickIdle(serverLevel);
         }
     }
