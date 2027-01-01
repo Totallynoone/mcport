@@ -114,12 +114,13 @@ public final class AiCompanionRegistry {
 
     /** What the companion remembers across a death, stored in world data. */
     public record RespawnEntry(long due, String mode, String modeItem, List<String> notes,
-                               boolean hasHome, int homeX, int homeY, int homeZ) {
+                               List<String> waypoints, boolean hasHome, int homeX, int homeY, int homeZ) {
         static final Codec<RespawnEntry> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.LONG.fieldOf("due").forGetter(RespawnEntry::due),
                 Codec.STRING.optionalFieldOf("mode", "wanderer").forGetter(RespawnEntry::mode),
                 Codec.STRING.optionalFieldOf("mode_item", "minecraft:oak_log").forGetter(RespawnEntry::modeItem),
                 Codec.STRING.listOf().optionalFieldOf("notes", List.of()).forGetter(RespawnEntry::notes),
+                Codec.STRING.listOf().optionalFieldOf("waypoints", List.of()).forGetter(RespawnEntry::waypoints),
                 Codec.BOOL.optionalFieldOf("has_home", false).forGetter(RespawnEntry::hasHome),
                 Codec.INT.optionalFieldOf("home_x", 0).forGetter(RespawnEntry::homeX),
                 Codec.INT.optionalFieldOf("home_y", 0).forGetter(RespawnEntry::homeY),
@@ -176,6 +177,7 @@ public final class AiCompanionRegistry {
                 companion.getMode().id(),
                 companion.getModeItem(),
                 companion.getNotes(),
+                companion.getEncodedWaypoints(),
                 companion.hasHome(),
                 home.getX(), home.getY(), home.getZ());
         RespawnData data = respawnData(server);
@@ -225,6 +227,9 @@ public final class AiCompanionRegistry {
             spawned.setModeItem(entry.modeItem());
             for (String note : entry.notes()) {
                 spawned.addNote(note);
+            }
+            for (String waypoint : entry.waypoints()) {
+                spawned.applyEncodedWaypoint(waypoint);
             }
             if (entry.hasHome()) {
                 spawned.setHome(new BlockPos(entry.homeX(), entry.homeY(), entry.homeZ()));

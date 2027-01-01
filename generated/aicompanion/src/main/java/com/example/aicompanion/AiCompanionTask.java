@@ -36,7 +36,7 @@ import net.minecraft.world.phys.Vec3;
  * wait for the break time and pick up the drops.
  */
 final class AiCompanionTask {
-    enum Type { CHOP_TREE, MINE_BLOCK, AUTO_MINE, ATTACK, COLLECT, COME, GIVE, GO_HOME }
+    enum Type { CHOP_TREE, MINE_BLOCK, AUTO_MINE, ATTACK, COLLECT, COME, GIVE, GO_HOME, GO_WAYPOINT }
     enum Status { RUNNING, DONE, FAILED }
 
     private static final double BLOCK_REACH_SQR = 4.3D * 4.3D;
@@ -57,6 +57,8 @@ final class AiCompanionTask {
 
     private BlockPos targetPos;
     private BlockPos homePos;
+    private BlockPos waypointPos;
+    private String waypointName = "";
     private LivingEntity attackTarget;
     private ItemEntity itemTarget;
 
@@ -258,6 +260,19 @@ final class AiCompanionTask {
         return task;
     }
 
+    static AiCompanionTask goWaypoint(String name, BlockPos pos) {
+        String clean = AiCompanionEntity.cleanWaypointName(name);
+        AiCompanionTask task = new AiCompanionTask(Type.GO_WAYPOINT, clean.isEmpty() ? "waypoint" : clean, 1, null, null, null);
+        task.waypointName = clean;
+        task.waypointPos = pos == null ? null : pos.immutable();
+        return task;
+    }
+
+    /** True when this task already handles fighting (so self-defence should not double-act). */
+    boolean handlesCombat() {
+        return this.type == Type.ATTACK;
+    }
+
     Type type() {
         return type;
     }
@@ -311,6 +326,7 @@ final class AiCompanionTask {
             case COME -> "I'm here.";
             case GIVE -> "Gave you " + progress + " " + targetItemName() + ".";
             case GO_HOME -> "I'm home.";
+            case GO_WAYPOINT -> "I reached waypoint '" + waypointName + "'.";
         };
     }
 
@@ -324,6 +340,7 @@ final class AiCompanionTask {
             case COME -> "coming to you";
             case GIVE -> "getting " + targetItemName() + " for you (" + progress + "/" + requested + ")";
             case GO_HOME -> "walking home";
+            case GO_WAYPOINT -> "walking to waypoint '" + waypointName + "'";
         };
     }
 
@@ -356,6 +373,7 @@ final class AiCompanionTask {
             case COME -> tickCome(entity);
             case GIVE -> tickGive(entity);
             case GO_HOME -> tickGoHome(entity);
+            case GO_WAYPOINT -> tickGoWaypoint(entity);
         }
         return status;
     }
@@ -370,6 +388,7 @@ final class AiCompanionTask {
         if (targetPos != null) {
             entity.clearBreakProgress(targetPos);
         }
+        entity.cancelBowDraw();
         entity.returnMainHandToInventory();
     }
 
@@ -690,7 +709,9 @@ final class AiCompanionTask {
         }
         retreatTimer = 0;
         if (distSqr <= 2.7D * 2.7D && Math.abs(entity.getY() - attackTarget.getY()) <= 2.0D) {
+            entity.cancelBowDraw();
             entity.getNavigation().stop();
+            entity.equipBestWeapon();
             entity.getLookControl().setLookAt(attackTarget, 30.0F, 30.0F);
             if (attackCooldown > 0) {
                 attackCooldown--;
@@ -701,6 +722,12 @@ final class AiCompanionTask {
             attackCooldown = hit ? 20 : 10;
             return;
         }
+        // Ranged combat: use a bow from a safe distance when arrows are available.
+        if (entity.canUseBow() && entity.tickRangedAttack(level, attackTarget)) {
+            repathTimer = 0;
+            return;
+        }
+        entity.cancelBowDraw();
         entity.getLookControl().setLookAt(attackTarget, 30.0F, 30.0F);
         if (repathTimer <= 0) {
             repathTimer = 10;
@@ -808,19 +835,40 @@ final class AiCompanionTask {
         }
         if (repathTimer <= 0) {
             repathTimer = 20;
-            double dist = Math.sqrt(dx * dx + dz * dz);
-            if (dist > 24.0D) {
-                double step = Math.min(12.0D, dist - 8.0D);
-                entity.getNavigation().moveTo(entity.getX() + dx / dist * step, homePos.getY(), entity.getZ() + dz / dist * step, 1.1D);
-            } else {
-                entity.getNavigation().moveTo(homePos.getX() + 0.5D, homePos.getY(), homePos.getZ() + 0.5D, 1.1D);
-            }
+            entity.walkTowardPosition(homePos.getX() + 0.5D, homePos.getY(), homePos.getZ() + 0.5D, 1.1D);
         } else {
             repathTimer--;
         }
         phaseTimer++;
         if (phaseTimer > 6000) {
             fail("I couldn't find a path home.");
+        }
+    }
+
+    // -------------------------------------------------------------- waypoint
+
+    private void tickGoWaypoint(AiCompanionEntity entity) {
+        if (waypointPos == null) {
+            fail("I don't know that waypoint.");
+            return;
+        }
+        double dx = waypointPos.getX() + 0.5D - entity.getX();
+        double dz = waypointPos.getZ() + 0.5D - entity.getZ();
+        double dy = waypointPos.getY() - entity.getY();
+        if (dx * dx + dz * dz <= 2.5D * 2.5D && Math.abs(dy) <= 3.0D) {
+            entity.getNavigation().stop();
+            done();
+            return;
+        }
+        if (repathTimer <= 0) {
+            repathTimer = 20;
+            entity.walkTowardPosition(waypointPos.getX() + 0.5D, waypointPos.getY(), waypointPos.getZ() + 0.5D, 1.15D);
+        } else {
+            repathTimer--;
+        }
+        phaseTimer++;
+        if (phaseTimer > 8000) {
+            fail("I couldn't find a path to waypoint '" + waypointName + "'.");
         }
     }
 

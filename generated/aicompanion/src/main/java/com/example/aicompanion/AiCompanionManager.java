@@ -94,16 +94,57 @@ final class AiCompanionManager {
             String inv = inventorySummary(companion);
             companion.rememberInteraction(prompt, "status");
             companion.notifyOwner("HP " + Math.round(companion.getHealth()) + "/" + Math.round(companion.getMaxHealth())
+                    + " | armor: " + companion.getArmorValue()
                     + " | " + (companion.isStaying() ? "staying" : "following")
                     + " | mode: " + companion.getMode().id()
                     + " | task: " + (companion.getActiveTask() != null ? companion.getActiveTask().describe() : "none")
+                    + " | arrows: " + companion.countArrows()
                     + " | inv: " + inv);
             return;
         }
         // help
         if (p.equals("help") || p.contains("what can you do") || p.contains("commands")) {
-            String msg = "I can follow, stay, come, collect items, chop wood, mine blocks, attack mobs, give items, set home, go home, and remember what you said. I also have modes: miner, lumberjack, guard, farmer, scout and quartermaster (find a resource and give it to you). Try /ai help or /ai mode, or talk to me with /ai ask <message>.";
+            String msg = "I can follow, stay, come, collect items, chop wood, mine blocks, attack mobs (with a bow when I have arrows), give items, set home, go home, manage waypoints, and remember what you said. I wear the best armour I find, raise a shield when threatened, and path around obstacles, opening doors as I go. I also have modes: miner, lumberjack, guard, farmer, scout and quartermaster (find a resource and give it to you). Try /ai help or /ai mode, or talk to me with /ai ask <message>.";
             say(player, companion, prompt, msg);
+            return;
+        }
+        // waypoints
+        Matcher wpAdd = Pattern.compile("(?:add|set|mark|save)\\s+(?:a\\s+)?waypoint\\s+(?:called\\s+|named\\s+)?([a-z0-9_:-]+)").matcher(p);
+        if (wpAdd.find()) {
+            String key = AiCompanionEntity.cleanWaypointName(wpAdd.group(1));
+            if (!key.isEmpty()) {
+                companion.addWaypoint(key, player.blockPosition());
+                String msg = "Waypoint '" + key + "' saved at your position (" + player.blockPosition().getX() + ", "
+                        + player.blockPosition().getY() + ", " + player.blockPosition().getZ() + ").";
+                say(player, companion, prompt, msg);
+                return;
+            }
+        }
+        Matcher wpGo = Pattern.compile("(?:go|walk|head|travel)\\s+to\\s+(?:the\\s+)?waypoint\\s+([a-z0-9_:-]+)").matcher(p);
+        if (wpGo.find()) {
+            String key = AiCompanionEntity.cleanWaypointName(wpGo.group(1));
+            BlockPos pos = companion.getWaypoint(key);
+            if (pos == null) {
+                say(player, companion, prompt, "I don't have a waypoint named '" + key + "'. Use /ai waypoint list to see my waypoints.");
+                return;
+            }
+            companion.clearTasks();
+            companion.setStaying(true);
+            companion.enqueueTask(AiCompanionTask.goWaypoint(key, pos));
+            String msg = "Walking to waypoint '" + key + "' at " + pos.getX() + ", " + pos.getY() + ", " + pos.getZ() + ".";
+            say(player, companion, prompt, msg);
+            return;
+        }
+        if (p.equals("list waypoints") || p.equals("show waypoints") || p.contains("what waypoints")) {
+            var waypoints = companion.getWaypoints();
+            if (waypoints.isEmpty()) {
+                say(player, companion, prompt, "I don't have any waypoints yet. Say 'add waypoint home' or use /ai waypoint add <name>.");
+            } else {
+                StringBuilder list = new StringBuilder("My waypoints:");
+                waypoints.forEach((wpName, wpPos) -> list.append(" ").append(wpName)
+                        .append(" (").append(wpPos.getX()).append(", ").append(wpPos.getY()).append(", ").append(wpPos.getZ()).append(");"));
+                say(player, companion, prompt, list.toString());
+            }
             return;
         }
         // home

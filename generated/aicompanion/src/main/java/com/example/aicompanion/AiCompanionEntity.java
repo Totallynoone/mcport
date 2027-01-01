@@ -4,11 +4,14 @@ import com.mojang.serialization.Codec;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -18,27 +21,42 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.Containers;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
-import net.minecraft.world.entity.monster.Enemy;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ProjectileWeaponItem;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * The AI companion: a humanoid PathfinderMob with a 27-slot inventory, an
@@ -89,9 +107,46 @@ public class AiCompanionEntity extends PathfinderMob {
     // Idle chatter / observations
     private int chatterTimer = 240;
     private String lastChatter = "";
+    // Equipment / combat helpers
+    private static final EquipmentSlot[] ARMOR_SLOTS = {
+            EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET
+    };
+    private static final EquipmentSlot[] EQUIPMENT_SLOTS = {
+            EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND, EquipmentSlot.FEET,
+            EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD
+    };
+    private int bowCooldown = 0;
+    // Waypoints persisted with the companion and across respawns
+    private final Map<String, BlockPos> waypoints = new LinkedHashMap<>();
+    // Pathfinding progress / stuck detection
+    private double pathAnchorX;
+    private double pathAnchorY;
+    private double pathAnchorZ;
+    private int stuckTicks;
+    private int jumpCooldown;
+    private int hazardMoveCooldown;
 
     public AiCompanionEntity(EntityType<? extends PathfinderMob> entityType, Level level) {
         super(entityType, level);
+        // Avoid walking into obvious dangers whenever a safer route exists.
+        this.setPathfindingMalus(PathType.LAVA, -1.0F);
+        this.setPathfindingMalus(PathType.FIRE, 16.0F);
+        this.setPathfindingMalus(PathType.FIRE_IN_NEIGHBOR, 8.0F);
+        this.setPathfindingMalus(PathType.DAMAGING, -1.0F);
+        this.setPathfindingMalus(PathType.DAMAGING_IN_NEIGHBOR, 12.0F);
+        this.setPathfindingMalus(PathType.DAMAGE_CAUTIOUS, 8.0F);
+        this.setPathfindingMalus(PathType.WATER, 4.0F);
+        this.setPathfindingMalus(PathType.WATER_BORDER, 4.0F);
+        this.getNavigation().setCanOpenDoors(true);
+        this.getNavigation().setCanFloat(true);
+        this.getNavigation().setMaxVisitedNodesMultiplier(1.5F);
+        this.getNavigation().updatePathfinderMaxVisitedNodes();
+    }
+
+    /** Keeps the pathfinder from choosing routes with 3+ block drops (cliffs). */
+    @Override
+    public int getMaxFallDistance() {
+        return 2;
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -199,6 +254,87 @@ public class AiCompanionEntity extends PathfinderMob {
     }
     public BlockPos getHomePos() { return new BlockPos(this.homeX, this.homeY, this.homeZ); }
     public boolean hasHome() { return !(this.homeX == 0 && this.homeY == 0 && this.homeZ == 0); }
+
+    // ------------------------------------------------------------- waypoints
+
+    /** Normalizes a waypoint name to a short lowercase key; empty when unusable. */
+    public static String cleanWaypointName(String name) {
+        if (name == null) {
+            return "";
+        }
+        String clean = name.trim().toLowerCase(Locale.ROOT).replace('|', '_');
+        if (clean.length() > 32) {
+            clean = clean.substring(0, 32);
+        }
+        return clean;
+    }
+
+    public boolean addWaypoint(String name, BlockPos pos) {
+        String key = cleanWaypointName(name);
+        if (key.isEmpty() || pos == null) {
+            return false;
+        }
+        this.waypoints.put(key, pos.immutable());
+        return true;
+    }
+
+    public boolean removeWaypoint(String name) {
+        String key = cleanWaypointName(name);
+        return !key.isEmpty() && this.waypoints.remove(key) != null;
+    }
+
+    public BlockPos getWaypoint(String name) {
+        String key = cleanWaypointName(name);
+        return key.isEmpty() ? null : this.waypoints.get(key);
+    }
+
+    public Map<String, BlockPos> getWaypoints() {
+        return java.util.Collections.unmodifiableMap(new LinkedHashMap<>(this.waypoints));
+    }
+
+    public static String encodeWaypoint(String name, BlockPos pos) {
+        return name + "|" + pos.getX() + "|" + pos.getY() + "|" + pos.getZ();
+    }
+
+    /** Parses "name|x|y|z" into a name+position; returns null when malformed. */
+    public static WaypointData parseWaypoint(String raw) {
+        if (raw == null) {
+            return null;
+        }
+        String[] parts = raw.split("\\|");
+        if (parts.length != 4) {
+            return null;
+        }
+        String key = cleanWaypointName(parts[0]);
+        if (key.isEmpty()) {
+            return null;
+        }
+        try {
+            return new WaypointData(key, new BlockPos(
+                    Integer.parseInt(parts[1]), Integer.parseInt(parts[2]), Integer.parseInt(parts[3])));
+        } catch (NumberFormatException ignored) {
+            return null;
+        }
+    }
+
+    public record WaypointData(String name, BlockPos pos) {
+    }
+
+    /** Saves the waypoint map as a list of "name|x|y|z" strings. */
+    public List<String> getEncodedWaypoints() {
+        List<String> out = new ArrayList<>();
+        this.waypoints.forEach((name, pos) -> out.add(encodeWaypoint(name, pos)));
+        return out;
+    }
+
+    /** Restores a waypoint from its encoded string (used on load/respawn). */
+    public void applyEncodedWaypoint(String raw) {
+        WaypointData data = parseWaypoint(raw);
+        if (data != null) {
+            this.waypoints.put(data.name(), data.pos().immutable());
+        }
+    }
+
     public int getInteractionCount() { return this.interactionCount; }
     public String getPersonality() { return this.personality; }
     public String getProfession() { return this.getMode().id(); }
@@ -266,6 +402,9 @@ public class AiCompanionEntity extends PathfinderMob {
     }
 
     public void returnMainHandToInventory() {
+        if (this.isUsingItem() && this.getUsedItemHand() == InteractionHand.MAIN_HAND) {
+            this.stopUsingItem();
+        }
         ItemStack hand = this.getItemBySlot(EquipmentSlot.MAINHAND);
         if (hand.isEmpty()) {
             return;
@@ -275,6 +414,427 @@ public class AiCompanionEntity extends PathfinderMob {
         if (!remainder.isEmpty() && this.level() instanceof ServerLevel serverLevel) {
             this.spawnAtLocation(serverLevel, remainder);
         }
+    }
+
+    /** Puts all worn/wielded gear back into the inventory (used on death/despawn). */
+    public void returnEquipmentToInventory() {
+        if (this.isUsingItem()) {
+            this.stopUsingItem();
+        }
+        for (EquipmentSlot slot : EQUIPMENT_SLOTS) {
+            ItemStack stack = this.getItemBySlot(slot);
+            if (stack.isEmpty()) {
+                continue;
+            }
+            this.setItemSlot(slot, ItemStack.EMPTY);
+            ItemStack remainder = this.inventory.addItem(stack);
+            if (!remainder.isEmpty() && this.level() instanceof ServerLevel serverLevel) {
+                this.spawnAtLocation(serverLevel, remainder);
+            }
+        }
+    }
+
+    // ------------------------------------------------------------- armour
+
+    /**
+     * Defence score of a wearable item in the given slot (armour + half toughness).
+     * Returns 0 for items that are not wearables for that slot, or that give no defence.
+     */
+    public static double armorScore(ItemStack stack, EquipmentSlot slot) {
+        if (stack == null || stack.isEmpty() || slot == null) {
+            return 0.0D;
+        }
+        Equippable equippable = stack.get(DataComponents.EQUIPPABLE);
+        if (equippable == null || equippable.slot() != slot) {
+            return 0.0D;
+        }
+        ItemAttributeModifiers modifiers = stack.get(DataComponents.ATTRIBUTE_MODIFIERS);
+        double armor = modifiers == null ? 0.0D : modifiers.compute(Attributes.ARMOR, 0.0D, slot);
+        double toughness = modifiers == null ? 0.0D : modifiers.compute(Attributes.ARMOR_TOUGHNESS, 0.0D, slot);
+        if (armor <= 0.0D && toughness <= 0.0D) {
+            return 0.0D;
+        }
+        return armor + toughness * 0.5D;
+    }
+
+    /** Wears the best helmet/chestplate/leggings/boots available in the inventory. */
+    public boolean equipBestArmor() {
+        boolean changed = false;
+        for (EquipmentSlot slot : ARMOR_SLOTS) {
+            ItemStack current = this.getItemBySlot(slot);
+            double bestScore = armorScore(current, slot);
+            int bestSlot = -1;
+            for (int i = 0; i < this.inventory.getContainerSize(); i++) {
+                ItemStack stack = this.inventory.getItem(i);
+                double score = armorScore(stack, slot);
+                if (score > bestScore + 0.01D) {
+                    bestScore = score;
+                    bestSlot = i;
+                }
+            }
+            if (bestSlot < 0) {
+                continue;
+            }
+            ItemStack chosen = this.inventory.removeItem(bestSlot, 1);
+            if (chosen.isEmpty()) {
+                continue;
+            }
+            this.setItemSlot(slot, chosen);
+            if (!current.isEmpty()) {
+                ItemStack leftover = this.inventory.addItem(current);
+                if (!leftover.isEmpty() && this.level() instanceof ServerLevel serverLevel) {
+                    this.spawnAtLocation(serverLevel, leftover);
+                }
+            }
+            changed = true;
+        }
+        return changed;
+    }
+
+    @Override
+    public void hurtArmor(DamageSource source, float damage) {
+        // Non-player living entities do not damage armour by default; behave like a player.
+        this.doHurtEquipment(source, damage,
+                EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD);
+    }
+
+    // ------------------------------------------------------------- shield / bow
+
+    public static boolean isShield(ItemStack stack) {
+        return stack != null && !stack.isEmpty() && stack.get(DataComponents.BLOCKS_ATTACKS) != null;
+    }
+
+    public boolean hasShield() {
+        if (isShield(this.getOffhandItem())) {
+            return true;
+        }
+        for (int i = 0; i < this.inventory.getContainerSize(); i++) {
+            if (isShield(this.inventory.getItem(i))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Moves a shield (any item with BLOCKS_ATTACKS) into the off hand. */
+    public boolean equipShield() {
+        if (isShield(this.getOffhandItem())) {
+            return true;
+        }
+        for (int i = 0; i < this.inventory.getContainerSize(); i++) {
+            ItemStack stack = this.inventory.getItem(i);
+            if (!isShield(stack)) {
+                continue;
+            }
+            ItemStack chosen = this.inventory.removeItem(i, 1);
+            if (chosen.isEmpty()) {
+                continue;
+            }
+            ItemStack current = this.getOffhandItem();
+            this.setItemSlot(EquipmentSlot.OFFHAND, chosen);
+            if (!current.isEmpty()) {
+                ItemStack leftover = this.inventory.addItem(current);
+                if (!leftover.isEmpty() && this.level() instanceof ServerLevel serverLevel) {
+                    this.spawnAtLocation(serverLevel, leftover);
+                }
+            }
+            return true;
+        }
+        return false;
+    }
+
+    public boolean isBlockingWithShield() {
+        return this.isUsingItem()
+                && this.getUsedItemHand() == InteractionHand.OFF_HAND
+                && isShield(this.getOffhandItem());
+    }
+
+    public boolean isDrawingBow() {
+        return this.isUsingItem()
+                && this.getUsedItemHand() == InteractionHand.MAIN_HAND
+                && this.getUseItem().getItem() instanceof BowItem;
+    }
+
+    public void cancelBowDraw() {
+        if (this.isDrawingBow()) {
+            this.stopUsingItem();
+        }
+    }
+
+    public boolean hasBow() {
+        if (this.getMainHandItem().getItem() instanceof BowItem) {
+            return true;
+        }
+        for (int i = 0; i < this.inventory.getContainerSize(); i++) {
+            if (this.inventory.getItem(i).getItem() instanceof BowItem) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static boolean isArrow(ItemStack stack) {
+        return stack != null && !stack.isEmpty()
+                && (ProjectileWeaponItem.ARROW_ONLY.test(stack) || stack.is(ItemTags.ARROWS));
+    }
+
+    public int countArrows() {
+        int total = 0;
+        for (int i = 0; i < this.inventory.getContainerSize(); i++) {
+            ItemStack stack = this.inventory.getItem(i);
+            if (isArrow(stack)) {
+                total += stack.getCount();
+            }
+        }
+        return total;
+    }
+
+    public boolean canUseBow() {
+        return this.hasBow() && this.countArrows() > 0;
+    }
+
+    /** Takes a bow from the inventory and holds it in the main hand. */
+    public boolean equipBow() {
+        if (this.getMainHandItem().getItem() instanceof BowItem) {
+            return true;
+        }
+        int bestSlot = -1;
+        for (int i = 0; i < this.inventory.getContainerSize(); i++) {
+            if (this.inventory.getItem(i).getItem() instanceof BowItem) {
+                bestSlot = i;
+                break;
+            }
+        }
+        if (bestSlot < 0) {
+            return false;
+        }
+        ItemStack bow = this.inventory.removeItem(bestSlot, 1);
+        if (bow.isEmpty()) {
+            return false;
+        }
+        ItemStack current = this.getMainHandItem();
+        this.setItemSlot(EquipmentSlot.MAINHAND, bow);
+        if (!current.isEmpty()) {
+            ItemStack leftover = this.inventory.addItem(current);
+            if (!leftover.isEmpty() && this.level() instanceof ServerLevel serverLevel) {
+                this.spawnAtLocation(serverLevel, leftover);
+            }
+        }
+        return true;
+    }
+
+    /** Calculates a ballistic aim vector (with arrow drop compensation) toward the target. */
+    private Vec3 computeArrowAim(LivingEntity target, double velocity) {
+        Vec3 start = new Vec3(this.getX(), this.getEyeY() - 0.1D, this.getZ());
+        double dx = target.getX() - start.x;
+        double dz = target.getZ() - start.z;
+        double dy = target.getY() + target.getBbHeight() * 0.5D - start.y;
+        double horizontal = Math.sqrt(dx * dx + dz * dz);
+        if (horizontal < 1.0E-4D) {
+            double aimY = dy >= 0.0D ? 1.0D : -1.0D;
+            return new Vec3(0.0D, aimY, 0.0D);
+        }
+        double gravity = 0.05D;
+        double v2 = velocity * velocity;
+        double discriminant = v2 * v2 - gravity * (gravity * horizontal * horizontal + 2.0D * dy * v2);
+        double angle;
+        if (discriminant >= 0.0D) {
+            angle = Math.atan2(v2 - Math.sqrt(discriminant), gravity * horizontal);
+        } else {
+            angle = Math.atan2(dy, horizontal);
+        }
+        double cos = Math.cos(angle);
+        double sin = Math.sin(angle);
+        return new Vec3(dx / horizontal * cos, sin, dz / horizontal * cos);
+    }
+
+    /** Releases a fully/partially drawn bow, consuming one arrow and damaging the bow. */
+    public boolean releaseBow(LivingEntity target) {
+        if (!this.isDrawingBow()) {
+            return false;
+        }
+        int ticks = this.getTicksUsingItem();
+        float power = BowItem.getPowerForTime(ticks);
+        ItemStack bow = this.getMainHandItem();
+        this.stopUsingItem();
+        if (power < 0.1F || !(bow.getItem() instanceof BowItem)) {
+            return false;
+        }
+        int arrowSlot = -1;
+        for (int i = 0; i < this.inventory.getContainerSize(); i++) {
+            if (isArrow(this.inventory.getItem(i))) {
+                arrowSlot = i;
+                break;
+            }
+        }
+        if (arrowSlot < 0) {
+            return false;
+        }
+        ItemStack arrowStack = this.inventory.getItem(arrowSlot);
+        ItemStack ammo = arrowStack.copyWithCount(1);
+        arrowStack.shrink(1);
+        if (arrowStack.isEmpty()) {
+            this.inventory.setItem(arrowSlot, ItemStack.EMPTY);
+        }
+        if (!(this.level() instanceof ServerLevel serverLevel)) {
+            return false;
+        }
+        AbstractArrow arrow = ProjectileUtil.getMobArrow(this, ammo, power, bow);
+        arrow.pickup = AbstractArrow.Pickup.ALLOWED;
+        arrow.setCritArrow(power >= 0.99F);
+        double velocity = power * 3.0D;
+        Vec3 aim = target != null && target.isAlive()
+                ? this.computeArrowAim(target, velocity)
+                : this.getLookAngle();
+        arrow.shoot(aim.x, aim.y, aim.z, (float) velocity, 0.6F);
+        serverLevel.addFreshEntity(arrow);
+        if (bow.isDamageableItem()) {
+            bow.hurtAndBreak(1, this, EquipmentSlot.MAINHAND);
+        }
+        float pitch = 1.0F / (this.random.nextFloat() * 0.4F + 1.2F) + power * 0.5F;
+        serverLevel.playSound(null, this.getX(), this.getY(), this.getZ(),
+                SoundEvents.ARROW_SHOOT, SoundSource.PLAYERS, 1.0F, pitch);
+        return true;
+    }
+
+    /**
+     * Uses a bow against the target when it is at a sensible range with line of
+     * sight. Returns true when the target is being handled at range this tick.
+     */
+    public boolean tickRangedAttack(ServerLevel level, LivingEntity target) {
+        if (this.bowCooldown > 0) {
+            this.bowCooldown--;
+        }
+        if (target == null || !target.isAlive() || target.isRemoved() || target.level() != level) {
+            this.cancelBowDraw();
+            return false;
+        }
+        if (!this.canUseBow()) {
+            this.cancelBowDraw();
+            return false;
+        }
+        double distSqr = this.distanceToSqr(target);
+        boolean inRange = distSqr >= 3.2D * 3.2D && distSqr <= 18.0D * 18.0D;
+        if (!inRange || !this.hasLineOfSight(target)) {
+            if (this.isDrawingBow() && this.getTicksUsingItem() > 30) {
+                this.cancelBowDraw();
+            }
+            return false;
+        }
+        this.getNavigation().stop();
+        this.getLookControl().setLookAt(target, 30.0F, 30.0F);
+        if (!this.equipBow()) {
+            this.cancelBowDraw();
+            return false;
+        }
+        if (this.bowCooldown > 0) {
+            if (this.isDrawingBow()) {
+                this.cancelBowDraw();
+            }
+            return true;
+        }
+        if (!this.isDrawingBow()) {
+            if (this.isUsingItem()) {
+                this.stopUsingItem();
+            }
+            this.startUsingItem(InteractionHand.MAIN_HAND);
+        }
+        if (this.isDrawingBow()) {
+            if (this.getTicksUsingItem() >= 20) {
+                if (this.releaseBow(target)) {
+                    this.bowCooldown = 22 + this.random.nextInt(8);
+                }
+            } else if (this.getTicksUsingItem() > 100) {
+                this.cancelBowDraw();
+            }
+        }
+        return true;
+    }
+
+    /** Raises the shield when threatened (hostile, recent attacker or incoming arrow). */
+    private void tickShield(ServerLevel level) {
+        if (this.isDrawingBow()) {
+            return;
+        }
+        boolean threatened = false;
+        Entity threat = null;
+        LivingEntity attacker = this.getLastHurtByMob();
+        if (attacker != null && attacker.isAlive() && !(attacker instanceof Player) && attacker.level() == level
+                && this.distanceToSqr(attacker) <= 12.0D * 12.0D
+                && this.tickCount - this.getLastHurtByMobTimestamp() < 80) {
+            threatened = true;
+            threat = attacker;
+        }
+        if (threat == null) {
+            LivingEntity nearby = this.findNearestHostile(6.0D);
+            if (nearby != null) {
+                threatened = true;
+                threat = nearby;
+            }
+        }
+        if (!threatened) {
+            List<AbstractArrow> arrows = level.getEntitiesOfClass(AbstractArrow.class,
+                    this.getBoundingBox().inflate(8.0D),
+                    arrow -> arrow.isAlive() && !arrow.isRemoved()
+                            && arrow.getOwner() != this
+                            && arrow.getDeltaMovement().lengthSqr() > 0.05D);
+            // Face the closest incoming arrow so the shield actually blocks it.
+            AbstractArrow closestArrow = null;
+            double closestDist = Double.MAX_VALUE;
+            for (AbstractArrow arrow : arrows) {
+                double dist = this.distanceToSqr(arrow);
+                if (dist < closestDist) {
+                    closestDist = dist;
+                    closestArrow = arrow;
+                }
+            }
+            if (closestArrow != null) {
+                threatened = true;
+                threat = closestArrow;
+            }
+        }
+        if (threatened) {
+            // Shield blocking is directional: keep facing the threat.
+            if (threat != null) {
+                this.getLookControl().setLookAt(threat, 30.0F, 30.0F);
+            }
+            if (this.hasShield()) {
+                if (!this.isBlockingWithShield()) {
+                    if (this.isUsingItem()) {
+                        this.stopUsingItem();
+                    }
+                    if (this.equipShield()) {
+                        this.startUsingItem(InteractionHand.OFF_HAND);
+                    }
+                }
+            }
+        } else if (this.isBlockingWithShield()) {
+            this.stopUsingItem();
+        }
+    }
+
+    /** Display summary of currently equipped gear (for status and right-click). */
+    public String equipmentSummary() {
+        StringBuilder sb = new StringBuilder();
+        appendEquipment(sb, "head", EquipmentSlot.HEAD);
+        appendEquipment(sb, "chest", EquipmentSlot.CHEST);
+        appendEquipment(sb, "legs", EquipmentSlot.LEGS);
+        appendEquipment(sb, "feet", EquipmentSlot.FEET);
+        appendEquipment(sb, "offhand", EquipmentSlot.OFFHAND);
+        appendEquipment(sb, "hand", EquipmentSlot.MAINHAND);
+        return sb.length() == 0 ? "none" : sb.toString();
+    }
+
+    private void appendEquipment(StringBuilder sb, String label, EquipmentSlot slot) {
+        ItemStack stack = this.getItemBySlot(slot);
+        if (stack.isEmpty()) {
+            return;
+        }
+        if (sb.length() > 0) {
+            sb.append(", ");
+        }
+        Identifier key = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        sb.append(label).append('=').append(key == null ? "unknown" : key.getPath());
     }
 
     public void clearBreakProgress(BlockPos pos) {
@@ -513,14 +1073,203 @@ public class AiCompanionEntity extends PathfinderMob {
      * (with chunks kept loaded by its chunk ticket) instead of teleporting.
      */
     public void walkToward(ServerPlayer target, double speed) {
-        double dx = target.getX() - this.getX();
-        double dz = target.getZ() - this.getZ();
+        this.walkTowardPosition(target.getX(), target.getY(), target.getZ(), speed);
+    }
+
+    /** Walks toward any position, stepping through intermediate points when far away (never teleports). */
+    public void walkTowardPosition(double x, double y, double z, double speed) {
+        double dx = x - this.getX();
+        double dz = z - this.getZ();
         double dist = Math.sqrt(dx * dx + dz * dz);
         if (dist > 24.0D) {
             double step = Math.min(12.0D, dist - 8.0D);
-            this.getNavigation().moveTo(this.getX() + dx / dist * step, target.getY(), this.getZ() + dz / dist * step, speed);
+            this.getNavigation().moveTo(this.getX() + dx / dist * step, y, this.getZ() + dz / dist * step, speed);
         } else {
-            this.getNavigation().moveTo(target, speed);
+            this.getNavigation().moveTo(x, y, z, speed);
+        }
+    }
+
+    // ------------------------------------------------------------- pathing helpers
+
+    /**
+     * Robustness improvements over the vanilla mob pathfinder: opens wooden
+     * doors and fence gates in its way, jumps when blocked, escapes fire/lava,
+     * avoids creepers when not fighting, and detects being stuck so it can
+     * jump/repath instead of standing still.
+     */
+    private void tickPathing(ServerLevel level) {
+        if (this.jumpCooldown > 0) {
+            this.jumpCooldown--;
+        }
+        boolean navigating = this.getNavigation().isInProgress();
+        if (navigating || this.horizontalCollision) {
+            if (this.tickCount % 10 == 0) {
+                this.openNearbyDoors(level);
+            }
+        }
+        if (this.horizontalCollision && this.onGround() && this.jumpCooldown <= 0) {
+            this.jumpFromGround();
+            this.jumpCooldown = 8;
+        }
+        if (this.tickCount % 5 == 0) {
+            this.tickHazardEscape(level);
+        }
+        if (!navigating) {
+            this.stuckTicks = 0;
+            this.pathAnchorX = this.getX();
+            this.pathAnchorY = this.getY();
+            this.pathAnchorZ = this.getZ();
+            return;
+        }
+        double dx = this.getX() - this.pathAnchorX;
+        double dz = this.getZ() - this.pathAnchorZ;
+        if (dx * dx + dz * dz > 0.36D) {
+            this.pathAnchorX = this.getX();
+            this.pathAnchorY = this.getY();
+            this.pathAnchorZ = this.getZ();
+            this.stuckTicks = 0;
+            return;
+        }
+        this.stuckTicks++;
+        if (this.stuckTicks == 20) {
+            this.openNearbyDoors(level);
+            if (this.onGround()) {
+                this.jumpFromGround();
+            }
+        } else if (this.stuckTicks > 50 && this.stuckTicks % 20 == 0) {
+            this.getNavigation().recomputePath();
+            this.openNearbyDoors(level);
+            if (this.onGround()) {
+                this.jumpFromGround();
+            }
+        } else if (this.stuckTicks > 140) {
+            // Still stuck: take a short sidestep so the next path can route around the obstacle.
+            this.stuckTicks = 0;
+            double angle = this.random.nextDouble() * Math.PI * 2.0D;
+            this.getNavigation().moveTo(
+                    this.getX() + Math.cos(angle) * 2.5D,
+                    this.getY(),
+                    this.getZ() + Math.sin(angle) * 2.5D,
+                    1.1D);
+        }
+    }
+
+    /** Opens wooden doors and fence gates in the cells the companion is walking through. */
+    private void openNearbyDoors(ServerLevel level) {
+        BlockPos base = this.blockPosition();
+        for (BlockPos pos : BlockPos.betweenClosed(base.offset(-1, 0, -1), base.offset(1, 2, 1))) {
+            BlockState state = level.getBlockState(pos);
+            if (state.getBlock() instanceof DoorBlock door) {
+                if (!state.getValue(DoorBlock.OPEN) && DoorBlock.isWoodenDoor(state)) {
+                    door.setOpen(this, level, state, pos.immutable(), true);
+                }
+            } else if (state.getBlock() instanceof FenceGateBlock) {
+                if (!state.getValue(FenceGateBlock.OPEN)) {
+                    BlockPos gatePos = pos.immutable();
+                    level.setBlock(gatePos, state.setValue(FenceGateBlock.OPEN, Boolean.TRUE), 10);
+                    level.playSound(null, gatePos, SoundEvents.FENCE_GATE_OPEN, SoundSource.BLOCKS, 0.8F, 1.0F);
+                }
+            }
+        }
+    }
+
+    private boolean isHazardBlock(ServerLevel level, BlockPos pos, BlockState state) {
+        return state.is(BlockTags.FIRE) || state.is(BlockTags.CAMPFIRES) || level.getFluidState(pos).is(FluidTags.LAVA);
+    }
+
+    /** Escapes fire/lava and backs away from creepers when not actively fighting. */
+    private void tickHazardEscape(ServerLevel level) {
+        BlockPos feet = this.blockPosition();
+        boolean inDanger = this.isInLava()
+                || this.isHazardBlock(level, feet, level.getBlockState(feet))
+                || this.isHazardBlock(level, feet.above(), level.getBlockState(feet.above()));
+        if (inDanger) {
+            if (this.onGround()) {
+                this.jumpFromGround();
+            }
+            if (this.hazardMoveCooldown <= 0) {
+                this.hazardMoveCooldown = 10;
+                BlockPos safe = this.findSafeNearby(level, feet);
+                if (safe != null) {
+                    this.getNavigation().moveTo(safe.getX() + 0.5D, safe.getY(), safe.getZ() + 0.5D, 1.3D);
+                }
+            } else {
+                this.hazardMoveCooldown--;
+            }
+            return;
+        }
+        boolean fighting = this.activeTask != null && this.activeTask.handlesCombat();
+        if (!fighting && this.getMode() != AiCompanionMode.GUARD && this.tickCount % 10 == 0) {
+            List<Creeper> creepers = level.getEntitiesOfClass(Creeper.class,
+                    this.getBoundingBox().inflate(7.0D),
+                    creeper -> creeper.isAlive() && !creeper.isRemoved());
+            if (!creepers.isEmpty()) {
+                Creeper creeper = creepers.get(0);
+                double dx = this.getX() - creeper.getX();
+                double dz = this.getZ() - creeper.getZ();
+                double dist = Math.sqrt(dx * dx + dz * dz);
+                if (dist < 0.1D) {
+                    dx = 1.0D;
+                    dz = 0.0D;
+                    dist = 1.0D;
+                }
+                this.getNavigation().moveTo(
+                        this.getX() + dx / dist * 5.0D,
+                        this.getY(),
+                        this.getZ() + dz / dist * 5.0D,
+                        1.25D);
+            }
+        }
+    }
+
+    private BlockPos findSafeNearby(ServerLevel level, BlockPos origin) {
+        for (int radius = 1; radius <= 4; radius++) {
+            for (int dx = -radius; dx <= radius; dx++) {
+                for (int dz = -radius; dz <= radius; dz++) {
+                    if (Math.abs(dx) != radius && Math.abs(dz) != radius) {
+                        continue;
+                    }
+                    for (int dy = -1; dy <= 1; dy++) {
+                        BlockPos pos = origin.offset(dx, dy, dz);
+                        BlockState feetState = level.getBlockState(pos);
+                        BlockState headState = level.getBlockState(pos.above());
+                        if (!feetState.isAir() || !headState.isAir()) {
+                            continue;
+                        }
+                        if (this.isHazardBlock(level, pos, feetState) || this.isHazardBlock(level, pos.below(), level.getBlockState(pos.below()))) {
+                            continue;
+                        }
+                        if (level.getBlockState(pos.below()).isSolidRender()) {
+                            return pos.immutable();
+                        }
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Recovers arrows this companion shot that are stuck in the ground nearby. */
+    private void absorbStuckArrows(ServerLevel level) {
+        List<AbstractArrow> arrows = level.getEntitiesOfClass(AbstractArrow.class,
+                this.getBoundingBox().inflate(2.5D),
+                arrow -> arrow.isAlive() && !arrow.isRemoved()
+                        && arrow.pickup == AbstractArrow.Pickup.ALLOWED
+                        && arrow.onGround()
+                        && arrow.getOwner() == this);
+        for (AbstractArrow arrow : arrows) {
+            ItemStack pickup = arrow.getPickupItemStackOrigin();
+            if (pickup == null || pickup.isEmpty()) {
+                continue;
+            }
+            ItemStack stack = pickup.copyWithCount(1);
+            ItemStack remainder = this.inventory.addItem(stack);
+            if (stack.getCount() > remainder.getCount()) {
+                level.playSound(null, this.getX(), this.getY(), this.getZ(),
+                        SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.2F, 1.0F);
+                arrow.discard();
+            }
+            return;
         }
     }
 
@@ -552,9 +1301,10 @@ public class AiCompanionEntity extends PathfinderMob {
 
     @Override
     public void die(DamageSource source) {
-        // Drop everything the companion carried so nothing is lost when it dies.
+        // Drop everything the companion carried (including worn armour/offhand) so nothing is lost.
+        this.cancelBowDraw();
         this.clearTasks();
-        this.returnMainHandToInventory();
+        this.returnEquipmentToInventory();
         if (this.level() instanceof ServerLevel serverLevel) {
             Containers.dropContents(serverLevel, this.blockPosition(), this.inventory);
             this.inventory.clearContent();
@@ -583,9 +1333,12 @@ public class AiCompanionEntity extends PathfinderMob {
             }
             serverPlayer.sendSystemMessage(Component.literal(this.displayName()
                     + " | HP " + Math.round(this.getHealth()) + "/" + Math.round(this.getMaxHealth())
+                    + " | armor: " + this.getArmorValue()
                     + " | " + (this.staying ? "staying" : "following")
                     + " | mode: " + this.getMode().id()
                     + " | task: " + (this.activeTask != null ? this.activeTask.describe() : "none")
+                    + " | gear: " + this.equipmentSummary()
+                    + " | arrows: " + this.countArrows()
                     + " | inventory: " + (nonEmpty == 0 ? "empty" : items.toString())));
             return net.minecraft.world.InteractionResult.CONSUME;
         }
@@ -602,35 +1355,58 @@ public class AiCompanionEntity extends PathfinderMob {
             return;
         }
         this.updateChunkTicket(serverLevel);
+        if (this.tickCount == 1) {
+            // Better pathfinding: open doors, allow more path search effort for long walks.
+            this.getNavigation().setCanOpenDoors(true);
+            this.getNavigation().setCanFloat(true);
+            this.getNavigation().setMaxVisitedNodesMultiplier(1.5F);
+            this.getNavigation().updatePathfinderMaxVisitedNodes();
+        }
         if (this.autonomyCooldown > 0) this.autonomyCooldown--;
         if (this.scanCooldown > 0) this.scanCooldown--;
         if (this.wanderCooldown > 0) this.wanderCooldown--;
         if (this.lookCooldown > 0) this.lookCooldown--;
         if (this.chatterTimer > 0) this.chatterTimer--;
-        // Passive pickup: absorb nearby dropped items so inventory actually collects loot
+        // Wear the best armour available and keep it up to date (also after pickups).
+        if (this.tickCount % 20 == 0) {
+            this.equipBestArmor();
+        }
+        // Passive pickup: absorb nearby dropped items and recover our own stuck arrows
         if (this.tickCount % 10 == 0) {
             ItemEntity nearby = this.findNearestItem(3.5D);
             if (nearby != null) {
                 this.absorbItem(nearby);
             }
+            this.absorbStuckArrows(serverLevel);
         }
         // Auto-eat when hurt (player-like)
         if (this.tickCount % 40 == 0 && this.getHealth() < this.getMaxHealth() - 2.0F) {
             this.tryEatFood();
         }
+        this.tickPathing(serverLevel);
         // Self-defense: if hurt recently by a mob, fight back (player-like reaction)
         boolean defending = false;
         LivingEntity attacker = this.getLastHurtByMob();
         if (attacker != null && attacker.isAlive() && !(attacker instanceof Player) && attacker.level() == this.level()) {
-            defending = true;
-            this.getLookControl().setLookAt(attacker, 30.0F, 30.0F);
-            // Move toward attacker gradually, not instant teleport
-            double d = this.distanceToSqr(attacker);
-            if (d > 4.0D) {
-                this.getNavigation().moveTo(attacker, 1.0D);
-            } else {
-                this.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
-                this.doHurtTarget(serverLevel, attacker);
+            boolean taskHandlesCombat = this.activeTask != null && this.activeTask.handlesCombat();
+            if (!taskHandlesCombat) {
+                defending = true;
+                this.getLookControl().setLookAt(attacker, 30.0F, 30.0F);
+                if (!this.tickRangedAttack(serverLevel, attacker)) {
+                    if (this.isDrawingBow()) {
+                        this.cancelBowDraw();
+                    }
+                    // Move toward attacker gradually, not instant teleport
+                    double d = this.distanceToSqr(attacker);
+                    if (d > 4.0D) {
+                        this.equipBestWeapon();
+                        this.getNavigation().moveTo(attacker, 1.0D);
+                    } else {
+                        this.equipBestWeapon();
+                        this.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+                        this.doHurtTarget(serverLevel, attacker);
+                    }
+                }
             }
         }
         if (this.activeTask == null && !this.taskQueue.isEmpty()) {
@@ -656,6 +1432,8 @@ public class AiCompanionEntity extends PathfinderMob {
                 this.tickIdle(serverLevel);
             }
         }
+        // Shield stance: raise a shield against nearby threats or incoming arrows.
+        this.tickShield(serverLevel);
         if (this.activeTask == null && !defending && this.chatterTimer <= 0) {
             this.chatterTimer = 600 + this.random.nextInt(1200);
             if (AiCompanionConfig.enabled && AiCompanionConfig.chatter) {
@@ -945,6 +1723,10 @@ public class AiCompanionEntity extends PathfinderMob {
     output.putInt("HomeX", this.homeX);
     output.putInt("HomeY", this.homeY);
     output.putInt("HomeZ", this.homeZ);
+    ValueOutput.TypedOutputList<String> waypointsOut = output.list("Waypoints", Codec.STRING);
+    for (String waypoint : this.getEncodedWaypoints()) {
+        waypointsOut.add(waypoint);
+    }
     this.inventory.storeAsItemList(output.list("Inventory", ItemStack.CODEC));
     }
 
@@ -998,6 +1780,10 @@ public class AiCompanionEntity extends PathfinderMob {
         this.homeY = input.getIntOr("HomeY", 0);
         this.homeZ = input.getIntOr("HomeZ", 0);
         this.staying = input.getBooleanOr("Staying", false);
+        this.waypoints.clear();
+        for (String rawWaypoint : input.listOrEmpty("Waypoints", Codec.STRING)) {
+            this.applyEncodedWaypoint(rawWaypoint);
+        }
         this.inventory.fromItemList(input.listOrEmpty("Inventory", ItemStack.CODEC));
         // A task cannot resume after a reload, so put any equipped tool back into the inventory.
         if (this.level() instanceof ServerLevel) {

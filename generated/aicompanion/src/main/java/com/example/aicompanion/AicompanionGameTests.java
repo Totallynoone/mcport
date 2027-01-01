@@ -1,7 +1,11 @@
 package com.example.aicompanion;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /** Game tests for the script-based AI Companion. */
 public class AicompanionGameTests {
@@ -126,6 +130,56 @@ public class AicompanionGameTests {
         AiCompanionTask autoMine = AiCompanionTask.autoMine(3);
         if (autoMine.isFinished()) {
             helper.fail("Auto-mine task should be runnable");
+            return;
+        }
+        helper.succeed();
+    }
+
+    @GameTest
+    public void testEquipmentWaypointsAndNavigationHelpers(GameTestHelper helper) {
+        if (!AiCompanionEntity.isShield(new ItemStack(Items.SHIELD))) {
+            helper.fail("Shield item should be detected as a shield");
+            return;
+        }
+        if (AiCompanionEntity.isShield(new ItemStack(Items.IRON_SWORD))) {
+            helper.fail("A sword must not be treated as a shield");
+            return;
+        }
+        if (!AiCompanionEntity.isArrow(new ItemStack(Items.ARROW))) {
+            helper.fail("Arrow should be detected as ammo");
+            return;
+        }
+        double leather = AiCompanionEntity.armorScore(new ItemStack(Items.LEATHER_CHESTPLATE), EquipmentSlot.CHEST);
+        double iron = AiCompanionEntity.armorScore(new ItemStack(Items.IRON_CHESTPLATE), EquipmentSlot.CHEST);
+        if (leather <= 0.0D || iron <= leather) {
+            helper.fail("Iron chestplate should score higher than leather: " + leather + " vs " + iron);
+            return;
+        }
+        if (AiCompanionEntity.armorScore(new ItemStack(Items.IRON_CHESTPLATE), EquipmentSlot.HEAD) != 0.0D) {
+            helper.fail("Chestplate must not score for the head slot");
+            return;
+        }
+        String encoded = AiCompanionEntity.encodeWaypoint("cave", new BlockPos(12, 64, -7));
+        AiCompanionEntity.WaypointData decoded = AiCompanionEntity.parseWaypoint(encoded);
+        if (decoded == null || !decoded.name().equals("cave") || !decoded.pos().equals(new BlockPos(12, 64, -7))) {
+            helper.fail("Waypoint encoding/decoding failed: " + encoded);
+            return;
+        }
+        if (AiCompanionEntity.parseWaypoint("broken") != null) {
+            helper.fail("Malformed waypoint strings should not parse");
+            return;
+        }
+        if (!AiCompanionEntity.cleanWaypointName("  My Base  ").equals("my base")) {
+            helper.fail("Waypoint names should normalize to lowercase");
+            return;
+        }
+        AiCompanionTask waypointTask = AiCompanionTask.goWaypoint("cave", new BlockPos(12, 64, -7));
+        if (waypointTask.isFinished() || !waypointTask.describe().contains("cave")) {
+            helper.fail("Go-to-waypoint task should be runnable and describe its target");
+            return;
+        }
+        if (!AiCompanionTask.attack("zombie", 1).handlesCombat() || AiCompanionTask.chopTree(1).handlesCombat()) {
+            helper.fail("Only attack tasks should claim combat handling");
             return;
         }
         helper.succeed();

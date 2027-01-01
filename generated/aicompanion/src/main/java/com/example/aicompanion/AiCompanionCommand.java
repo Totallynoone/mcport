@@ -8,6 +8,7 @@ import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
@@ -104,6 +105,8 @@ public final class AiCompanionCommand {
                         .then(Commands.literal("sethome").executes(AiCompanionCommand::setHome))
                         .then(Commands.literal("home").executes(AiCompanionCommand::goHome))
                         .then(Commands.literal("gohome").executes(AiCompanionCommand::goHome))
+                        .then(waypointLiteral("waypoint"))
+                        .then(waypointLiteral("wp"))
                         .then(Commands.literal("remember")
                                 .then(Commands.argument("text", StringArgumentType.greedyString())
                                         .executes(AiCompanionCommand::remember)))
@@ -140,6 +143,23 @@ public final class AiCompanionCommand {
                         .executes(context -> setMode(context, StringArgumentType.getString(context, "mode"))));
     }
 
+    private static LiteralArgumentBuilder<CommandSourceStack> waypointLiteral(String name) {
+        return Commands.literal(name)
+                .executes(AiCompanionCommand::waypointList)
+                .then(Commands.literal("list").executes(AiCompanionCommand::waypointList))
+                .then(Commands.literal("add")
+                        .then(Commands.argument("name", StringArgumentType.word())
+                                .executes(AiCompanionCommand::waypointAdd)))
+                .then(Commands.literal("remove")
+                        .then(Commands.argument("name", StringArgumentType.word())
+                                .suggests(AiCompanionCommand::suggestWaypoints)
+                                .executes(AiCompanionCommand::waypointRemove)))
+                .then(Commands.literal("go")
+                        .then(Commands.argument("name", StringArgumentType.word())
+                                .suggests(AiCompanionCommand::suggestWaypoints)
+                                .executes(AiCompanionCommand::waypointGo)));
+    }
+
     // ------------------------------------------------------------- suggestions
 
     private static String shortId(Identifier id) {
@@ -169,6 +189,18 @@ public final class AiCompanionCommand {
                         .filter(id -> !id.toString().equals("aicompanion:companion"))
                         .map(AiCompanionCommand::shortId),
                 builder);
+    }
+
+    private static CompletableFuture<Suggestions> suggestWaypoints(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) {
+        ServerPlayer player = context.getSource().getPlayer();
+        if (player == null) {
+            return builder.buildFuture();
+        }
+        AiCompanionEntity companion = AiCompanionRegistry.findCompanion(context.getSource().getServer(), player.getUUID());
+        if (companion == null) {
+            return builder.buildFuture();
+        }
+        return SharedSuggestionProvider.suggest(companion.getWaypoints().keySet(), builder);
     }
 
     private static CompletableFuture<Suggestions> suggestConfigValue(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) {
@@ -220,6 +252,7 @@ public final class AiCompanionCommand {
                         + "/ai collect [radius | <item> [count]] | /ai chop [count] | /ai mine <block> [count] | /ai attack <mob> [count] | /ai give <item> [count]\n"
                         + "/ai mode [wanderer|miner|lumberjack|guard|farmer|scout|quartermaster] | /ai mode give <item>\n"
                         + "/ai sethome | /ai home | /ai remember <text> | /ai memory | /ai reset | /ai despawn\n"
+                        + "/ai waypoint add <name> | list | remove <name> | go <name>  (alias /ai wp)\n"
                         + "/ai ask <message> (or talk/say/tell) - just talk to it in normal words\n"
                         + "/ai config [reload | set <key> <value>]"), false);
         return 1;
@@ -281,7 +314,10 @@ public final class AiCompanionCommand {
                 .append(" | ").append(companion.isStaying() ? "staying" : "following")
                 .append(" | mode: ").append(companion.getMode().id())
                 .append(" | active: ").append(companion.getActiveTask() != null ? companion.getActiveTask().describe() : "none")
-                .append(" | queued: ").append(companion.getQueuedTaskCount());
+                .append(" | queued: ").append(companion.getQueuedTaskCount())
+                .append(" | armor: ").append(companion.getArmorValue())
+                .append(" | gear: ").append(companion.equipmentSummary())
+                .append(" | arrows: ").append(companion.countArrows());
         SimpleContainer inventory = companion.getCompanionInventory();
         StringBuilder items = new StringBuilder();
         for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
@@ -296,6 +332,10 @@ public final class AiCompanionCommand {
             items.append(key == null ? "unknown" : key.toString()).append(" x").append(stack.getCount());
         }
         sb.append(" | inventory: ").append(items.length() == 0 ? "empty" : items.toString());
+        Map<String, BlockPos> waypoints = companion.getWaypoints();
+        if (!waypoints.isEmpty()) {
+            sb.append(" | waypoints: ").append(String.join(", ", waypoints.keySet()));
+        }
         source.sendSuccess(() -> Component.literal(sb.toString()), false);
         return 1;
     }
@@ -660,6 +700,94 @@ public final class AiCompanionCommand {
         return 1;
     }
 
+    private static int waypointList(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        ServerPlayer player = requirePlayer(source);
+        if (player == null) {
+            return 0;
+        }
+        AiCompanionEntity companion = companionOf(player, source);
+        if (companion == null) {
+            return 0;
+        }
+        Map<String, BlockPos> waypoints = companion.getWaypoints();
+        if (waypoints.isEmpty()) {
+            source.sendSuccess(() -> Component.literal(companion.displayName() + " has no waypoints yet. Add one with /ai waypoint add <name>."), false);
+            return 1;
+        }
+        StringBuilder sb = new StringBuilder(companion.displayName()).append(" waypoints:");
+        waypoints.forEach((name, pos) -> sb.append(" ")
+                .append(name).append(" (").append(pos.getX()).append(", ").append(pos.getY()).append(", ").append(pos.getZ()).append(");"));
+        source.sendSuccess(() -> Component.literal(sb.toString()), false);
+        return 1;
+    }
+
+    private static int waypointAdd(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        ServerPlayer player = requirePlayer(source);
+        if (player == null) {
+            return 0;
+        }
+        AiCompanionEntity companion = companionOf(player, source);
+        if (companion == null) {
+            return 0;
+        }
+        String key = AiCompanionEntity.cleanWaypointName(StringArgumentType.getString(context, "name"));
+        if (key.isEmpty()) {
+            source.sendFailure(Component.literal("Waypoint name cannot be empty."));
+            return 0;
+        }
+        boolean existed = companion.getWaypoint(key) != null;
+        BlockPos pos = player.blockPosition().immutable();
+        companion.addWaypoint(key, pos);
+        source.sendSuccess(() -> Component.literal("Waypoint '" + key + "' " + (existed ? "moved" : "set")
+                + " to your position (" + pos.getX() + ", " + pos.getY() + ", " + pos.getZ() + ")."), false);
+        return 1;
+    }
+
+    private static int waypointRemove(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        ServerPlayer player = requirePlayer(source);
+        if (player == null) {
+            return 0;
+        }
+        AiCompanionEntity companion = companionOf(player, source);
+        if (companion == null) {
+            return 0;
+        }
+        String key = AiCompanionEntity.cleanWaypointName(StringArgumentType.getString(context, "name"));
+        if (!companion.removeWaypoint(key)) {
+            source.sendFailure(Component.literal(companion.displayName() + " has no waypoint named '" + key + "'."));
+            return 0;
+        }
+        source.sendSuccess(() -> Component.literal("Removed waypoint '" + key + "'."), false);
+        return 1;
+    }
+
+    private static int waypointGo(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        ServerPlayer player = requirePlayer(source);
+        if (player == null) {
+            return 0;
+        }
+        AiCompanionEntity companion = companionOf(player, source);
+        if (companion == null) {
+            return 0;
+        }
+        String key = AiCompanionEntity.cleanWaypointName(StringArgumentType.getString(context, "name"));
+        BlockPos pos = companion.getWaypoint(key);
+        if (pos == null) {
+            source.sendFailure(Component.literal(companion.displayName() + " has no waypoint named '" + key + "'. Use /ai waypoint list."));
+            return 0;
+        }
+        companion.clearTasks();
+        companion.setStaying(true);
+        companion.enqueueTask(AiCompanionTask.goWaypoint(key, pos));
+        source.sendSuccess(() -> Component.literal(companion.displayName() + " is walking to waypoint '" + key
+                + "' at " + pos.getX() + ", " + pos.getY() + ", " + pos.getZ() + ". Use /ai follow to bring them back."), false);
+        return 1;
+    }
+
     private static int remember(CommandContext<CommandSourceStack> context) {
         CommandSourceStack source = context.getSource();
         ServerPlayer player = requirePlayer(source);
@@ -702,6 +830,7 @@ public final class AiCompanionCommand {
             return 0;
         }
         companion.clearTasks();
+        companion.returnEquipmentToInventory();
         Containers.dropContents(companion.level(), companion.blockPosition(), companion.getCompanionInventory());
         companion.getCompanionInventory().clearContent();
         String name = companion.displayName();
