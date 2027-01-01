@@ -122,7 +122,9 @@ public static String[] api_keys = new String[4];
                 }
                 case "api_url": {
                     String value = unescape(rawValue).trim();
-                    if (value.isEmpty() || value.equalsIgnoreCase("local") || value.equalsIgnoreCase("off") || value.equalsIgnoreCase("none") || value.equalsIgnoreCase("script") || value.equalsIgnoreCase("scripts")) {
+                    if (value.isEmpty()) {
+                        api_url = "";  // empty = scripts-only mode, no API
+                    } else if (value.equalsIgnoreCase("local") || value.equalsIgnoreCase("off") || value.equalsIgnoreCase("none") || value.equalsIgnoreCase("script") || value.equalsIgnoreCase("scripts")) {
                         api_url = "local";
                     } else if (!isValidUrl(value)) {
                         LAST_ERRORS.add("Line " + lineNo + ": invalid URL for 'api_url'");
