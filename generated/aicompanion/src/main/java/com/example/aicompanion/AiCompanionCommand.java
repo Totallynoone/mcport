@@ -54,10 +54,17 @@ public final class AiCompanionCommand {
                         .then(Commands.literal("follow").executes(AiCompanionCommand::follow))
                         .then(Commands.literal("stay").executes(AiCompanionCommand::stay))
                         .then(Commands.literal("stop").executes(AiCompanionCommand::stop))
+                        .then(modeLiteral("mode"))
+                        .then(modeLiteral("occupation"))
                         .then(Commands.literal("collect")
-                                .executes(context -> collect(context, AiCompanionConfig.action_radius))
-                                .then(Commands.argument("radius", IntegerArgumentType.integer(1, 32))
-                                        .executes(context -> collect(context, IntegerArgumentType.getInteger(context, "radius")))))
+                                .executes(context -> collectDrops(context, AiCompanionConfig.action_radius))
+                                .then(Commands.argument("target", StringArgumentType.word())
+                                        .suggests(AiCompanionCommand::suggestItems)
+                                        .executes(context -> collectTarget(context, StringArgumentType.getString(context, "target"), 1, false))
+                                        .then(Commands.argument("count", IntegerArgumentType.integer(1, 64))
+                                                .executes(context -> collectTarget(context,
+                                                        StringArgumentType.getString(context, "target"),
+                                                        IntegerArgumentType.getInteger(context, "count"), true)))))
                         .then(Commands.literal("chop")
                                 .executes(context -> chop(context, 4))
                                 .then(Commands.argument("count", IntegerArgumentType.integer(1, 16))
@@ -100,6 +107,7 @@ public final class AiCompanionCommand {
                         .then(Commands.literal("remember")
                                 .then(Commands.argument("text", StringArgumentType.greedyString())
                                         .executes(AiCompanionCommand::remember)))
+                        .then(Commands.literal("memory").executes(AiCompanionCommand::memory))
                         .then(Commands.literal("reset").executes(AiCompanionCommand::reset))
                         .then(Commands.literal("despawn").executes(AiCompanionCommand::despawn))
                         .then(Commands.literal("config")
@@ -118,6 +126,18 @@ public final class AiCompanionCommand {
         return Commands.literal(name)
                 .then(Commands.argument("message", StringArgumentType.greedyString())
                         .executes(AiCompanionCommand::ask));
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> modeLiteral(String name) {
+        return Commands.literal(name)
+                .executes(AiCompanionCommand::showMode)
+                .then(Commands.literal("give")
+                        .then(Commands.argument("item", StringArgumentType.word())
+                                .suggests(AiCompanionCommand::suggestItems)
+                                .executes(context -> setModeItem(context, StringArgumentType.getString(context, "item")))))
+                .then(Commands.argument("mode", StringArgumentType.word())
+                        .suggests((context, builder) -> SharedSuggestionProvider.suggest(AiCompanionMode.ids(), builder))
+                        .executes(context -> setMode(context, StringArgumentType.getString(context, "mode"))));
     }
 
     // ------------------------------------------------------------- suggestions
@@ -197,8 +217,9 @@ public final class AiCompanionCommand {
         source.sendSuccess(() -> Component.literal(
                 "AI Companion commands (script-based, no API needed):\n"
                         + "/ai spawn | /ai status | /ai come | /ai follow | /ai stay | /ai stop\n"
-                        + "/ai collect [radius] | /ai chop [count] | /ai mine <block> [count] | /ai attack <mob> [count] | /ai give <item> [count]\n"
-                        + "/ai sethome | /ai home | /ai remember <text> | /ai reset | /ai despawn\n"
+                        + "/ai collect [radius | <item> [count]] | /ai chop [count] | /ai mine <block> [count] | /ai attack <mob> [count] | /ai give <item> [count]\n"
+                        + "/ai mode [wanderer|miner|lumberjack|guard|farmer|scout|quartermaster] | /ai mode give <item>\n"
+                        + "/ai sethome | /ai home | /ai remember <text> | /ai memory | /ai reset | /ai despawn\n"
                         + "/ai ask <message> (or talk/say/tell) - just talk to it in normal words\n"
                         + "/ai config [reload | set <key> <value>]"), false);
         return 1;
@@ -258,6 +279,7 @@ public final class AiCompanionCommand {
                 .append(": ").append(Math.round(companion.getHealth())).append("/").append(Math.round(companion.getMaxHealth())).append(" HP")
                 .append(" at ").append(Math.round(companion.getX())).append(", ").append(Math.round(companion.getY())).append(", ").append(Math.round(companion.getZ()))
                 .append(" | ").append(companion.isStaying() ? "staying" : "following")
+                .append(" | mode: ").append(companion.getMode().id())
                 .append(" | active: ").append(companion.getActiveTask() != null ? companion.getActiveTask().describe() : "none")
                 .append(" | queued: ").append(companion.getQueuedTaskCount());
         SimpleContainer inventory = companion.getCompanionInventory();
@@ -343,7 +365,7 @@ public final class AiCompanionCommand {
         return 1;
     }
 
-    private static int collect(CommandContext<CommandSourceStack> context, int radius) {
+    private static int collectDrops(CommandContext<CommandSourceStack> context, int radius) {
         CommandSourceStack source = context.getSource();
         ServerPlayer player = requirePlayer(source);
         if (player == null) {
@@ -356,6 +378,57 @@ public final class AiCompanionCommand {
         companion.enqueueTask(AiCompanionTask.collect(radius));
         int effective = Math.min(radius, AiCompanionConfig.action_radius);
         source.sendSuccess(() -> Component.literal(companion.displayName() + " is collecting dropped items within " + effective + " blocks."), false);
+        return 1;
+    }
+
+    /**
+     * /ai collect <target> [count]: a plain number is a pickup radius; anything
+     * else is a Minecraft item id (e.g. minecraft:oak_wood) which the companion
+     * finds, gathers and brings back to the owner.
+     */
+    private static int collectTarget(CommandContext<CommandSourceStack> context, String target, int count, boolean countGiven) {
+        CommandSourceStack source = context.getSource();
+        ServerPlayer player = requirePlayer(source);
+        if (player == null) {
+            return 0;
+        }
+        if (target.chars().allMatch(Character::isDigit)) {
+            if (countGiven) {
+                source.sendFailure(Component.literal("A pickup radius takes no count. Use /ai collect <radius> or /ai collect <item> [count]."));
+                return 0;
+            }
+            int radius;
+            try {
+                radius = Integer.parseInt(target);
+            } catch (NumberFormatException exception) {
+                source.sendFailure(Component.literal("Invalid radius '" + target + "'."));
+                return 0;
+            }
+            if (radius < 1 || radius > 32) {
+                source.sendFailure(Component.literal("Radius must be between 1 and 32."));
+                return 0;
+            }
+            return collectDrops(context, radius);
+        }
+        if (AiCompanionTask.resolveItem(target) == null) {
+            source.sendFailure(Component.literal("Unknown item '" + target + "'. Use a Minecraft id such as minecraft:oak_wood, minecraft:diamond or minecraft:cobblestone."));
+            return 0;
+        }
+        Identifier id = AiCompanionTask.parseId(target);
+        if (id == null) {
+            source.sendFailure(Component.literal("Unknown item '" + target + "'."));
+            return 0;
+        }
+        AiCompanionEntity companion = companionOf(player, source);
+        if (companion == null) {
+            return 0;
+        }
+        companion.enqueueTask(AiCompanionTask.give(id.toString(), count));
+        String sourceBlock = AiCompanionTask.sourceBlockForItem(id.toString());
+        String how = sourceBlock == null
+                ? "looking around for dropped "
+                : (("__chop__".equals(sourceBlock) ? "chopping trees for " : "gathering "));
+        source.sendSuccess(() -> Component.literal(companion.displayName() + " is " + how + count + " " + id + " to bring to you."), false);
         return 1;
     }
 
@@ -431,8 +504,121 @@ public final class AiCompanionCommand {
         if (companion == null) {
             return 0;
         }
-        companion.enqueueTask(AiCompanionTask.give(item, count));
-        source.sendSuccess(() -> Component.literal(companion.displayName() + " will hand you " + count + " " + item + "."), false);
+        Identifier id = AiCompanionTask.parseId(item);
+        if (id == null) {
+            source.sendFailure(Component.literal("Unknown item '" + item + "'."));
+            return 0;
+        }
+        companion.enqueueTask(AiCompanionTask.give(id.toString(), count));
+        source.sendSuccess(() -> Component.literal(companion.displayName() + " will get " + count + " " + id + " and hand it to you."), false);
+        return 1;
+    }
+
+    private static int showMode(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        ServerPlayer player = requirePlayer(source);
+        if (player == null) {
+            return 0;
+        }
+        AiCompanionEntity companion = companionOf(player, source);
+        if (companion == null) {
+            return 0;
+        }
+        AiCompanionMode mode = companion.getMode();
+        StringBuilder sb = new StringBuilder();
+        sb.append(companion.displayName()).append(" mode: ").append(mode.id())
+                .append(" - ").append(mode.description());
+        if (mode == AiCompanionMode.QUARTERMASTER) {
+            sb.append(" (resource: ").append(companion.getModeItem()).append(")");
+        }
+        sb.append(". Modes: ").append(String.join(", ", AiCompanionMode.ids())).append(".");
+        source.sendSuccess(() -> Component.literal(sb.toString()), false);
+        return 1;
+    }
+
+    private static int setMode(CommandContext<CommandSourceStack> context, String raw) {
+        CommandSourceStack source = context.getSource();
+        ServerPlayer player = requirePlayer(source);
+        if (player == null) {
+            return 0;
+        }
+        AiCompanionMode mode = AiCompanionMode.parse(raw);
+        if (mode == null) {
+            source.sendFailure(Component.literal("Unknown mode '" + raw + "'. Valid modes: " + String.join(", ", AiCompanionMode.ids()) + "."));
+            return 0;
+        }
+        AiCompanionEntity companion = companionOf(player, source);
+        if (companion == null) {
+            return 0;
+        }
+        companion.clearTasks();
+        companion.setMode(mode);
+        StringBuilder message = new StringBuilder();
+        message.append(companion.displayName()).append(" is now a ").append(mode.id()).append(": ").append(mode.description()).append(".");
+        if (mode == AiCompanionMode.QUARTERMASTER) {
+            message.append(" Resource: ").append(companion.getModeItem()).append(" (change with /ai mode give <item>).");
+        }
+        source.sendSuccess(() -> Component.literal(message.toString()), false);
+        return 1;
+    }
+
+    private static int setModeItem(CommandContext<CommandSourceStack> context, String item) {
+        CommandSourceStack source = context.getSource();
+        ServerPlayer player = requirePlayer(source);
+        if (player == null) {
+            return 0;
+        }
+        if (AiCompanionTask.resolveItem(item) == null) {
+            source.sendFailure(Component.literal("Unknown item '" + item + "'. Start typing an id such as oak_log, diamond or raw_iron."));
+            return 0;
+        }
+        Identifier id = AiCompanionTask.parseId(item);
+        if (id == null) {
+            source.sendFailure(Component.literal("Unknown item '" + item + "'."));
+            return 0;
+        }
+        AiCompanionEntity companion = companionOf(player, source);
+        if (companion == null) {
+            return 0;
+        }
+        companion.clearTasks();
+        companion.setModeItem(id.toString());
+        companion.setMode(AiCompanionMode.QUARTERMASTER);
+        String sourceBlock = AiCompanionTask.sourceBlockForItem(id.toString());
+        String hint = sourceBlock == null
+                ? " I can only gather logs, natural blocks and ores automatically, so I may just collect dropped items for this one."
+                : "";
+        source.sendSuccess(() -> Component.literal(companion.displayName() + " is now a quartermaster: will find " + id + " and hand it to you." + hint), false);
+        return 1;
+    }
+
+    private static int memory(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        ServerPlayer player = requirePlayer(source);
+        if (player == null) {
+            return 0;
+        }
+        AiCompanionEntity companion = companionOf(player, source);
+        if (companion == null) {
+            return 0;
+        }
+        StringBuilder sb = new StringBuilder();
+        sb.append(companion.displayName()).append(" memory | owner: ")
+                .append(companion.getOwnerName().isEmpty() ? "(not set)" : companion.getOwnerName());
+        List<String> notes = companion.getNotes();
+        if (notes.isEmpty()) {
+            sb.append(" | notes: none");
+        } else {
+            sb.append(" | notes: ").append(String.join(" ; ", notes));
+        }
+        if (!companion.getLastRequest().isEmpty()) {
+            sb.append(" | last request: \"").append(companion.getLastRequest()).append("\"");
+        }
+        if (sb.length() > 1000) {
+            sb.setLength(997);
+            sb.append("...");
+        }
+        source.sendSuccess(() -> Component.literal(sb.toString()), false);
         return 1;
     }
 
@@ -489,6 +675,7 @@ public final class AiCompanionCommand {
             source.sendFailure(Component.literal("Nothing to remember."));
             return 0;
         }
+        companion.addNote(text);
         companion.rememberInteraction(text, "I'll remember that.");
         source.sendSuccess(() -> Component.literal("Okay, I'll remember that: \"" + text + "\""), false);
         return 1;

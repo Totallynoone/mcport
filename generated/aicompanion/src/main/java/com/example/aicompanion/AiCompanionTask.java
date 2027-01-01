@@ -1,5 +1,6 @@
 package com.example.aicompanion;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.core.BlockPos;
@@ -35,7 +36,7 @@ import net.minecraft.world.phys.Vec3;
  * wait for the break time and pick up the drops.
  */
 final class AiCompanionTask {
-    enum Type { CHOP_TREE, MINE_BLOCK, ATTACK, COLLECT, COME, GIVE, GO_HOME }
+    enum Type { CHOP_TREE, MINE_BLOCK, AUTO_MINE, ATTACK, COLLECT, COME, GIVE, GO_HOME }
     enum Status { RUNNING, DONE, FAILED }
 
     private static final double BLOCK_REACH_SQR = 4.3D * 4.3D;
@@ -66,10 +67,16 @@ final class AiCompanionTask {
     private int phase;
     private int phaseTimer;
     private int attackCooldown;
-    // Retreat state
-    private boolean isRetreating = false;
-    private int retreatCooldown = 0;
-    private BlockPos retreatTarget = null;
+    private int retreatTimer;
+    private boolean autonomous;
+    // GIVE workflow: find a drop or gather from source blocks before handing over.
+    private boolean acquireInitialized;
+    private boolean dropsDone;
+    private List<String> acquireBlocks;
+    private int acquireIndex;
+    private AiCompanionTask gatherTask;
+    private String lastGatherFailure = "";
+    private Item deliveredItem;
 
     private AiCompanionTask(Type type, String target, int requested, Block targetBlock, EntityType<?> targetType, Item targetItem) {
         this.type = type;
@@ -141,6 +148,92 @@ final class AiCompanionTask {
         return new AiCompanionTask(Type.MINE_BLOCK, blockId == null ? "" : blockId.trim().toLowerCase(Locale.ROOT), count, resolveBlock(blockId), null, null);
     }
 
+    /** Mines any natural block/ore nearby without needing a block id. */
+    static AiCompanionTask autoMine(int count) {
+        return new AiCompanionTask(Type.AUTO_MINE, "blocks", count, null, null, null);
+    }
+
+    /**
+     * Returns the block ids (or "__chop__" for generic logs) that yield the
+     * given item when mined/chopped. Empty when the item cannot be gathered
+     * automatically from the world.
+     */
+    static List<String> sourceBlocksForItem(String raw) {
+        Identifier id = parseId(raw);
+        if (id == null) {
+            return List.of();
+        }
+        String path = id.getPath();
+        // Most resources (logs, wood, stone, dirt, crops, ...) drop themselves as a block.
+        if (BuiltInRegistries.BLOCK.containsKey(id)) {
+            Block block = BuiltInRegistries.BLOCK.getValue(id);
+            if (block != null && block != Blocks.AIR) {
+                List<String> results = new ArrayList<>();
+                results.add(id.toString());
+                // Bark blocks like oak_wood rarely generate naturally; chopping the matching log is an acceptable fallback.
+                if (path.endsWith("_wood")) {
+                    String logId = "minecraft:" + path.substring(0, path.length() - 5) + "_log";
+                    if (BuiltInRegistries.BLOCK.containsKey(Identifier.tryParse(logId))) {
+                        results.add(logId);
+                    }
+                }
+                return results;
+            }
+        }
+        List<String> out = new ArrayList<>();
+        switch (path) {
+            case "coal" -> {
+                out.add("coal_ore");
+                out.add("deepslate_coal_ore");
+            }
+            case "diamond" -> {
+                out.add("diamond_ore");
+                out.add("deepslate_diamond_ore");
+            }
+            case "emerald" -> {
+                out.add("emerald_ore");
+                out.add("deepslate_emerald_ore");
+            }
+            case "lapis_lazuli" -> {
+                out.add("lapis_ore");
+                out.add("deepslate_lapis_ore");
+            }
+            case "redstone" -> {
+                out.add("redstone_ore");
+                out.add("deepslate_redstone_ore");
+            }
+            case "raw_iron" -> {
+                out.add("iron_ore");
+                out.add("deepslate_iron_ore");
+            }
+            case "raw_gold" -> {
+                out.add("gold_ore");
+                out.add("deepslate_gold_ore");
+            }
+            case "raw_copper" -> {
+                out.add("copper_ore");
+                out.add("deepslate_copper_ore");
+            }
+            case "quartz" -> out.add("nether_quartz_ore");
+            case "clay_ball" -> out.add("clay");
+            case "flint" -> out.add("gravel");
+            case "cobblestone" -> out.add("stone");
+            case "glowstone_dust" -> out.add("glowstone");
+            default -> {
+                if (path.endsWith("_log") || path.endsWith("_wood") || path.endsWith("_stem") || path.endsWith("_hyphae")) {
+                    out.add("__chop__");
+                }
+            }
+        }
+        return out;
+    }
+
+    /** Convenience: first known source block for the item, or null. */
+    static String sourceBlockForItem(String raw) {
+        List<String> blocks = sourceBlocksForItem(raw);
+        return blocks.isEmpty() ? null : blocks.get(0);
+    }
+
     static AiCompanionTask attack(String entityId, int count) {
         String normalized = entityId == null ? "" : entityId.trim().toLowerCase(Locale.ROOT);
         return new AiCompanionTask(Type.ATTACK, normalized, count, null, resolveEntityType(entityId), null);
@@ -185,15 +278,24 @@ final class AiCompanionTask {
         return status != Status.RUNNING;
     }
 
+    void setAutonomous(boolean autonomous) {
+        this.autonomous = autonomous;
+    }
+
+    boolean isAutonomous() {
+        return this.autonomous;
+    }
+
     String failureMessage() {
         return failure.isEmpty() ? "I couldn't finish that." : failure;
     }
 
     String targetItemName() {
-        if (targetItem == null) {
+        Item shown = deliveredItem != null ? deliveredItem : targetItem;
+        if (shown == null) {
             return target;
         }
-        return new ItemStack(targetItem).getHoverName().getString();
+        return new ItemStack(shown).getHoverName().getString();
     }
 
     String completionMessage() {
@@ -203,6 +305,7 @@ final class AiCompanionTask {
         return switch (type) {
             case CHOP_TREE -> "Chopped " + progress + " log" + (progress == 1 ? "" : "s") + ".";
             case MINE_BLOCK -> "Mined " + progress + " " + target.replace("minecraft:", "") + (progress == 1 ? "" : "s") + ".";
+            case AUTO_MINE -> "Mined " + progress + " block" + (progress == 1 ? "" : "s") + ".";
             case ATTACK -> "Defeated " + progress + " " + target.replace("minecraft:", "") + (progress == 1 ? "" : "s") + ".";
             case COLLECT -> "Picked up dropped items.";
             case COME -> "I'm here.";
@@ -215,10 +318,11 @@ final class AiCompanionTask {
         return switch (type) {
             case CHOP_TREE -> "chopping logs (" + progress + "/" + requested + ")";
             case MINE_BLOCK -> "mining " + target.replace("minecraft:", "") + " (" + progress + "/" + requested + ")";
+            case AUTO_MINE -> "auto-mining (" + progress + "/" + requested + ")";
             case ATTACK -> "fighting " + target.replace("minecraft:", "") + " (" + progress + "/" + requested + ")";
             case COLLECT -> "collecting dropped items";
             case COME -> "coming to you";
-            case GIVE -> "giving you " + targetItemName() + " (" + progress + "/" + requested + ")";
+            case GIVE -> "getting " + targetItemName() + " for you (" + progress + "/" + requested + ")";
             case GO_HOME -> "walking home";
         };
     }
@@ -246,7 +350,7 @@ final class AiCompanionTask {
             return status;
         }
         switch (type) {
-            case CHOP_TREE, MINE_BLOCK -> tickBreakBlock(entity);
+            case CHOP_TREE, MINE_BLOCK, AUTO_MINE -> tickBreakBlock(entity);
             case ATTACK -> tickAttack(entity);
             case COLLECT -> tickCollect(entity);
             case COME -> tickCome(entity);
@@ -258,6 +362,10 @@ final class AiCompanionTask {
 
     /** Stops the task immediately (player used /ai stop, stay, despawn, ...). */
     void cleanup(AiCompanionEntity entity) {
+        if (gatherTask != null) {
+            gatherTask.cleanup(entity);
+            gatherTask = null;
+        }
         entity.getNavigation().stop();
         if (targetPos != null) {
             entity.clearBreakProgress(targetPos);
@@ -274,7 +382,39 @@ final class AiCompanionTask {
         if (type == Type.CHOP_TREE) {
             return state.is(BlockTags.LOGS);
         }
+        if (type == Type.AUTO_MINE) {
+            return isAutoMineTarget(state);
+        }
         return targetBlock != null && state.getBlock() == targetBlock;
+    }
+
+    private static boolean isAutoMineTarget(BlockState state) {
+        if (state.isAir()) {
+            return false;
+        }
+        if (state.is(BlockTags.ORES) || state.is(BlockTags.BASE_STONE_OVERWORLD) || state.is(BlockTags.BASE_STONE_NETHER)) {
+            return true;
+        }
+        Identifier id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        if (id == null || !"minecraft".equals(id.getNamespace())) {
+            return false;
+        }
+        String path = id.getPath();
+        return path.equals("dirt") || path.equals("sand") || path.equals("red_sand")
+                || path.equals("gravel") || path.equals("clay") || path.equals("deepslate")
+                || path.equals("tuff") || path.equals("calcite") || path.equals("dripstone_block")
+                || path.equals("netherrack") || path.equals("soul_sand") || path.equals("soul_soil")
+                || path.equals("basalt") || path.equals("blackstone") || path.endsWith("_ore");
+    }
+
+    private String targetLabel() {
+        if (type == Type.CHOP_TREE) {
+            return "logs";
+        }
+        if (type == Type.AUTO_MINE) {
+            return "mineable blocks";
+        }
+        return target.replace("minecraft:", "");
     }
 
     private BlockPos findTargetBlock(AiCompanionEntity entity, ServerLevel level) {
@@ -292,6 +432,10 @@ final class AiCompanionTask {
                 continue;
             }
             if (state.getDestroySpeed(level, pos) < 0.0F) {
+                continue;
+            }
+            // Do not dig the block directly under our own feet while auto-mining.
+            if (type == Type.AUTO_MINE && pos.getX() == center.getX() && pos.getY() == center.getY() - 1 && pos.getZ() == center.getZ()) {
                 continue;
             }
             double distSqr = eye.distanceToSqr(Vec3.atCenterOf(pos));
@@ -356,7 +500,7 @@ final class AiCompanionTask {
                 if (progress > 0) {
                     done();
                 } else {
-                    fail("no " + (type == Type.CHOP_TREE ? "logs" : target.replace("minecraft:", "")) + " found within " + AiCompanionConfig.action_radius + " blocks");
+                    fail("no " + targetLabel() + " found within " + AiCompanionConfig.action_radius + " blocks");
                 }
                 return;
             }
@@ -386,7 +530,7 @@ final class AiCompanionTask {
             phaseTimer++;
             if (phaseTimer > 300) {
                 entity.clearBreakProgress(targetPos);
-                fail("I couldn't reach that " + (type == Type.CHOP_TREE ? "tree" : target.replace("minecraft:", "")) + ".");
+                fail("I couldn't reach the " + targetLabel() + ".");
             }
             return;
         }
@@ -522,41 +666,30 @@ final class AiCompanionTask {
             return;
         }
         double distSqr = entity.distanceToSqr(attackTarget);
-
-    // Low health retreat state machine
-    if (entity.getHealth() <= entity.getMaxHealth() * 0.3F) {
-        // Start retreat if not already retreating and have a target
-        if (!isRetreating && attackTarget != null && attackTarget.isAlive()) {
-            isRetreating = true;
-            retreatCooldown = 20; // 1 second cooldown before attempting movement
-        }
-        // If retreating, manage the state
-        if (isRetreating) {
-            retreatCooldown--;
-            // After cooldown, attempt navigation away from attacker
-            if (retreatCooldown <= 0) {
-                // Calculate retreat direction away from attacker
+        // Low health: back away for a few seconds (auto-eat may heal), then resume or give up.
+        if (entity.getHealth() <= entity.getMaxHealth() * 0.3F) {
+            if (repathTimer <= 0) {
+                repathTimer = 15;
                 double rx = entity.getX() - attackTarget.getX();
-                double ry = entity.getY() - attackTarget.getY();
                 double rz = entity.getZ() - attackTarget.getZ();
-                double dist = Math.sqrt(rx * rx + ry * ry + rz * rz);
-                if (dist > 0.1F) {
-                    rx /= dist;
-                    ry /= dist;
-                    rz /= dist;
+                double dist = Math.sqrt(rx * rx + rz * rz);
+                if (dist < 0.1D) {
+                    rx = 1.0D;
+                    rz = 0.0D;
+                    dist = 1.0D;
                 }
-                // Try to move retreat distance
-                entity.getNavigation().moveTo(entity.getX() + rx * 6, entity.getY() + ry * 0, entity.getZ() + rz * 6, 1.0F);
-                // After attempting movement, stop attacking for this cycle
-                isRetreating = false;
-                retreatCooldown = 0;
-                return;
+                entity.getNavigation().moveTo(entity.getX() + rx / dist * 6.0D, entity.getY(), entity.getZ() + rz / dist * 6.0D, 1.15D);
+            } else {
+                repathTimer--;
             }
-            // Still in cooldown, stop attacking
-            entity.getNavigation().stop();
+            retreatTimer++;
+            if (retreatTimer > 100) {
+                fail("I got too hurt to keep fighting the " + target.replace("minecraft:", "") + ".");
+            }
             return;
         }
-    }        if (distSqr <= 2.7D * 2.7D && Math.abs(entity.getY() - attackTarget.getY()) <= 2.0D) {
+        retreatTimer = 0;
+        if (distSqr <= 2.7D * 2.7D && Math.abs(entity.getY() - attackTarget.getY()) <= 2.0D) {
             entity.getNavigation().stop();
             entity.getLookControl().setLookAt(attackTarget, 30.0F, 30.0F);
             if (attackCooldown > 0) {
@@ -693,6 +826,12 @@ final class AiCompanionTask {
 
     // -------------------------------------------------------------------- give
 
+    /**
+     * Give workflow: first make sure the companion actually has the requested
+     * resource (pick up a matching dropped stack, or mine/chop its source
+     * block), then walk to the owner and hand it over. Accepts full Minecraft
+     * ids such as "minecraft:oak_wood" as well as short names like "oak_log".
+     */
     private void tickGive(AiCompanionEntity entity) {
         ServerPlayer owner = entity.ownerPlayer();
         if (owner == null) {
@@ -702,6 +841,15 @@ final class AiCompanionTask {
         if (owner.level() != entity.level()) {
             fail("you are in another dimension");
             return;
+        }
+        if (phase == 0) {
+            if (!tickGiveAcquire(entity)) {
+                return;
+            }
+            phase = 1;
+            phaseTimer = 0;
+            repathTimer = 0;
+            itemTarget = null;
         }
         double distSqr = entity.distanceToSqr(owner);
         if (distSqr > OWNER_NEAR_SQR) {
@@ -723,23 +871,171 @@ final class AiCompanionTask {
         int given = 0;
         for (int i = 0; i < entity.getCompanionInventory().getContainerSize() && remaining > 0; i++) {
             ItemStack stack = entity.getCompanionInventory().getItem(i);
-            if (stack.isEmpty() || stack.getItem() != targetItem) {
+            if (!isWantedItem(stack)) {
                 continue;
             }
             int take = Math.min(remaining, stack.getCount());
             ItemStack handStack = stack.split(take);
             entity.getCompanionInventory().setItem(i, stack);
+            if (deliveredItem == null) {
+                deliveredItem = handStack.getItem();
+            }
             // Inventory.add() consumes what fits and leaves any remainder in handStack,
             // even when it returns true for a partial insert, so always check the stack.
+            int before = handStack.getCount();
             owner.addItem(handStack);
-            given += take;
-            remaining -= take;
+            int moved = before - handStack.getCount();
+            if (!handStack.isEmpty()) {
+                ItemStack leftover = entity.getCompanionInventory().addItem(handStack);
+                if (!leftover.isEmpty()) {
+                    entity.spawnAtLocation(entity.serverLevel(), leftover);
+                }
+            }
+            given += moved;
+            remaining -= moved;
+            if (moved <= 0) {
+                break; // owner's inventory is full
+            }
         }
         progress = given;
         if (given <= 0) {
-            fail("I don't have any " + targetItemName() + ".");
+            if (countWantedItems(entity) > 0) {
+                fail("your inventory is full, so I couldn't hand over the " + targetItemName() + ".");
+            } else {
+                fail("I don't have any " + targetItemName() + ".");
+            }
         } else {
             done();
         }
+    }
+
+    /**
+     * Phase 0 of GIVE: gather up to {@code requested} of the target item.
+     * Returns true once the companion is ready to walk over and hand it over.
+     */
+    /**
+     * For bark blocks like oak_wood the matching log (oak_log) is accepted as a
+     * fallback, because plain wood blocks do not generate as trees.
+     */
+    private Item fallbackLogItem() {
+        if (targetItem == null) {
+            return null;
+        }
+        Identifier id = BuiltInRegistries.ITEM.getKey(targetItem);
+        if (id == null || !"minecraft".equals(id.getNamespace()) || !id.getPath().endsWith("_wood")) {
+            return null;
+        }
+        String logId = "minecraft:" + id.getPath().substring(0, id.getPath().length() - 5) + "_log";
+        return resolveItem(logId);
+    }
+
+    private boolean isWantedItem(ItemStack stack) {
+        if (stack == null || stack.isEmpty() || targetItem == null) {
+            return false;
+        }
+        if (stack.getItem() == targetItem) {
+            return true;
+        }
+        Item fallback = fallbackLogItem();
+        return fallback != null && stack.getItem() == fallback;
+    }
+
+    private int countWantedItems(AiCompanionEntity entity) {
+        int total = 0;
+        for (int i = 0; i < entity.getCompanionInventory().getContainerSize(); i++) {
+            ItemStack stack = entity.getCompanionInventory().getItem(i);
+            if (isWantedItem(stack)) {
+                total += stack.getCount();
+            }
+        }
+        return total;
+    }
+
+    private boolean tickGiveAcquire(AiCompanionEntity entity) {
+        int have = countWantedItems(entity);
+        if (have >= requested) {
+            return true;
+        }
+        // 1. Grab matching dropped items lying around nearby.
+        if (!dropsDone) {
+            if (itemTarget != null && (!itemTarget.isAlive() || itemTarget.isRemoved() || itemTarget.getItem().isEmpty()
+                    || !isWantedItem(itemTarget.getItem()))) {
+                itemTarget = null;
+            }
+            if (itemTarget == null) {
+                itemTarget = entity.findNearestItem(AiCompanionConfig.action_radius, targetItem, fallbackLogItem());
+                repathTimer = 0;
+                phaseTimer = 0;
+            }
+            if (itemTarget != null) {
+                if (entity.distanceToSqr(itemTarget) <= ITEM_REACH_SQR) {
+                    entity.getNavigation().stop();
+                    int added = entity.absorbItem(itemTarget);
+                    itemTarget = null;
+                    repathTimer = 0;
+                    phaseTimer = 0;
+                    if (added <= 0) {
+                        dropsDone = true;
+                    }
+                    return false; // re-evaluate next tick
+                }
+                if (repathTimer <= 0) {
+                    repathTimer = 12;
+                    entity.getNavigation().moveTo(itemTarget, 1.1D);
+                } else {
+                    repathTimer--;
+                }
+                phaseTimer++;
+                if (phaseTimer > 240) {
+                    itemTarget = null;
+                    dropsDone = true;
+                }
+                return false;
+            }
+            dropsDone = true;
+        }
+        // 2. Mine/chop the block that drops the requested item.
+        if (!acquireInitialized) {
+            acquireInitialized = true;
+            acquireBlocks = sourceBlocksForItem(target);
+            acquireIndex = 0;
+        }
+        if (acquireBlocks == null) {
+            acquireBlocks = List.of();
+        }
+        if (acquireIndex >= acquireBlocks.size() && gatherTask == null) {
+            if (have > 0) {
+                return true;
+            }
+            if (!lastGatherFailure.isEmpty()) {
+                fail(lastGatherFailure);
+            } else {
+                fail("I couldn't find any " + target.replace("minecraft:", "") + " nearby to give you.");
+            }
+            return false;
+        }
+        if (gatherTask == null) {
+            String source = acquireBlocks.get(acquireIndex++);
+            int needed = Math.max(1, requested - have);
+            gatherTask = "__chop__".equals(source)
+                    ? AiCompanionTask.chopTree(needed)
+                    : AiCompanionTask.mineBlock(source, needed);
+            if (gatherTask.isFinished()) {
+                lastGatherFailure = gatherTask.failureMessage();
+                gatherTask = null;
+                return false;
+            }
+        }
+        AiCompanionTask.Status subStatus = gatherTask.tick(entity);
+        if (subStatus == AiCompanionTask.Status.RUNNING) {
+            return false;
+        }
+        if (subStatus == AiCompanionTask.Status.FAILED) {
+            lastGatherFailure = gatherTask.failureMessage();
+        }
+        gatherTask.cleanup(entity);
+        gatherTask = null;
+        // Loop around next tick: it will re-check inventory, drops and remaining sources.
+        return false;
     }
 }

@@ -1,12 +1,17 @@
 package com.example.aicompanion;
 
+import com.mojang.serialization.Codec;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,11 +23,15 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -62,13 +71,21 @@ public class AiCompanionEntity extends PathfinderMob {
     private int homeX = 0;
     private int homeY = 0;
     private int homeZ = 0; // Home coordinates
-    private String profession = "wanderer"; // miner, lumberjack, farmer, guard, scout, quartermaster, wanderer
+    private String profession = "wanderer"; // see AiCompanionMode
+    private String professionItem = "oak_log"; // target resource for quartermaster mode
     private int followRepath;
     // Extra memory/dialogue
     private String lastRequest = "";
     private String lastReply = "";
     private String ownerName = "";
     private int interactionCount = 0;
+    private final List<String> notes = new ArrayList<>();
+    // Autonomy / player-like idle timers
+    private int autonomyCooldown = 0;
+    private int scanCooldown = 0;
+    private int wanderCooldown = 60;
+    private int wanderTicks = 0;
+    private int lookCooldown = 40;
 
     public AiCompanionEntity(EntityType<? extends PathfinderMob> entityType, Level level) {
         super(entityType, level);
@@ -153,8 +170,21 @@ public class AiCompanionEntity extends PathfinderMob {
         this.rememberedTarget = "";
         this.hasMemory = false;
         this.memoryTimeout = 0;
+        this.notes.clear();
     }
     public String getLastReply() { return this.lastReply; }
+    public void addNote(String note) {
+        if (note == null) return;
+        String clean = note.trim();
+        if (clean.isEmpty()) return;
+        if (clean.length() > 200) clean = clean.substring(0, 200);
+        this.notes.add(clean);
+        while (this.notes.size() > 20) {
+            this.notes.remove(0);
+        }
+        this.hasMemory = true;
+    }
+    public List<String> getNotes() { return List.copyOf(this.notes); }
     public String getOwnerName() { return this.ownerName == null ? "" : this.ownerName; }
     public void setOwnerName(String name) { if (name != null && !name.isBlank()) this.ownerName = name.trim(); }
 
@@ -168,7 +198,33 @@ public class AiCompanionEntity extends PathfinderMob {
     public boolean hasHome() { return !(this.homeX == 0 && this.homeY == 0 && this.homeZ == 0); }
     public int getInteractionCount() { return this.interactionCount; }
     public String getPersonality() { return this.personality; }
-    public String getProfession() { return this.profession; }
+    public String getProfession() { return this.getMode().id(); }
+
+    // ------------------------------------------------------------- modes
+
+    public AiCompanionMode getMode() {
+        AiCompanionMode parsed = AiCompanionMode.parse(this.profession);
+        return parsed == null ? AiCompanionMode.WANDERER : parsed;
+    }
+
+    public void setMode(AiCompanionMode mode) {
+        AiCompanionMode effective = mode == null ? AiCompanionMode.WANDERER : mode;
+        this.profession = effective.id();
+        this.autonomyCooldown = 0;
+        this.scanCooldown = 0;
+        this.wanderTicks = 0;
+        this.getNavigation().stop();
+    }
+
+    public String getModeItem() {
+        return this.professionItem == null || this.professionItem.isBlank() ? "oak_log" : this.professionItem;
+    }
+
+    public void setModeItem(String item) {
+        if (item != null && !item.isBlank()) {
+            this.professionItem = item.trim().toLowerCase(Locale.ROOT);
+        }
+    }
 
     // ------------------------------------------------------------- inventory
 
@@ -267,6 +323,59 @@ public class AiCompanionEntity extends PathfinderMob {
             }
         }
         return best;
+    }
+
+    /** Finds the nearest dropped stack of a specific item within radius (second item optional). */
+    public ItemEntity findNearestItem(double radius, Item wanted, Item alternative) {
+        if (wanted == null) {
+            return null;
+        }
+        List<ItemEntity> items = this.level().getEntitiesOfClass(
+                ItemEntity.class,
+                this.getBoundingBox().inflate(radius),
+                item -> item.isAlive() && !item.isRemoved()
+                        && (item.getItem().is(wanted) || (alternative != null && item.getItem().is(alternative))));
+        ItemEntity best = null;
+        double bestDist = Double.MAX_VALUE;
+        double radiusSqr = radius * radius;
+        for (ItemEntity item : items) {
+            double dist = this.distanceToSqr(item);
+            if (dist <= radiusSqr && dist < bestDist) {
+                bestDist = dist;
+                best = item;
+            }
+        }
+        return best;
+    }
+
+    public LivingEntity findNearestHostile(double radius) {
+        List<LivingEntity> mobs = this.level().getEntitiesOfClass(
+                LivingEntity.class,
+                this.getBoundingBox().inflate(radius),
+                entity -> entity != this
+                        && entity.isAlive()
+                        && !entity.isRemoved()
+                        && entity instanceof Enemy
+                        && !(entity instanceof Player)
+                        && entity.level() == this.level());
+        LivingEntity best = null;
+        double bestDist = Double.MAX_VALUE;
+        double radiusSqr = radius * radius;
+        for (LivingEntity mob : mobs) {
+            double dist = this.distanceToSqr(mob);
+            if (dist <= radiusSqr && dist < bestDist) {
+                bestDist = dist;
+                best = mob;
+            }
+        }
+        return best;
+    }
+
+    public void enqueueAutonomousTask(AiCompanionTask task) {
+        if (task != null) {
+            task.setAutonomous(true);
+            this.taskQueue.addLast(task);
+        }
     }
 
     // ----------------------------------------------------------------- tasks
@@ -471,6 +580,7 @@ public class AiCompanionEntity extends PathfinderMob {
             serverPlayer.sendSystemMessage(Component.literal(this.displayName()
                     + " | HP " + Math.round(this.getHealth()) + "/" + Math.round(this.getMaxHealth())
                     + " | " + (this.staying ? "staying" : "following")
+                    + " | mode: " + this.getMode().id()
                     + " | task: " + (this.activeTask != null ? this.activeTask.describe() : "none")
                     + " | inventory: " + (nonEmpty == 0 ? "empty" : items.toString())));
             return net.minecraft.world.InteractionResult.CONSUME;
@@ -488,6 +598,10 @@ public class AiCompanionEntity extends PathfinderMob {
             return;
         }
         this.updateChunkTicket(serverLevel);
+        if (this.autonomyCooldown > 0) this.autonomyCooldown--;
+        if (this.scanCooldown > 0) this.scanCooldown--;
+        if (this.wanderCooldown > 0) this.wanderCooldown--;
+        if (this.lookCooldown > 0) this.lookCooldown--;
         // Passive pickup: absorb nearby dropped items so inventory actually collects loot
         if (this.tickCount % 10 == 0) {
             ItemEntity nearby = this.findNearestItem(3.5D);
@@ -500,8 +614,10 @@ public class AiCompanionEntity extends PathfinderMob {
             this.tryEatFood();
         }
         // Self-defense: if hurt recently by a mob, fight back (player-like reaction)
-        net.minecraft.world.entity.LivingEntity attacker = this.getLastHurtByMob();
-        if (attacker != null && attacker.isAlive() && !(attacker instanceof net.minecraft.world.entity.player.Player) && attacker.level() == this.level()) {
+        boolean defending = false;
+        LivingEntity attacker = this.getLastHurtByMob();
+        if (attacker != null && attacker.isAlive() && !(attacker instanceof Player) && attacker.level() == this.level()) {
+            defending = true;
             this.getLookControl().setLookAt(attacker, 30.0F, 30.0F);
             // Move toward attacker gradually, not instant teleport
             double d = this.distanceToSqr(attacker);
@@ -520,52 +636,157 @@ public class AiCompanionEntity extends PathfinderMob {
             AiCompanionTask.Status status = this.activeTask.tick(this);
             if (status != AiCompanionTask.Status.RUNNING) {
                 String message = status == AiCompanionTask.Status.DONE ? this.activeTask.completionMessage() : this.activeTask.failureMessage();
+                boolean notify = !this.activeTask.isAutonomous()
+                        || (status == AiCompanionTask.Status.DONE && this.activeTask.type() == AiCompanionTask.Type.GIVE);
                 this.activeTask.cleanup(this);
                 this.activeTask = null;
                 this.followRepath = 10;
-                this.notifyOwner(message);
+                this.autonomyCooldown = Math.max(this.autonomyCooldown, status == AiCompanionTask.Status.DONE ? 20 : 160);
+                if (notify) {
+                    this.notifyOwner(message);
+                }
             }
-        } else {
-            // Smooth idle: gentle look-around, no instant teleport
-            this.tickIdle(serverLevel);
+        } else if (!defending) {
+            if (!this.tickAutonomy(serverLevel)) {
+                this.tickIdle(serverLevel);
+            }
         }
     }
 
+    /** Runs the current occupation automatically while no manual/queued task exists. */
+    private boolean tickAutonomy(ServerLevel level) {
+        if (this.autonomyCooldown > 0) {
+            return false;
+        }
+        AiCompanionMode mode = this.getMode();
+        switch (mode) {
+            case MINER -> {
+                this.enqueueAutonomousTask(AiCompanionTask.autoMine(4));
+                return true;
+            }
+            case LUMBERJACK -> {
+                this.enqueueAutonomousTask(AiCompanionTask.chopTree(4));
+                return true;
+            }
+            case GUARD -> {
+                if (this.scanCooldown > 0) {
+                    return false;
+                }
+                this.scanCooldown = 10;
+                LivingEntity hostile = this.findNearestHostile(AiCompanionConfig.action_radius);
+                if (hostile == null) {
+                    return false;
+                }
+                Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(hostile.getType());
+                if (id == null) {
+                    return false;
+                }
+                this.enqueueAutonomousTask(AiCompanionTask.attack(id.toString(), 1));
+                return true;
+            }
+            case FARMER -> {
+                if (this.findNearestItem(AiCompanionConfig.action_radius) != null) {
+                    this.enqueueAutonomousTask(AiCompanionTask.collect(AiCompanionConfig.action_radius));
+                    return true;
+                }
+                return false;
+            }
+            case SCOUT -> {
+                if (this.findNearestItem(AiCompanionConfig.action_radius) != null) {
+                    this.enqueueAutonomousTask(AiCompanionTask.collect(AiCompanionConfig.action_radius));
+                    return true;
+                }
+                return false;
+            }
+            case QUARTERMASTER -> {
+                String item = this.getModeItem();
+                if (AiCompanionTask.resolveItem(item) == null) {
+                    return false;
+                }
+                // give() now gathers the resource itself (drops or source block) before handing it over.
+                this.enqueueAutonomousTask(AiCompanionTask.give(item, 1));
+                return true;
+            }
+            default -> {
+                return false;
+            }
+        }
+    }
+
+    /**
+     * Player-like idle behavior: follow at a comfortable distance, take short
+     * independent strolls, and look around at random instead of staring at the
+     * owner. Chunks stay loaded via the companion's chunk ticket.
+     */
     private void tickIdle(ServerLevel level) {
         ServerPlayer owner = this.ownerPlayer();
-        if (owner == null || owner.level() != level || this.staying) {
+        boolean ownerHere = owner != null && owner.level() == level;
+        if (this.staying || !ownerHere) {
+            this.wanderTicks = 0;
             if (this.getNavigation().isInProgress()) {
                 this.getNavigation().stop();
             }
+            this.tickLookAround();
             return;
         }
         double distSqr = this.distanceToSqr(owner);
+        if (this.wanderTicks > 0) {
+            this.wanderTicks--;
+            if (distSqr > 144.0D) {
+                this.wanderTicks = 0;
+                this.getNavigation().stop();
+            } else if (this.wanderTicks == 0 || !this.getNavigation().isInProgress()) {
+                this.wanderTicks = 0;
+                this.getNavigation().stop();
+                this.followRepath = 10;
+            }
+            this.tickLookAround();
+            return;
+        }
         if (distSqr <= OWNER_FOLLOW_START_SQR) {
             if (this.getNavigation().isInProgress()) {
                 this.getNavigation().stop();
             }
-            // Occasionally look at the owner when close by, like a attentive player
-            this.tickLookAtOwner(owner);
+            AiCompanionMode mode = this.getMode();
+            if (this.wanderCooldown <= 0) {
+                float chance = mode == AiCompanionMode.SCOUT ? 0.85F : 0.4F;
+                if (this.random.nextFloat() < chance) {
+                    double angle = this.random.nextDouble() * Math.PI * 2.0D;
+                    double radius = mode == AiCompanionMode.SCOUT
+                            ? 6.0D + this.random.nextDouble() * 8.0D
+                            : 2.0D + this.random.nextDouble() * 4.0D;
+                    double tx = this.getX() + Math.cos(angle) * radius;
+                    double tz = this.getZ() + Math.sin(angle) * radius;
+                    if (this.getNavigation().moveTo(tx, this.getY(), tz, 0.95D)) {
+                        this.wanderTicks = 50 + this.random.nextInt(50);
+                    }
+                }
+                this.wanderCooldown = mode == AiCompanionMode.SCOUT
+                        ? 50 + this.random.nextInt(60)
+                        : 120 + this.random.nextInt(120);
+            }
+            this.tickLookAround();
             return;
         }
         if (this.followRepath <= 0) {
             this.followRepath = 20 + this.random.nextInt(10);
             this.walkToward(owner, 1.05D + this.random.nextDouble() * 0.1D);
-            // Occasionally look at the owner while following, like a player keeping an eye
-            if (this.random.nextFloat() < 0.3F) {
-                this.getLookControl().setLookAt(owner, 20.0F, 20.0F);
-            }
         } else {
             this.followRepath--;
         }
+        this.tickLookAround();
     }
 
-    /** Make the companion glance at the owner periodically, like a real player. */
-    private void tickLookAtOwner(ServerPlayer owner) {
-        // Random chance to turn toward the owner when standing close
-        if (this.random.nextFloat() < 0.2F) {
-            this.getLookControl().setLookAt(owner, 30.0F, 30.0F);
+    /** Natural random glance in a nearby direction; never targets the owner. */
+    private void tickLookAround() {
+        if (this.lookCooldown > 0) {
+            return;
         }
+        this.lookCooldown = 60 + this.random.nextInt(90);
+        double dx = (this.random.nextDouble() - 0.5D) * 14.0D;
+        double dz = (this.random.nextDouble() - 0.5D) * 14.0D;
+        double dy = (this.random.nextDouble() - 0.4D) * 5.0D;
+        this.getLookControl().setLookAt(this.getX() + dx, this.getEyeY() + dy, this.getZ() + dz, 20.0F, 20.0F);
     }
 
     // ------------------------------------------------------------------- save
@@ -588,8 +809,13 @@ public class AiCompanionEntity extends PathfinderMob {
     output.putInt("InteractionCount", this.interactionCount);
     // Personality profile
     output.putString("Personality", this.personality);
-    // Job profession
-    output.putString("Profession", this.profession);
+    // Job profession / mode
+    output.putString("Profession", this.getMode().id());
+    output.putString("ProfessionItem", this.getModeItem());
+    ValueOutput.TypedOutputList<String> notesOut = output.list("Notes", Codec.STRING);
+    for (String note : this.notes) {
+        notesOut.add(note);
+    }
     // Home base coordinates
     output.putInt("HomeX", this.homeX);
     output.putInt("HomeY", this.homeY);
@@ -632,10 +858,15 @@ public class AiCompanionEntity extends PathfinderMob {
         if (personalityOpt.isPresent()) {
             this.personality = personalityOpt.get();
         }
-        // Load profession
-        Optional<String> professionOpt = input.getString("Profession");
-        if (professionOpt.isPresent()) {
-            this.profession = professionOpt.get();
+        // Load profession / mode (validate old saves)
+        AiCompanionMode loadedMode = AiCompanionMode.parse(input.getStringOr("Profession", "wanderer"));
+        this.profession = (loadedMode == null ? AiCompanionMode.WANDERER : loadedMode).id();
+        this.professionItem = input.getStringOr("ProfessionItem", "oak_log");
+        this.notes.clear();
+        for (String note : input.listOrEmpty("Notes", Codec.STRING)) {
+            if (note != null && !note.isBlank()) {
+                this.addNote(note);
+            }
         }
         // Load home coordinates
         this.homeX = input.getIntOr("HomeX", 0);

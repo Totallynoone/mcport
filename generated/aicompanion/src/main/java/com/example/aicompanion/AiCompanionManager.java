@@ -1,5 +1,6 @@
 package com.example.aicompanion;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.Random;
 import java.util.regex.Matcher;
@@ -94,13 +95,14 @@ final class AiCompanionManager {
             companion.rememberInteraction(prompt, "status");
             companion.notifyOwner("HP " + Math.round(companion.getHealth()) + "/" + Math.round(companion.getMaxHealth())
                     + " | " + (companion.isStaying() ? "staying" : "following")
+                    + " | mode: " + companion.getMode().id()
                     + " | task: " + (companion.getActiveTask() != null ? companion.getActiveTask().describe() : "none")
                     + " | inv: " + inv);
             return;
         }
         // help
         if (p.equals("help") || p.contains("what can you do") || p.contains("commands")) {
-            String msg = "I can follow, stay, come, collect items, chop wood, mine blocks, attack mobs, give items, set home, go home, and remember what you said. Try /ai help to see every command, or just talk to me with /ai ask <message>.";
+            String msg = "I can follow, stay, come, collect items, chop wood, mine blocks, attack mobs, give items, set home, go home, and remember what you said. I also have modes: miner, lumberjack, guard, farmer, scout and quartermaster (find a resource and give it to you). Try /ai help or /ai mode, or talk to me with /ai ask <message>.";
             say(player, companion, prompt, msg);
             return;
         }
@@ -124,20 +126,49 @@ final class AiCompanionManager {
             say(player, companion, prompt, msg);
             return;
         }
+        // modes / occupations
+        if (p.contains("your mode") || p.contains("current mode") || p.contains("your job")
+                || p.contains("your occupation") || p.contains("your profession")
+                || p.equals("mode") || p.equals("occupation")) {
+            AiCompanionMode current = companion.getMode();
+            String msg = "I'm in " + current.id() + " mode: " + current.description() + ".";
+            if (current == AiCompanionMode.QUARTERMASTER) {
+                msg += " Resource: " + companion.getModeItem() + ".";
+            }
+            msg += " Say 'set mode miner' or use /ai mode <mode>.";
+            say(player, companion, prompt, msg);
+            return;
+        }
+        AiCompanionMode requestedMode = extractMode(p);
+        if (requestedMode != null) {
+            companion.clearTasks();
+            companion.setMode(requestedMode);
+            String msg = "Okay, I'm now in " + requestedMode.id() + " mode: " + requestedMode.description() + ".";
+            if (requestedMode == AiCompanionMode.QUARTERMASTER) {
+                msg += " Use /ai mode give <item> to pick what I should bring you.";
+            }
+            say(player, companion, prompt, msg);
+            return;
+        }
         // give / bring / hand
         if (hasWord(p, "give", "bring", "hand")) {
             String item = extractItemName(p);
             if (item == null) {
-                say(player, companion, prompt, "What should I give? Try: /ai give oak_log 4");
+                say(player, companion, prompt, "What should I give? Try: /ai give minecraft:oak_wood 4 or /ai give oak_log 4");
                 return;
             }
             if (AiCompanionTask.resolveItem(item) == null) {
-                say(player, companion, prompt, "I don't know the item '" + item + "'. Try: /ai give oak_log 4");
+                say(player, companion, prompt, "I don't know the item '" + item + "'. Try: /ai give minecraft:oak_wood 4 or /ai give oak_log 4");
+                return;
+            }
+            Identifier id = AiCompanionTask.parseId(item);
+            if (id == null) {
+                say(player, companion, prompt, "I don't know the item '" + item + "'.");
                 return;
             }
             int count = extractNumber(p, 1, 1, 64);
-            companion.enqueueTask(AiCompanionTask.give(item, count));
-            String msg = "Giving " + count + " " + item + (owner.isEmpty() ? "" : " to " + owner) + ".";
+            companion.enqueueTask(AiCompanionTask.give(id.toString(), count));
+            String msg = "Getting " + count + " " + id + " and bringing it to you.";
             say(player, companion, prompt, msg);
             return;
         }
@@ -182,7 +213,21 @@ final class AiCompanionManager {
             return;
         }
         // collect / pick up
-        if (hasWord(p, "collect", "pickup", "loot", "items") || p.contains("pick up")) {
+        if (hasWord(p, "collect", "pickup", "loot", "items", "gather", "fetch") || p.contains("pick up")) {
+            String wanted = extractItemName(p);
+            if (wanted != null) {
+                String item = normalizeItemAlias(wanted);
+                if (AiCompanionTask.resolveItem(item) != null) {
+                    Identifier id = AiCompanionTask.parseId(item);
+                    if (id != null) {
+                        int count = extractNumber(p, 1, 1, 64);
+                        companion.enqueueTask(AiCompanionTask.give(id.toString(), count));
+                        String msg = "I'll find " + count + " " + id + " and bring it to you.";
+                        say(player, companion, prompt, msg);
+                        return;
+                    }
+                }
+            }
             int radius = AiCompanionConfig.action_radius;
             companion.enqueueTask(AiCompanionTask.collect(radius));
             String msg = pick(rng, new String[]{"Collecting nearby items.", "I'll grab the loot around here.", "Picking stuff up."});
@@ -225,14 +270,37 @@ final class AiCompanionManager {
                 return;
             }
         }
-        if (p.contains("what did i say") || p.contains("what was last") || p.contains("do you remember") || p.equals("remember")) {
+        if (p.contains("what did i say") || p.contains("what was last") || p.contains("do you remember")
+                || p.contains("your memory") || p.equals("remember")) {
             String last = companion.getLastRequest();
-            String msg = last.isEmpty() ? "I don't remember anything yet." : "You last asked: \"" + last + "\".";
-            say(player, companion, prompt, msg);
+            List<String> notes = companion.getNotes();
+            StringBuilder memory = new StringBuilder();
+            if (last.isEmpty() && notes.isEmpty()) {
+                memory.append("I don't remember anything yet.");
+            } else {
+                if (!last.isEmpty()) {
+                    memory.append("You last asked: \"").append(last).append("\".");
+                }
+                if (!notes.isEmpty()) {
+                    if (memory.length() > 0) memory.append(" ");
+                    memory.append("Notes: ").append(String.join(" ; ", notes)).append(".");
+                }
+            }
+            say(player, companion, prompt, memory.toString());
             return;
         }
         if (p.startsWith("remember ")) {
             String note = prompt.trim();
+            String lower = note.toLowerCase(Locale.ROOT);
+            if (lower.startsWith("remember that ")) {
+                note = note.substring(14).trim();
+            } else if (lower.startsWith("remember ")) {
+                note = note.substring(9).trim();
+            }
+            if (note.isEmpty()) {
+                note = prompt.trim();
+            }
+            companion.addNote(note);
             companion.rememberInteraction(note, "I'll remember that.");
             reply(player, "Okay, I'll remember that: \"" + note + "\"");
             return;
@@ -281,9 +349,28 @@ final class AiCompanionManager {
 
         String last = companion.getLastRequest();
         String fallback = last.isEmpty()
-                ? "I didn't catch that. Try /ai help, or say: follow, stay, come, collect, chop wood, mine stone, attack zombie, give oak_log 1, home."
+                ? "I didn't catch that. Try /ai help, or say: follow, stay, come, collect, chop wood, mine stone, attack zombie, give oak_log 1, home, set mode miner."
                 : "I didn't catch that. Last thing you asked: \"" + last + "\". Try /ai help or say: follow, stay, come, chop wood, mine stone, attack zombie, give oak_log 1.";
         say(player, companion, prompt, fallback);
+    }
+
+    private static AiCompanionMode extractMode(String p) {
+        boolean modeContext = p.contains("mode") || p.contains("occupation") || p.contains("profession")
+                || p.contains("job") || p.startsWith("be a ") || p.startsWith("be an ")
+                || p.startsWith("become ") || p.startsWith("switch to ") || p.startsWith("act as ");
+        if (!modeContext) {
+            return null;
+        }
+        for (String token : p.split("[^a-z]+")) {
+            if (token.isEmpty()) {
+                continue;
+            }
+            AiCompanionMode mode = AiCompanionMode.parse(token);
+            if (mode != null) {
+                return mode;
+            }
+        }
+        return null;
     }
 
     private static boolean hasWord(String text, String... words) {
@@ -404,22 +491,66 @@ final class AiCompanionManager {
         return null;
     }
 
+    private static final java.util.Set<String> ITEM_STOPWORDS = java.util.Set.of(
+            "me", "some", "the", "a", "an", "to", "for", "from", "of", "please", "items", "item",
+            "stuff", "things", "it", "them", "and", "my", "your", "that", "this", "any", "all");
+
     private static String extractItemName(String text) {
-        String[] known = {"oak_log", "birch_log", "spruce_log", "cobblestone", "stone", "dirt", "stick",
-                "coal", "iron_ingot", "diamond", "apple", "bread", "beef", "porkchop"};
+        // 1. Explicit namespaced ids, e.g. minecraft:oak_wood.
+        Matcher ns = Pattern.compile("([a-z0-9_.-]+:[a-z0-9_./-]+)").matcher(text);
+        while (ns.find()) {
+            String candidate = ns.group(1);
+            if (AiCompanionTask.resolveItem(candidate) != null || AiCompanionTask.resolveBlock(candidate) != null) {
+                return candidate;
+            }
+        }
         String spaced = text.replace(' ', '_');
+        // 2. Common shorthand anywhere in the sentence.
+        String[] known = {"oak_log", "birch_log", "spruce_log", "oak_wood", "cobblestone", "stone", "dirt", "stick",
+                "coal", "raw_iron", "raw_gold", "raw_copper", "iron_ingot", "diamond", "emerald", "redstone",
+                "lapis_lazuli", "clay_ball", "flint", "apple", "bread", "beef", "porkchop", "wheat"};
         for (String k : known) {
             if (spaced.contains(k)) {
                 return k;
             }
         }
-        Matcher m = Pattern.compile("(?:give|bring|hand)\\s+(?:me\\s+)?(?:some\\s+)?([a-z_]+)").matcher(text);
+        // 3. Tokens right after a request verb, including two-word names like "oak wood".
+        Matcher m = Pattern.compile("(?:give|bring|hand|collect|gather|fetch|find|get|mine|chop|pick\\s+up)\\s+(?:me\\s+)?(?:some\\s+)?(?:a\\s+)?(?:an\\s+)?(?:the\\s+)?([a-z_]+)(?:\\s+([a-z_]+))?").matcher(text);
         if (m.find()) {
-            String v = m.group(1);
-            if (v.equals("me") || v.equals("some") || v.equals("the")) {
-                return null;
+            String first = m.group(1);
+            String second = m.group(2);
+            if (!ITEM_STOPWORDS.contains(first)) {
+                if (second != null && !ITEM_STOPWORDS.contains(second)) {
+                    String pair = first + "_" + second;
+                    if (AiCompanionTask.resolveItem(pair) != null || AiCompanionTask.resolveBlock(pair) != null) {
+                        return pair;
+                    }
+                }
+                String single = normalizeItemAlias(first);
+                if (AiCompanionTask.resolveItem(single) != null || AiCompanionTask.resolveBlock(single) != null) {
+                    return single;
+                }
             }
-            return normalizeItemAlias(v);
+        }
+        // 4. Any known item/block word, checking adjacent pairs first ("oak wood").
+        String[] tokens = text.split("[^a-z0-9_]+");
+        for (int i = 0; i + 1 < tokens.length; i++) {
+            if (tokens[i].isEmpty() || tokens[i + 1].isEmpty()) {
+                continue;
+            }
+            String pair = tokens[i] + "_" + tokens[i + 1];
+            if (AiCompanionTask.resolveItem(pair) != null || AiCompanionTask.resolveBlock(pair) != null) {
+                return pair;
+            }
+        }
+        for (String token : tokens) {
+            if (token.length() < 3 || ITEM_STOPWORDS.contains(token)) {
+                continue;
+            }
+            String normalized = normalizeItemAlias(token);
+            if (AiCompanionTask.resolveItem(normalized) != null) {
+                return normalized;
+            }
         }
         return null;
     }

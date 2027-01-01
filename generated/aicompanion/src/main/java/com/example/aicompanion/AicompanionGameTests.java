@@ -66,4 +66,56 @@ public class AicompanionGameTests {
         }
         helper.succeed();
     }
+
+    @GameTest
+    public void testModesAndResourceIds(GameTestHelper helper) {
+        if (AiCompanionMode.parse("miner") != AiCompanionMode.MINER) {
+            helper.fail("'miner' should map to MINER mode");
+            return;
+        }
+        if (AiCompanionMode.parse("attack") != AiCompanionMode.GUARD) {
+            helper.fail("'attack' should map to GUARD mode");
+            return;
+        }
+        if (AiCompanionMode.parse("give") != AiCompanionMode.QUARTERMASTER) {
+            helper.fail("'give' should map to QUARTERMASTER mode");
+            return;
+        }
+        if (AiCompanionMode.parse("definitely_not_a_mode") != null) {
+            helper.fail("Unknown modes should not parse");
+            return;
+        }
+        if (!AiCompanionMode.ids().contains("quartermaster") || !AiCompanionMode.ids().contains("miner")) {
+            helper.fail("Mode id list is incomplete");
+            return;
+        }
+        if (AiCompanionTask.resolveItem("minecraft:oak_wood") == null) {
+            helper.fail("Full Minecraft item ids must resolve");
+            return;
+        }
+        if (!AiCompanionTask.sourceBlocksForItem("minecraft:oak_wood").contains("minecraft:oak_wood")) {
+            helper.fail("oak_wood should be gathered from its own block");
+            return;
+        }
+        if (!AiCompanionTask.sourceBlocksForItem("diamond").contains("diamond_ore")) {
+            helper.fail("diamond should map to diamond_ore");
+            return;
+        }
+        AiCompanionTask giveWood = AiCompanionTask.give("minecraft:oak_wood", 2);
+        if (giveWood.isFinished()) {
+            helper.fail("Give task with a valid item id should be runnable");
+            return;
+        }
+        AiCompanionTask giveUnknown = AiCompanionTask.give("minecraft:not_a_real_item", 1);
+        if (!giveUnknown.isFinished()) {
+            helper.fail("Give task with an unknown item should fail immediately");
+            return;
+        }
+        AiCompanionTask autoMine = AiCompanionTask.autoMine(3);
+        if (autoMine.isFinished()) {
+            helper.fail("Auto-mine task should be runnable");
+            return;
+        }
+        helper.succeed();
+    }
 }

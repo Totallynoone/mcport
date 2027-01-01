@@ -28,13 +28,16 @@ Start typing `/ai ` in chat to see every command in the suggestion list; press T
 | `/ai stay` | Stop all tasks and stay where it is. |
 | `/ai stop` | Cancel the current task and clear the queue. |
 | `/ai collect [radius]` | Pick up dropped items nearby (default radius = `action_radius`). |
+| `/ai collect <item> [count]` | Find/gather a resource (full or short id, e.g. `minecraft:oak_wood`) and bring it to you. |
+| `/ai mode [mode\|give <item>]` | Show or set the companion's occupation (`occupation` alias). |
 | `/ai chop [count]` | Chop nearby logs and pick up the drops. |
 | `/ai mine <block> [count]` | Mine nearby blocks (ids are tab-completed, e.g. `stone`, `oak_log`). |
 | `/ai attack <mob> [count]` | Fight nearby mobs (players are never valid targets). |
-| `/ai give <item> [count]` | Walk to you and hand over items from its inventory. |
+| `/ai give <item> [count]` | Get the resource (from inventory, nearby drops, or by mining/chopping its source block) and hand it to you. Accepts ids like `minecraft:oak_wood`, `minecraft:diamond`, `oak_log`. |
 | `/ai sethome` | Set the companion's home at its current position. |
 | `/ai home` | Walk back home (`gohome` alias). |
 | `/ai remember <text>` | Store a note; the companion recalls it in conversation. |
+| `/ai memory` | Show stored notes and the last request. |
 | `/ai reset` | Clear the companion's remembered context. |
 | `/ai despawn` | Remove the companion and drop its inventory. |
 | `/ai config` | Show settings (`enabled`, `companion_name`, `action_radius`). |
@@ -51,17 +54,35 @@ Right-clicking the companion with an empty hand also prints its health, mode, ta
 - `/ai ask chop 6 logs`
 - `/ai ask mine iron_ore 3`
 - `/ai ask kill 2 zombies`
-- `/ai ask give me 4 oak_log`
+- `/ai ask give me 4 minecraft:oak_wood`
+- `/ai ask collect 2 diamonds`
+- `/ai ask set mode miner` / `/ai ask be a guard`
 - `/ai ask set home` / `/ai ask go home`
 - `/ai ask remember that the diamonds are in the cave`
 - `/ai ask what did I say`, `hello`, `thanks`, `tell me a joke`
+
+## Modes / occupations
+
+Set with `/ai mode <mode>` (or say `/ai ask set mode miner`). Modes run automatically whenever no manual task is active, and you can still give direct orders at any time.
+
+| Mode | What it does |
+| --- | --- |
+| `wanderer` | Default. Follows you at a distance, wanders around nearby and looks around naturally. |
+| `miner` | Auto-mines nearby stone, dirt, sand, gravel, netherrack and ores (never digs the block under itself). |
+| `lumberjack` | Chops nearby trees and collects the logs. |
+| `guard` (alias `attack`) | Attacks nearby hostile mobs automatically. |
+| `farmer` | Picks up dropped items around the area. |
+| `scout` | Roves a wider radius and gathers dropped items. |
+| `quartermaster` (aliases `give`, `courier`) | Finds the chosen resource and hands it to you. Pick the resource with `/ai mode give <item>`, e.g. `/ai mode give minecraft:oak_wood`. |
+
+When idle the companion no longer stares at you: it takes short strolls, glances around at random, and only faces you while actually walking over to talk or hand something over.
 
 ## Behavior notes
 
 - **No teleporting:** the companion always walks with pathfinding, even when far away. While it exists, a non-persistent chunk ticket keeps a 5×5 chunk area around it loaded so it does not get unloaded when you walk off; the ticket is released on despawn/death.
 - **Inventory:** 27 slots. Drops within 3.5 blocks are picked up automatically; `/ai status` or right-click lists contents.
 - **Survival:** eats food from its inventory when hurt, equips the best tool for the block being mined and the best weapon from its inventory when fighting.
-- **Persistence:** owner, inventory, home position, remembered request/last reply, owner name and settings survive world reloads via entity NBT.
+- **Persistence:** owner, inventory, home position, mode and mode resource, notes, remembered request/last reply, owner name and settings survive world reloads via entity NBT.
 - **Offline:** removing the old API settings from an existing `config/aicompanion.properties` is automatic; legacy keys (`api_url`, `api_keys`, `model`, `trigger`, ...) are ignored.
 
 ## Configuration (`config/aicompanion.properties`)
