@@ -86,6 +86,9 @@ public class AiCompanionEntity extends PathfinderMob {
     private int wanderCooldown = 60;
     private int wanderTicks = 0;
     private int lookCooldown = 40;
+    // Idle chatter / observations
+    private int chatterTimer = 240;
+    private String lastChatter = "";
 
     public AiCompanionEntity(EntityType<? extends PathfinderMob> entityType, Level level) {
         super(entityType, level);
@@ -556,6 +559,7 @@ public class AiCompanionEntity extends PathfinderMob {
             Containers.dropContents(serverLevel, this.blockPosition(), this.inventory);
             this.inventory.clearContent();
         }
+        AiCompanionRegistry.queueRespawn(this);
         super.die(source);
     }
 
@@ -602,6 +606,7 @@ public class AiCompanionEntity extends PathfinderMob {
         if (this.scanCooldown > 0) this.scanCooldown--;
         if (this.wanderCooldown > 0) this.wanderCooldown--;
         if (this.lookCooldown > 0) this.lookCooldown--;
+        if (this.chatterTimer > 0) this.chatterTimer--;
         // Passive pickup: absorb nearby dropped items so inventory actually collects loot
         if (this.tickCount % 10 == 0) {
             ItemEntity nearby = this.findNearestItem(3.5D);
@@ -651,6 +656,126 @@ public class AiCompanionEntity extends PathfinderMob {
                 this.tickIdle(serverLevel);
             }
         }
+        if (this.activeTask == null && !defending && this.chatterTimer <= 0) {
+            this.chatterTimer = 600 + this.random.nextInt(1200);
+            if (AiCompanionConfig.enabled && AiCompanionConfig.chatter) {
+                this.tickChatter(serverLevel);
+            }
+        }
+    }
+
+    private static final String[] CHATTER_QUIPS = {
+            "Nice day for an adventure.",
+            "I wonder what's over that hill.",
+            "These mobs never learn.",
+            "I could really go for some bread right now.",
+            "Don't mind me, just keeping watch.",
+            "If you need anything, just ask.",
+            "We should explore further out sometime.",
+            "That cloud looks like a creeper.",
+            "My feet hurt from all this walking.",
+            "I saw a cave back there. Might be worth a look.",
+            "You know, I think I'm getting better at this survival thing.",
+            "I'm not staring at you, I'm just... standing here.",
+            "A good day to chop some wood, if you ask me.",
+            "I keep hearing skeletons in the distance.",
+            "Do you ever wonder who built all these ruins?",
+            "I'll keep an eye out for trouble.",
+            "Maybe we should build a proper base someday.",
+            "I think that's the longest we've gone without something trying to eat us.",
+            "Hm. I forgot what I was going to say.",
+            "You can always ask me to fetch something, you know."
+    };
+
+    private static String prettifyId(String path) {
+        return path == null ? "something" : path.replace('_', ' ');
+    }
+
+    /** Idle chatter: random small talk plus observations about the surroundings. */
+    private void tickChatter(ServerLevel level) {
+        ServerPlayer owner = this.ownerPlayer();
+        if (owner == null || owner.level() != level) {
+            return;
+        }
+        if (this.distanceToSqr(owner) > 48.0D * 48.0D) {
+            return;
+        }
+        List<String> lines = new ArrayList<>();
+        String ownerName = owner.getName().getString();
+
+        LivingEntity hostile = this.findNearestHostile(12.0D);
+        if (hostile != null) {
+            Identifier key = BuiltInRegistries.ENTITY_TYPE.getKey(hostile.getType());
+            String mob = key == null ? "mob" : prettifyId(key.getPath());
+            lines.add(this.getMode() == AiCompanionMode.GUARD
+                    ? "There's a " + mob + " over there. I'm on it."
+                    : "I spot a " + mob + " nearby - stay sharp, " + ownerName + ".");
+        }
+        ItemEntity drop = this.findNearestItem(8.0D);
+        if (drop != null) {
+            lines.add("Hey, there's some " + drop.getItem().getHoverName().getString() + " on the ground.");
+        }
+        String ore = this.findNearbyOre(level, 5);
+        if (ore != null) {
+            lines.add("I think there's " + ore + " nearby.");
+        }
+        long dayTime = level.getOverworldClockTime() % 24000L;
+        if (dayTime >= 13000L && dayTime < 23000L) {
+            lines.add(this.random.nextBoolean() ? "It's getting dark. Keep your torch close." : "Nighttime already? Keep an eye out for monsters.");
+        } else if (dayTime < 4000L) {
+            lines.add("Morning! Fresh start.");
+        }
+        if (level.isThundering()) {
+            lines.add("Thunder... we should find shelter.");
+        } else if (level.isRaining()) {
+            lines.add("It's raining. At least the crops are happy.");
+        }
+        if (owner.getHealth() < owner.getMaxHealth() * 0.5F) {
+            lines.add("You're hurt, " + ownerName + ". Be careful!");
+        }
+        switch (this.getMode()) {
+            case MINER -> lines.add(this.random.nextBoolean() ? "These rocks won't mine themselves." : "I've got my eye on some ore.");
+            case LUMBERJACK -> lines.add("Plenty of trees around here.");
+            case GUARD -> lines.add("All quiet... for now.");
+            case QUARTERMASTER -> lines.add("Still keeping an eye out for " + this.getModeItem().replace("minecraft:", "").replace('_', ' ') + ".");
+            case SCOUT -> lines.add("I'll scout around a bit.");
+            case FARMER -> lines.add("I'll tidy up anything lying around.");
+            default -> {
+            }
+        }
+        List<String> notes = this.getNotes();
+        if (!notes.isEmpty() && this.random.nextFloat() < 0.35F) {
+            lines.add("I still remember: " + notes.get(this.random.nextInt(notes.size())));
+        }
+        for (String quip : CHATTER_QUIPS) {
+            lines.add(quip);
+        }
+        if (lines.isEmpty()) {
+            return;
+        }
+        String choice = lines.get(this.random.nextInt(lines.size()));
+        if (choice.equals(this.lastChatter) && lines.size() > 1) {
+            choice = lines.get((lines.indexOf(choice) + 1) % lines.size());
+        }
+        this.lastChatter = choice;
+        this.notifyOwner(choice);
+    }
+
+    /** Scans a small cube for ore blocks; returns a readable ore name or null. */
+    private String findNearbyOre(ServerLevel level, int radius) {
+        BlockPos center = this.blockPosition();
+        for (BlockPos pos : BlockPos.betweenClosed(
+                center.offset(-radius, -radius, -radius),
+                center.offset(radius, radius, radius))) {
+            BlockState state = level.getBlockState(pos);
+            if (state.is(net.minecraft.tags.BlockTags.ORES)) {
+                Identifier key = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+                if (key != null) {
+                    return prettifyId(key.getPath());
+                }
+            }
+        }
+        return null;
     }
 
     /** Runs the current occupation automatically while no manual/queued task exists. */

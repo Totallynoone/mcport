@@ -40,6 +40,18 @@ public class AicompanionGameTests {
             helper.fail("Out-of-range action_radius should be rejected");
             return;
         }
+        if (AiCompanionConfig.set("chatter", "maybe")) {
+            helper.fail("Invalid boolean for chatter should be rejected");
+            return;
+        }
+        if (AiCompanionConfig.set("auto_respawn", "maybe")) {
+            helper.fail("Invalid boolean for auto_respawn should be rejected");
+            return;
+        }
+        if (!AiCompanionConfig.describe().contains("auto_respawn=") || !AiCompanionConfig.describe().contains("chatter=")) {
+            helper.fail("Config summary should include auto_respawn and chatter");
+            return;
+        }
         helper.succeed();
     }
 

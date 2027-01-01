@@ -33,7 +33,7 @@ import net.minecraft.world.item.ItemStack;
  * singleplayer world owner).
  */
 public final class AiCompanionCommand {
-    private static final List<String> CONFIG_KEYS = List.of("enabled", "companion_name", "action_radius");
+    private static final List<String> CONFIG_KEYS = List.of("enabled", "companion_name", "action_radius", "auto_respawn", "chatter");
 
     private AiCompanionCommand() {
     }
@@ -173,7 +173,7 @@ public final class AiCompanionCommand {
 
     private static CompletableFuture<Suggestions> suggestConfigValue(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) {
         String key = StringArgumentType.getString(context, "key").toLowerCase(Locale.ROOT);
-        if (key.equals("enabled")) {
+        if (key.equals("enabled") || key.equals("auto_respawn") || key.equals("chatter")) {
             return SharedSuggestionProvider.suggest(List.of("true", "false"), builder);
         }
         return builder.buildFuture();
@@ -740,7 +740,7 @@ public final class AiCompanionCommand {
         String value = StringArgumentType.getString(context, "value");
         boolean ok = AiCompanionConfig.set(key, value);
         if (!ok) {
-            source.sendFailure(Component.literal("Could not set '" + key + "': unknown key or invalid value. Valid keys: enabled, companion_name, action_radius. Use /ai config to see current settings."));
+            source.sendFailure(Component.literal("Could not set '" + key + "': unknown key or invalid value. Valid keys: enabled, companion_name, action_radius, auto_respawn, chatter. Use /ai config to see current settings."));
             return 0;
         }
         if (key.equals("companion_name")) {

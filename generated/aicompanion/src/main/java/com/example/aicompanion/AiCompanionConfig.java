@@ -32,6 +32,10 @@ public final class AiCompanionConfig {
     public static String companion_name = "Companion";
     /** Search radius in blocks for logs, blocks, mobs and dropped items (4..32). */
     public static int action_radius = 16;
+    /** Automatically respawn the companion near its owner a few seconds after it dies. */
+    public static boolean auto_respawn = true;
+    /** Let the companion occasionally say something on its own. */
+    public static boolean chatter = true;
 
     private static final List<String> LAST_ERRORS = new ArrayList<>();
 
@@ -50,6 +54,8 @@ public final class AiCompanionConfig {
         enabled = true;
         companion_name = "Companion";
         action_radius = 16;
+        auto_respawn = true;
+        chatter = true;
     }
 
     public static void load() {
@@ -115,6 +121,24 @@ public final class AiCompanionConfig {
                     }
                     break;
                 }
+                case "auto_respawn": {
+                    Boolean parsed = parseBool(rawValue);
+                    if (parsed == null) {
+                        LAST_ERRORS.add("Line " + lineNo + ": invalid boolean for 'auto_respawn'");
+                    } else {
+                        auto_respawn = parsed;
+                    }
+                    break;
+                }
+                case "chatter": {
+                    Boolean parsed = parseBool(rawValue);
+                    if (parsed == null) {
+                        LAST_ERRORS.add("Line " + lineNo + ": invalid boolean for 'chatter'");
+                    } else {
+                        chatter = parsed;
+                    }
+                    break;
+                }
                 default:
                     LAST_ERRORS.add("Line " + lineNo + ": unknown setting '" + key + "'");
                     break;
@@ -137,7 +161,11 @@ public final class AiCompanionConfig {
         sb.append("# Display name used in chat and as the entity name\n");
         sb.append("companion_name=").append(escape(companion_name)).append("\n\n");
         sb.append("# Search radius in blocks for logs, blocks, mobs and dropped items (4..32)\n");
-        sb.append("action_radius=").append(action_radius).append("\n");
+        sb.append("action_radius=").append(action_radius).append("\n\n");
+        sb.append("# Respawn near the owner automatically after dying (true/false)\n");
+        sb.append("auto_respawn=").append(auto_respawn).append("\n\n");
+        sb.append("# Occasional idle chatter and observations (true/false)\n");
+        sb.append("chatter=").append(chatter).append("\n");
         try {
             Path path = configPath();
             Path parent = path.getParent();
@@ -183,6 +211,22 @@ public final class AiCompanionConfig {
                 action_radius = parsed;
                 return save();
             }
+            case "auto_respawn": {
+                Boolean parsed = parseBool(raw);
+                if (parsed == null) {
+                    return false;
+                }
+                auto_respawn = parsed;
+                return save();
+            }
+            case "chatter": {
+                Boolean parsed = parseBool(raw);
+                if (parsed == null) {
+                    return false;
+                }
+                chatter = parsed;
+                return save();
+            }
             default:
                 // No API settings exist anymore; unknown keys are rejected.
                 return false;
@@ -194,6 +238,8 @@ public final class AiCompanionConfig {
         return "enabled=" + enabled + "\n"
                 + "companion_name=" + companion_name + "\n"
                 + "action_radius=" + action_radius + "\n"
+                + "auto_respawn=" + auto_respawn + "\n"
+                + "chatter=" + chatter + "\n"
                 + "mode=script-only (no API key, no API URL)";
     }
 

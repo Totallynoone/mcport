@@ -82,17 +82,23 @@ When idle the companion no longer stares at you: it takes short strolls, glances
 - **No teleporting:** the companion always walks with pathfinding, even when far away. While it exists, a non-persistent chunk ticket keeps a 5×5 chunk area around it loaded so it does not get unloaded when you walk off; the ticket is released on despawn/death.
 - **Inventory:** 27 slots. Drops within 3.5 blocks are picked up automatically; `/ai status` or right-click lists contents.
 - **Survival:** eats food from its inventory when hurt, equips the best tool for the block being mined and the best weapon from its inventory when fighting.
+- **Auto-respawn:** when the companion dies it drops its inventory and respawns next to you about 3 seconds later, keeping its mode, resource target, home and notes. If you are offline, it waits and respawns when you log back in. Controlled by `auto_respawn`.
+- **Chatter:** while idle it occasionally talks on its own (every 30-90 seconds) — random quips plus observations such as nearby mobs, dropped loot, ore, time of day, weather, your health, its mode or a stored note. Controlled by `chatter`.
+- **No cheats required:** every `/ai` command is registered without an operator permission requirement; `/ai config` is also allowed for the singleplayer world owner even with cheats off.
 - **Persistence:** owner, inventory, home position, mode and mode resource, notes, remembered request/last reply, owner name and settings survive world reloads via entity NBT.
 - **Offline:** removing the old API settings from an existing `config/aicompanion.properties` is automatic; legacy keys (`api_url`, `api_keys`, `model`, `trigger`, ...) are ignored.
 
 ## Configuration (`config/aicompanion.properties`)
 
-- `enabled` (true/false)
+- `enabled` (true/false) — enables script replies and chatter
 - `companion_name` (1-32 characters)
 - `action_radius` (4-32 blocks)
+- `auto_respawn` (true/false, default true) — respawn near the owner after dying
+- `chatter` (true/false, default true) — occasional idle lines and observations
 
 ## Limitations
 
 - The companion uses normal pathfinding and can get stuck on complex terrain; a task times out after a while.
-- A task cannot resume across a server restart.
+- A task cannot resume across a server restart (pending auto-respawns are saved in world data and do resume).
 - It cannot use water, boats, portals, crafting tables or chests.
+- It does not craft items; resources like planks or ingots can only be handed over if they are already in its inventory or lying on the ground nearby.
