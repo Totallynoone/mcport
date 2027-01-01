@@ -4,13 +4,13 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Containers;
@@ -24,6 +24,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.block.state.BlockState;
@@ -39,7 +40,12 @@ import net.minecraft.world.level.storage.ValueOutput;
 public class AiCompanionEntity extends PathfinderMob {
     public static final int INVENTORY_SIZE = 27;
     private static final double OWNER_FOLLOW_START_SQR = 4.0D * 4.0D;
-    private static final double OWNER_TELEPORT_SQR = 40.0D * 40.0D;
+    /** Non-persistent chunk ticket that keeps the companion's area loaded without teleporting it. */
+    public static final TicketType COMPANION_CHUNK_TICKET =
+            new TicketType(TicketType.NO_TIMEOUT, TicketType.FLAG_LOADING | TicketType.FLAG_SIMULATION);
+    private static final int COMPANION_CHUNK_RADIUS = 2;
+    private ServerLevel ticketLevel;
+    private ChunkPos ticketChunk;
 
     private final SimpleContainer inventory = new SimpleContainer(INVENTORY_SIZE);
     private final Deque<AiCompanionTask> taskQueue = new ArrayDeque<>();
@@ -141,6 +147,13 @@ public class AiCompanionEntity extends PathfinderMob {
     }
 
     public String getLastRequest() { return this.lastRequest; }
+    public void resetMemory() {
+        this.lastRequest = "";
+        this.lastReply = "";
+        this.rememberedTarget = "";
+        this.hasMemory = false;
+        this.memoryTimeout = 0;
+    }
     public String getLastReply() { return this.lastReply; }
     public String getOwnerName() { return this.ownerName == null ? "" : this.ownerName; }
     public void setOwnerName(String name) { if (name != null && !name.isBlank()) this.ownerName = name.trim(); }
@@ -382,36 +395,47 @@ public class AiCompanionEntity extends PathfinderMob {
         return (ServerLevel) this.level();
     }
 
-    /** Teleports next to the player when the companion is very far away, like a pet. */
-    public boolean teleportNear(ServerPlayer player) {
-        if (!(this.level() instanceof ServerLevel serverLevel) || player.level() != serverLevel) {
-            return false;
+    /**
+     * Walks toward a player using normal pathfinding. When the target is far
+     * away the companion aims for an intermediate point in the right direction
+     * (with chunks kept loaded by its chunk ticket) instead of teleporting.
+     */
+    public void walkToward(ServerPlayer target, double speed) {
+        double dx = target.getX() - this.getX();
+        double dz = target.getZ() - this.getZ();
+        double dist = Math.sqrt(dx * dx + dz * dz);
+        if (dist > 24.0D) {
+            double step = Math.min(12.0D, dist - 8.0D);
+            this.getNavigation().moveTo(this.getX() + dx / dist * step, target.getY(), this.getZ() + dz / dist * step, speed);
+        } else {
+            this.getNavigation().moveTo(target, speed);
         }
-        BlockPos base = player.blockPosition();
-        int[][] offsets = {
-                {1, 0}, {-1, 0}, {0, 1}, {0, -1},
-                {1, 1}, {-1, 1}, {1, -1}, {-1, -1},
-                {2, 0}, {-2, 0}, {0, 2}, {0, -2}
-        };
-        for (int[] offset : offsets) {
-            BlockPos pos = base.offset(offset[0], 0, offset[1]);
-            if (isFreeSpot(serverLevel, pos)
-                    && this.teleportTo(serverLevel, pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, Set.of(), player.getYRot(), 0.0F, true)) {
-                this.getNavigation().stop();
-                return true;
-            }
-        }
-        boolean ok = this.teleportTo(serverLevel, player.getX(), player.getY(), player.getZ(), Set.of(), player.getYRot(), 0.0F, true);
-        if (ok) {
-            this.getNavigation().stop();
-        }
-        return ok;
     }
 
-    private static boolean isFreeSpot(ServerLevel level, BlockPos pos) {
-        return level.getBlockState(pos).isAir()
-                && level.getBlockState(pos.above()).isAir()
-                && level.getBlockState(pos.below()).isSolidRender();
+    /** Keeps a non-persistent chunk ticket centred on the companion so it stays loaded while walking/staying. */
+    private void updateChunkTicket(ServerLevel level) {
+        ChunkPos current = this.chunkPosition();
+        if (this.ticketLevel == level && current.equals(this.ticketChunk)) {
+            return;
+        }
+        releaseChunkTicket();
+        level.getChunkSource().addTicketWithRadius(COMPANION_CHUNK_TICKET, current, COMPANION_CHUNK_RADIUS);
+        this.ticketLevel = level;
+        this.ticketChunk = current;
+    }
+
+    private void releaseChunkTicket() {
+        if (this.ticketLevel != null && this.ticketChunk != null) {
+            this.ticketLevel.getChunkSource().removeTicketWithRadius(COMPANION_CHUNK_TICKET, this.ticketChunk, COMPANION_CHUNK_RADIUS);
+        }
+        this.ticketLevel = null;
+        this.ticketChunk = null;
+    }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        releaseChunkTicket();
+        super.remove(reason);
     }
 
     @Override
@@ -463,6 +487,7 @@ public class AiCompanionEntity extends PathfinderMob {
         if (!(this.level() instanceof ServerLevel serverLevel)) {
             return;
         }
+        this.updateChunkTicket(serverLevel);
         // Passive pickup: absorb nearby dropped items so inventory actually collects loot
         if (this.tickCount % 10 == 0) {
             ItemEntity nearby = this.findNearestItem(3.5D);
@@ -515,10 +540,6 @@ public class AiCompanionEntity extends PathfinderMob {
             return;
         }
         double distSqr = this.distanceToSqr(owner);
-        if (distSqr > OWNER_TELEPORT_SQR) {
-            this.teleportNear(owner);
-            return;
-        }
         if (distSqr <= OWNER_FOLLOW_START_SQR) {
             if (this.getNavigation().isInProgress()) {
                 this.getNavigation().stop();
@@ -529,7 +550,7 @@ public class AiCompanionEntity extends PathfinderMob {
         }
         if (this.followRepath <= 0) {
             this.followRepath = 20 + this.random.nextInt(10);
-            this.getNavigation().moveTo(owner, 1.05D + this.random.nextDouble() * 0.1D);
+            this.walkToward(owner, 1.05D + this.random.nextDouble() * 0.1D);
             // Occasionally look at the owner while following, like a player keeping an eye
             if (this.random.nextFloat() < 0.3F) {
                 this.getLookControl().setLookAt(owner, 20.0F, 20.0F);
@@ -588,45 +609,16 @@ public class AiCompanionEntity extends PathfinderMob {
                 this.ownerUuid = null;
             }
         }
-        // Load persistent memory independently of owner UUID validity
-        // Read HasMemory first to determine if memory was previously active
-        Optional<String> hasMemoryOpt = input.getString("HasMemory");
-        if (hasMemoryOpt.isPresent()) {
-            this.hasMemory = Boolean.parseBoolean(hasMemoryOpt.get());
-            // If HasMemory was saved as true, then load RememberedTarget and MemoryTimeout
-            if (this.hasMemory) {
-                Optional<String> rememberedTargetOpt = input.getString("RememberedTarget");
-                if (rememberedTargetOpt.isPresent()) {
-                    this.rememberedTarget = rememberedTargetOpt.get();
-                    // Only keep memory active if RememberedTarget has non-empty content
-                    if (this.rememberedTarget.isEmpty()) {
-                        this.hasMemory = false;
-                    }
-                } else {
-                    this.rememberedTarget = "";
-                    this.hasMemory = false;
-                }
-                this.memoryTimeout = input.getIntOr("MemoryTimeout", 0);
-            } else {
-                // HasMemory was explicitly false - clear memory state
-                this.rememberedTarget = "";
-                this.memoryTimeout = 0;
-            }
+        // Load persistent memory independently of owner UUID validity.
+        // HasMemory is stored as a boolean; getBooleanOr reads the real NBT type.
+        this.hasMemory = input.getBooleanOr("HasMemory", false);
+        this.rememberedTarget = input.getStringOr("RememberedTarget", "");
+        if (!this.rememberedTarget.isEmpty()) {
+            this.hasMemory = true;
         } else {
-            // No HasMemory field (old save format) - treat as inactive memory
-            // But still try to load RememberedTarget for backward compatibility
-            // Only activate memory if RememberedTarget has non-empty content
-            Optional<String> rememberedTargetOpt = input.getString("RememberedTarget");
-            if (rememberedTargetOpt.isPresent() && !rememberedTargetOpt.get().isEmpty()) {
-                // Old save had RememberedTarget with content - treat as active memory
-                this.hasMemory = true;
-                this.rememberedTarget = rememberedTargetOpt.get();
-            } else {
-                this.hasMemory = false;
-                this.rememberedTarget = "";
-            }
-            this.memoryTimeout = 0;
+            this.hasMemory = false;
         }
+        this.memoryTimeout = input.getIntOr("MemoryTimeout", 0);
         // Load extra memory/dialogue
         Optional<String> lastRequestOpt = input.getString("LastRequest");
         if (lastRequestOpt.isPresent()) this.lastRequest = lastRequestOpt.get();

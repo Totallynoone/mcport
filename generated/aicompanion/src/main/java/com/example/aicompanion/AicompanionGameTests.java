@@ -2,81 +2,66 @@ package com.example.aicompanion;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockState;
 
-/** Auto-generated game tests for AI Companion */
+/** Game tests for the script-based AI Companion. */
 public class AicompanionGameTests {
-
-    // AI companion: API endpoint and config tests
     @GameTest
-    public void testAiCompanionApiEndpoint(GameTestHelper helper) {
-        // Test Gemini endpoint: no /chat/completions appended
-        String geminiUrl = "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent";
-        String result = AiCompanionApiClient.endpoint(geminiUrl);
-        if (!result.equals(geminiUrl)) {
-            helper.fail("Gemini endpoint not routed correctly: " + result);
-            return;
-        }
-        // Test OpenAI endpoint: /chat/completions appended
-        String openaiUrl = "https://api.openai.com/v1";
-        String expected = openaiUrl + "/chat/completions";
-        result = AiCompanionApiClient.endpoint(openaiUrl);
-        if (!result.equals(expected)) {
-            helper.fail("OpenAI endpoint not routed correctly: " + result + ", expected " + expected);
-            return;
-        }
-        helper.succeed();
-    }
-    @GameTest
-    public void testAiCompanionIsLocalEndpoint(GameTestHelper helper) {
-        if (!AiCompanionApiClient.isLocalEndpoint("http://127.0.0.1:11434/v1")) {
-            helper.fail("Loopback endpoint should be detected as local");
-            return;
-        }
-        if (!AiCompanionApiClient.isLocalEndpoint("http://localhost:1234/v1")) {
-            helper.fail("Loopback endpoint should be detected as local");
-            return;
-        }
-        if (AiCompanionApiClient.isLocalEndpoint("https://api.openai.com/v1")) {
-            helper.fail("Public endpoint must not be treated as local");
-            return;
-        }
-        helper.succeed();
-    }
-    @GameTest
-    public void testAiCompanionConfig(GameTestHelper helper) {
-        if (AiCompanionConfig.companion_name.isEmpty()) {
+    public void testCompanionConfig(GameTestHelper helper) {
+        if (AiCompanionConfig.companion_name == null || AiCompanionConfig.companion_name.isEmpty()) {
             helper.fail("Companion name should not be empty");
             return;
         }
-        if (AiCompanionConfig.api_url.isEmpty()) {
-            helper.fail("API URL should not be empty");
+        if (AiCompanionConfig.action_radius < 4 || AiCompanionConfig.action_radius > 32) {
+            helper.fail("Action radius out of range: " + AiCompanionConfig.action_radius);
             return;
         }
-        if (AiCompanionConfig.rpm_limit != 15) {
-            helper.fail("RPM limit mismatch: expected 15, got " + AiCompanionConfig.rpm_limit);
+        if (!AiCompanionConfig.describe().contains("script-only")) {
+            helper.fail("Config should describe script-only mode");
             return;
         }
-        if (AiCompanionConfig.tpm_limit != 250000) {
-            helper.fail("TPM limit mismatch");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void testNoApiConfiguration(GameTestHelper helper) {
+        if (AiCompanionConfig.set("api_url", "https://example.invalid/v1")) {
+            helper.fail("api_url must not be configurable anymore");
             return;
         }
-        if (AiCompanionConfig.rpd_limit != 500) {
-            helper.fail("RPD limit mismatch");
+        if (AiCompanionConfig.set("api_keys", "sk-test")) {
+            helper.fail("api_keys must not be configurable anymore");
             return;
         }
-        if (AiCompanionConfig.qps_limit != 1000) {
-            helper.fail("QPS limit mismatch");
+        if (AiCompanionConfig.set("model", "gpt-4o-mini")) {
+            helper.fail("model must not be configurable anymore");
+            return;
+        }
+        if (AiCompanionConfig.set("action_radius", "999")) {
+            helper.fail("Out-of-range action_radius should be rejected");
+            return;
+        }
+        helper.succeed();
+    }
+
+    @GameTest
+    public void testScriptTasks(GameTestHelper helper) {
+        if (AiCompanionTask.resolveBlock("stone") == null || AiCompanionTask.resolveItem("oak_log") == null) {
+            helper.fail("Vanilla block/item lookup failed");
+            return;
+        }
+        AiCompanionTask attackPlayer = AiCompanionTask.attack("player", 1);
+        if (!attackPlayer.isFinished()) {
+            helper.fail("Companion must refuse to attack players");
+            return;
+        }
+        AiCompanionTask attackZombie = AiCompanionTask.attack("zombie", 1);
+        if (attackZombie.isFinished()) {
+            helper.fail("Attacking a zombie should create a runnable task");
+            return;
+        }
+        AiCompanionTask mineStone = AiCompanionTask.mineBlock("stone", 2);
+        if (mineStone.isFinished()) {
+            helper.fail("Mining stone should create a runnable task");
             return;
         }
         helper.succeed();

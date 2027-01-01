@@ -13,7 +13,6 @@ public class AicompanionInitializer implements ModInitializer {
         AiCompanionConfig.load();
         AiCompanionRegistry.register();
         AiCompanionCommand.register();
-        AiCompanionEvents.register();
-        LOGGER.info("Initialized {}", MOD_ID);
+        LOGGER.info("Initialized {} (script-based, no API)", MOD_ID);
     }
 }

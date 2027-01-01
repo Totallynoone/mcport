@@ -35,13 +35,12 @@ import net.minecraft.world.phys.Vec3;
  * wait for the break time and pick up the drops.
  */
 final class AiCompanionTask {
-    enum Type { CHOP_TREE, MINE_BLOCK, ATTACK, COLLECT, COME, GIVE }
+    enum Type { CHOP_TREE, MINE_BLOCK, ATTACK, COLLECT, COME, GIVE, GO_HOME }
     enum Status { RUNNING, DONE, FAILED }
 
     private static final double BLOCK_REACH_SQR = 4.3D * 4.3D;
     private static final double ITEM_REACH_SQR = 1.6D * 1.6D;
     private static final double OWNER_NEAR_SQR = 3.5D * 3.5D;
-    private static final double TELEPORT_DISTANCE_SQR = 40.0D * 40.0D;
     private static final int MAX_TASK_AGE = 12000;
 
     private final Type type;
@@ -56,6 +55,7 @@ final class AiCompanionTask {
     private final Item targetItem;
 
     private BlockPos targetPos;
+    private BlockPos homePos;
     private LivingEntity attackTarget;
     private ItemEntity itemTarget;
 
@@ -159,6 +159,12 @@ final class AiCompanionTask {
         return new AiCompanionTask(Type.GIVE, itemId == null ? "" : itemId.trim().toLowerCase(Locale.ROOT), count, null, null, resolveItem(itemId));
     }
 
+    static AiCompanionTask goHome(BlockPos home) {
+        AiCompanionTask task = new AiCompanionTask(Type.GO_HOME, "home", 1, null, null, null);
+        task.homePos = home == null ? null : home.immutable();
+        return task;
+    }
+
     Type type() {
         return type;
     }
@@ -201,6 +207,7 @@ final class AiCompanionTask {
             case COLLECT -> "Picked up dropped items.";
             case COME -> "I'm here.";
             case GIVE -> "Gave you " + progress + " " + targetItemName() + ".";
+            case GO_HOME -> "I'm home.";
         };
     }
 
@@ -212,6 +219,7 @@ final class AiCompanionTask {
             case COLLECT -> "collecting dropped items";
             case COME -> "coming to you";
             case GIVE -> "giving you " + targetItemName() + " (" + progress + "/" + requested + ")";
+            case GO_HOME -> "walking home";
         };
     }
 
@@ -243,6 +251,7 @@ final class AiCompanionTask {
             case COLLECT -> tickCollect(entity);
             case COME -> tickCome(entity);
             case GIVE -> tickGive(entity);
+            case GO_HOME -> tickGoHome(entity);
         }
         return status;
     }
@@ -632,27 +641,53 @@ final class AiCompanionTask {
             done();
             return;
         }
-        if (distSqr > TELEPORT_DISTANCE_SQR) {
-            entity.teleportNear(owner);
-            if (entity.distanceToSqr(owner) <= 6.0D * 6.0D) {
-                done();
-                return;
-            }
-        }
         if (repathTimer <= 0) {
             repathTimer = 15;
-            entity.getNavigation().moveTo(owner, 1.15D);
+            entity.walkToward(owner, 1.15D);
             entity.getLookControl().setLookAt(owner, 20.0F, 20.0F);
         } else {
             repathTimer--;
         }
         phaseTimer++;
-        if (phaseTimer > 400) {
+        if (phaseTimer > 2400) {
             if (entity.distanceToSqr(owner) <= 6.0D * 6.0D) {
                 done();
             } else {
                 fail("I couldn't reach you.");
             }
+        }
+    }
+
+    // ----------------------------------------------------------------- go home
+
+    private void tickGoHome(AiCompanionEntity entity) {
+        if (homePos == null) {
+            fail("I don't have a home set.");
+            return;
+        }
+        double dx = homePos.getX() + 0.5D - entity.getX();
+        double dz = homePos.getZ() + 0.5D - entity.getZ();
+        double dy = homePos.getY() - entity.getY();
+        if (dx * dx + dz * dz <= 9.0D && Math.abs(dy) <= 3.0D) {
+            entity.getNavigation().stop();
+            done();
+            return;
+        }
+        if (repathTimer <= 0) {
+            repathTimer = 20;
+            double dist = Math.sqrt(dx * dx + dz * dz);
+            if (dist > 24.0D) {
+                double step = Math.min(12.0D, dist - 8.0D);
+                entity.getNavigation().moveTo(entity.getX() + dx / dist * step, homePos.getY(), entity.getZ() + dz / dist * step, 1.1D);
+            } else {
+                entity.getNavigation().moveTo(homePos.getX() + 0.5D, homePos.getY(), homePos.getZ() + 0.5D, 1.1D);
+            }
+        } else {
+            repathTimer--;
+        }
+        phaseTimer++;
+        if (phaseTimer > 6000) {
+            fail("I couldn't find a path home.");
         }
     }
 
@@ -670,17 +705,14 @@ final class AiCompanionTask {
         }
         double distSqr = entity.distanceToSqr(owner);
         if (distSqr > OWNER_NEAR_SQR) {
-            if (distSqr > TELEPORT_DISTANCE_SQR) {
-                entity.teleportNear(owner);
-            }
             if (repathTimer <= 0) {
                 repathTimer = 15;
-                entity.getNavigation().moveTo(owner, 1.15D);
+                entity.walkToward(owner, 1.15D);
             } else {
                 repathTimer--;
             }
             phaseTimer++;
-            if (phaseTimer > 400) {
+            if (phaseTimer > 2400) {
                 fail("I couldn't reach you to hand that over.");
             }
             return;

@@ -1,10 +1,19 @@
 package com.example.aicompanion;
 
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.CompletableFuture;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -17,25 +26,80 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * /ai command tree. Player convenience subcommands need no permission;
- * configuration access is restricted to moderators (permission level 2).
+ * /ai command tree. Every subcommand is a Brigadier literal (or has registry
+ * suggestions), so typing "/ai " lists all commands in the chat suggestion
+ * window and Tab cycles through them. Player convenience subcommands need no
+ * permission; configuration access is restricted to moderators (or the
+ * singleplayer world owner).
  */
 public final class AiCompanionCommand {
+    private static final List<String> CONFIG_KEYS = List.of("enabled", "companion_name", "action_radius");
+
     private AiCompanionCommand() {
     }
 
     public static void register() {
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
                 Commands.literal("ai")
+                        .executes(AiCompanionCommand::help)
+                        .then(Commands.literal("help").executes(AiCompanionCommand::help))
                         .then(Commands.literal("spawn").executes(AiCompanionCommand::spawn))
-                        .then(Commands.literal("ask")
-                                .then(Commands.argument("message", StringArgumentType.greedyString())
-                                        .executes(AiCompanionCommand::ask)))
+                        .then(talkLiteral("ask"))
+                        .then(talkLiteral("talk"))
+                        .then(talkLiteral("say"))
+                        .then(talkLiteral("tell"))
                         .then(Commands.literal("status").executes(AiCompanionCommand::status))
+                        .then(Commands.literal("inventory").executes(AiCompanionCommand::status))
                         .then(Commands.literal("come").executes(AiCompanionCommand::come))
                         .then(Commands.literal("follow").executes(AiCompanionCommand::follow))
                         .then(Commands.literal("stay").executes(AiCompanionCommand::stay))
                         .then(Commands.literal("stop").executes(AiCompanionCommand::stop))
+                        .then(Commands.literal("collect")
+                                .executes(context -> collect(context, AiCompanionConfig.action_radius))
+                                .then(Commands.argument("radius", IntegerArgumentType.integer(1, 32))
+                                        .executes(context -> collect(context, IntegerArgumentType.getInteger(context, "radius")))))
+                        .then(Commands.literal("chop")
+                                .executes(context -> chop(context, 4))
+                                .then(Commands.argument("count", IntegerArgumentType.integer(1, 16))
+                                        .executes(context -> chop(context, IntegerArgumentType.getInteger(context, "count")))))
+                        .then(Commands.literal("mine")
+                                .then(Commands.argument("block", StringArgumentType.word())
+                                        .suggests(AiCompanionCommand::suggestBlocks)
+                                        .executes(context -> mine(context, StringArgumentType.getString(context, "block"), 1))
+                                        .then(Commands.argument("count", IntegerArgumentType.integer(1, 16))
+                                                .executes(context -> mine(context,
+                                                        StringArgumentType.getString(context, "block"),
+                                                        IntegerArgumentType.getInteger(context, "count"))))))
+                        .then(Commands.literal("attack")
+                                .then(Commands.argument("target", StringArgumentType.word())
+                                        .suggests(AiCompanionCommand::suggestMobs)
+                                        .executes(context -> attack(context, StringArgumentType.getString(context, "target"), 1))
+                                        .then(Commands.argument("count", IntegerArgumentType.integer(1, 8))
+                                                .executes(context -> attack(context,
+                                                        StringArgumentType.getString(context, "target"),
+                                                        IntegerArgumentType.getInteger(context, "count"))))))
+                        .then(Commands.literal("kill")
+                                .then(Commands.argument("target", StringArgumentType.word())
+                                        .suggests(AiCompanionCommand::suggestMobs)
+                                        .executes(context -> attack(context, StringArgumentType.getString(context, "target"), 1))
+                                        .then(Commands.argument("count", IntegerArgumentType.integer(1, 8))
+                                                .executes(context -> attack(context,
+                                                        StringArgumentType.getString(context, "target"),
+                                                        IntegerArgumentType.getInteger(context, "count"))))))
+                        .then(Commands.literal("give")
+                                .then(Commands.argument("item", StringArgumentType.word())
+                                        .suggests(AiCompanionCommand::suggestItems)
+                                        .executes(context -> give(context, StringArgumentType.getString(context, "item"), 1))
+                                        .then(Commands.argument("count", IntegerArgumentType.integer(1, 64))
+                                                .executes(context -> give(context,
+                                                        StringArgumentType.getString(context, "item"),
+                                                        IntegerArgumentType.getInteger(context, "count"))))))
+                        .then(Commands.literal("sethome").executes(AiCompanionCommand::setHome))
+                        .then(Commands.literal("home").executes(AiCompanionCommand::goHome))
+                        .then(Commands.literal("gohome").executes(AiCompanionCommand::goHome))
+                        .then(Commands.literal("remember")
+                                .then(Commands.argument("text", StringArgumentType.greedyString())
+                                        .executes(AiCompanionCommand::remember)))
                         .then(Commands.literal("reset").executes(AiCompanionCommand::reset))
                         .then(Commands.literal("despawn").executes(AiCompanionCommand::despawn))
                         .then(Commands.literal("config")
@@ -44,9 +108,58 @@ public final class AiCompanionCommand {
                                 .then(Commands.literal("reload").executes(AiCompanionCommand::configReload))
                                 .then(Commands.literal("set")
                                         .then(Commands.argument("key", StringArgumentType.word())
+                                                .suggests((context, builder) -> SharedSuggestionProvider.suggest(CONFIG_KEYS, builder))
                                                 .then(Commands.argument("value", StringArgumentType.greedyString())
+                                                        .suggests(AiCompanionCommand::suggestConfigValue)
                                                         .executes(AiCompanionCommand::configSet)))))));
     }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> talkLiteral(String name) {
+        return Commands.literal(name)
+                .then(Commands.argument("message", StringArgumentType.greedyString())
+                        .executes(AiCompanionCommand::ask));
+    }
+
+    // ------------------------------------------------------------- suggestions
+
+    private static String shortId(Identifier id) {
+        return "minecraft".equals(id.getNamespace()) ? id.getPath() : id.toString();
+    }
+
+    private static CompletableFuture<Suggestions> suggestBlocks(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) {
+        return SharedSuggestionProvider.suggest(
+                BuiltInRegistries.BLOCK.keySet().stream()
+                        .filter(id -> BuiltInRegistries.BLOCK.getValue(id) != net.minecraft.world.level.block.Blocks.AIR)
+                        .map(AiCompanionCommand::shortId),
+                builder);
+    }
+
+    private static CompletableFuture<Suggestions> suggestItems(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) {
+        return SharedSuggestionProvider.suggest(
+                BuiltInRegistries.ITEM.keySet().stream()
+                        .filter(id -> BuiltInRegistries.ITEM.getValue(id) != net.minecraft.world.item.Items.AIR)
+                        .map(AiCompanionCommand::shortId),
+                builder);
+    }
+
+    private static CompletableFuture<Suggestions> suggestMobs(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) {
+        return SharedSuggestionProvider.suggest(
+                BuiltInRegistries.ENTITY_TYPE.keySet().stream()
+                        .filter(id -> !id.toString().equals("minecraft:player"))
+                        .filter(id -> !id.toString().equals("aicompanion:companion"))
+                        .map(AiCompanionCommand::shortId),
+                builder);
+    }
+
+    private static CompletableFuture<Suggestions> suggestConfigValue(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) {
+        String key = StringArgumentType.getString(context, "key").toLowerCase(Locale.ROOT);
+        if (key.equals("enabled")) {
+            return SharedSuggestionProvider.suggest(List.of("true", "false"), builder);
+        }
+        return builder.buildFuture();
+    }
+
+    // ---------------------------------------------------------------- helpers
 
     private static boolean canConfigure(CommandSourceStack source) {
         if (source.permissions().hasPermission(Permissions.COMMANDS_MODERATOR)) {
@@ -77,6 +190,20 @@ public final class AiCompanionCommand {
         return companion;
     }
 
+    // --------------------------------------------------------------- commands
+
+    private static int help(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        source.sendSuccess(() -> Component.literal(
+                "AI Companion commands (script-based, no API needed):\n"
+                        + "/ai spawn | /ai status | /ai come | /ai follow | /ai stay | /ai stop\n"
+                        + "/ai collect [radius] | /ai chop [count] | /ai mine <block> [count] | /ai attack <mob> [count] | /ai give <item> [count]\n"
+                        + "/ai sethome | /ai home | /ai remember <text> | /ai reset | /ai despawn\n"
+                        + "/ai ask <message> (or talk/say/tell) - just talk to it in normal words\n"
+                        + "/ai config [reload | set <key> <value>]"), false);
+        return 1;
+    }
+
     private static int spawn(CommandContext<CommandSourceStack> context) {
         CommandSourceStack source = context.getSource();
         ServerPlayer player = requirePlayer(source);
@@ -85,9 +212,10 @@ public final class AiCompanionCommand {
         }
         AiCompanionEntity existing = AiCompanionRegistry.findCompanion(source.getServer(), player.getUUID());
         if (existing != null && existing.level() == player.level()) {
-            existing.teleportNear(player);
+            existing.clearTasks();
             existing.setStaying(false);
-            source.sendSuccess(() -> Component.literal(existing.displayName() + " is already here and follows you again."), false);
+            existing.enqueueTask(AiCompanionTask.comeToOwner());
+            source.sendSuccess(() -> Component.literal(existing.displayName() + " is already here and is walking over to you."), false);
             return 1;
         }
         if (existing != null) {
@@ -101,7 +229,7 @@ public final class AiCompanionCommand {
             source.sendFailure(Component.literal("Could not find a free spot to spawn the companion."));
             return 0;
         }
-        source.sendSuccess(() -> Component.literal(companion.displayName() + " joined you. Talk with /ai ask <message> or chat starting with " + AiCompanionConfig.trigger + "."), false);
+        source.sendSuccess(() -> Component.literal(companion.displayName() + " joined you. Use /ai help to see commands, or talk with /ai ask <message>."), false);
         return 1;
     }
 
@@ -163,7 +291,7 @@ public final class AiCompanionCommand {
         companion.clearTasks();
         companion.setStaying(false);
         companion.enqueueTask(AiCompanionTask.comeToOwner());
-        source.sendSuccess(() -> Component.literal(companion.displayName() + " is coming to you."), false);
+        source.sendSuccess(() -> Component.literal(companion.displayName() + " is walking to you."), false);
         return 1;
     }
 
@@ -177,6 +305,7 @@ public final class AiCompanionCommand {
         if (companion == null) {
             return 0;
         }
+        companion.clearTasks();
         companion.setStaying(false);
         source.sendSuccess(() -> Component.literal(companion.displayName() + " will follow you again."), false);
         return 1;
@@ -214,14 +343,164 @@ public final class AiCompanionCommand {
         return 1;
     }
 
+    private static int collect(CommandContext<CommandSourceStack> context, int radius) {
+        CommandSourceStack source = context.getSource();
+        ServerPlayer player = requirePlayer(source);
+        if (player == null) {
+            return 0;
+        }
+        AiCompanionEntity companion = companionOf(player, source);
+        if (companion == null) {
+            return 0;
+        }
+        companion.enqueueTask(AiCompanionTask.collect(radius));
+        int effective = Math.min(radius, AiCompanionConfig.action_radius);
+        source.sendSuccess(() -> Component.literal(companion.displayName() + " is collecting dropped items within " + effective + " blocks."), false);
+        return 1;
+    }
+
+    private static int chop(CommandContext<CommandSourceStack> context, int count) {
+        CommandSourceStack source = context.getSource();
+        ServerPlayer player = requirePlayer(source);
+        if (player == null) {
+            return 0;
+        }
+        AiCompanionEntity companion = companionOf(player, source);
+        if (companion == null) {
+            return 0;
+        }
+        companion.enqueueTask(AiCompanionTask.chopTree(count));
+        source.sendSuccess(() -> Component.literal(companion.displayName() + " will chop " + count + " log" + (count == 1 ? "" : "s") + "."), false);
+        return 1;
+    }
+
+    private static int mine(CommandContext<CommandSourceStack> context, String block, int count) {
+        CommandSourceStack source = context.getSource();
+        ServerPlayer player = requirePlayer(source);
+        if (player == null) {
+            return 0;
+        }
+        if (AiCompanionTask.resolveBlock(block) == null) {
+            source.sendFailure(Component.literal("Unknown block '" + block + "'. Start typing an id such as stone or oak_log."));
+            return 0;
+        }
+        AiCompanionEntity companion = companionOf(player, source);
+        if (companion == null) {
+            return 0;
+        }
+        companion.enqueueTask(AiCompanionTask.mineBlock(block, count));
+        source.sendSuccess(() -> Component.literal(companion.displayName() + " will mine " + count + " " + block + "."), false);
+        return 1;
+    }
+
+    private static int attack(CommandContext<CommandSourceStack> context, String target, int count) {
+        CommandSourceStack source = context.getSource();
+        ServerPlayer player = requirePlayer(source);
+        if (player == null) {
+            return 0;
+        }
+        Identifier id = AiCompanionTask.parseId(target);
+        boolean valid = id != null
+                && BuiltInRegistries.ENTITY_TYPE.containsKey(id)
+                && !id.toString().equals("minecraft:player")
+                && !id.toString().equals("aicompanion:companion");
+        if (!valid) {
+            source.sendFailure(Component.literal("Unknown or forbidden target '" + target + "'. Use a mob id such as zombie, skeleton or cow."));
+            return 0;
+        }
+        AiCompanionEntity companion = companionOf(player, source);
+        if (companion == null) {
+            return 0;
+        }
+        companion.enqueueTask(AiCompanionTask.attack(target, count));
+        source.sendSuccess(() -> Component.literal(companion.displayName() + " will fight " + count + " " + target + "."), false);
+        return 1;
+    }
+
+    private static int give(CommandContext<CommandSourceStack> context, String item, int count) {
+        CommandSourceStack source = context.getSource();
+        ServerPlayer player = requirePlayer(source);
+        if (player == null) {
+            return 0;
+        }
+        if (AiCompanionTask.resolveItem(item) == null) {
+            source.sendFailure(Component.literal("Unknown item '" + item + "'. Start typing an id such as oak_log or bread."));
+            return 0;
+        }
+        AiCompanionEntity companion = companionOf(player, source);
+        if (companion == null) {
+            return 0;
+        }
+        companion.enqueueTask(AiCompanionTask.give(item, count));
+        source.sendSuccess(() -> Component.literal(companion.displayName() + " will hand you " + count + " " + item + "."), false);
+        return 1;
+    }
+
+    private static int setHome(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        ServerPlayer player = requirePlayer(source);
+        if (player == null) {
+            return 0;
+        }
+        AiCompanionEntity companion = companionOf(player, source);
+        if (companion == null) {
+            return 0;
+        }
+        BlockPos pos = companion.blockPosition();
+        companion.setHome(pos);
+        source.sendSuccess(() -> Component.literal("Home set at " + pos.getX() + ", " + pos.getY() + ", " + pos.getZ() + "."), false);
+        return 1;
+    }
+
+    private static int goHome(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        ServerPlayer player = requirePlayer(source);
+        if (player == null) {
+            return 0;
+        }
+        AiCompanionEntity companion = companionOf(player, source);
+        if (companion == null) {
+            return 0;
+        }
+        if (!companion.hasHome()) {
+            source.sendFailure(Component.literal(companion.displayName() + " has no home yet. Use /ai sethome first."));
+            return 0;
+        }
+        BlockPos home = companion.getHomePos();
+        companion.clearTasks();
+        companion.setStaying(true);
+        companion.enqueueTask(AiCompanionTask.goHome(home));
+        source.sendSuccess(() -> Component.literal(companion.displayName() + " is walking home to " + home.getX() + ", " + home.getY() + ", " + home.getZ() + "."), false);
+        return 1;
+    }
+
+    private static int remember(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        ServerPlayer player = requirePlayer(source);
+        if (player == null) {
+            return 0;
+        }
+        AiCompanionEntity companion = companionOf(player, source);
+        if (companion == null) {
+            return 0;
+        }
+        String text = StringArgumentType.getString(context, "text").trim();
+        if (text.isEmpty()) {
+            source.sendFailure(Component.literal("Nothing to remember."));
+            return 0;
+        }
+        companion.rememberInteraction(text, "I'll remember that.");
+        source.sendSuccess(() -> Component.literal("Okay, I'll remember that: \"" + text + "\""), false);
+        return 1;
+    }
+
     private static int reset(CommandContext<CommandSourceStack> context) {
         CommandSourceStack source = context.getSource();
         ServerPlayer player = requirePlayer(source);
         if (player == null) {
             return 0;
         }
-        AiCompanionManager.reset(player.getUUID());
-        source.sendSuccess(() -> Component.literal("Conversation history cleared."), false);
+        AiCompanionManager.reset(player);
         return 1;
     }
 
@@ -270,19 +549,17 @@ public final class AiCompanionCommand {
 
     private static int configSet(CommandContext<CommandSourceStack> context) {
         CommandSourceStack source = context.getSource();
-        String key = StringArgumentType.getString(context, "key").trim().toLowerCase(java.util.Locale.ROOT);
+        String key = StringArgumentType.getString(context, "key").trim().toLowerCase(Locale.ROOT);
         String value = StringArgumentType.getString(context, "value");
         boolean ok = AiCompanionConfig.set(key, value);
         if (!ok) {
-            // Never echo the value here: it might be an API key or another secret.
-            source.sendFailure(Component.literal("Could not set '" + key + "': unknown key or invalid value. Use /ai config to see current settings."));
+            source.sendFailure(Component.literal("Could not set '" + key + "': unknown key or invalid value. Valid keys: enabled, companion_name, action_radius. Use /ai config to see current settings."));
             return 0;
         }
         if (key.equals("companion_name")) {
             refreshCompanionNames(source.getServer());
         }
-        // Values are not echoed back, so secrets never end up in chat output.
-        source.sendSuccess(() -> Component.literal("Updated " + key + ". Use /ai config to review non-secret settings."), false);
+        source.sendSuccess(() -> Component.literal("Updated " + key + ". Use /ai config to review settings."), false);
         return 1;
     }
 

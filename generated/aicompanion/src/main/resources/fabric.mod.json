@@ -3,7 +3,7 @@
   "id": "aicompanion",
   "version": "1.0.0",
   "name": "AI Companion",
-  "description": "Adds an AI companion that chats with you in-game and actually performs survival tasks such as chopping wood, mining, fighting mobs and handing over items using any OpenAI-compatible chat completions API",
+  "description": "Adds a fully offline, script-based companion that follows, stays, collects items, chops wood, mines, fights mobs, hands over items and remembers your requests via /ai commands. No API key, no API URL, no network access.",
   "authors": [
     {
       "name": "MCPort AI"
