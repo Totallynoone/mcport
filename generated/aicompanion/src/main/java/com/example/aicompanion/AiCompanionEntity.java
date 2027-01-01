@@ -89,6 +89,7 @@ public class AiCompanionEntity extends PathfinderMob {
     private int homeX = 0;
     private int homeY = 0;
     private int homeZ = 0; // Home coordinates
+    private boolean homeSet = false;
     private String profession = "wanderer"; // see AiCompanionMode
     private String professionItem = "oak_log"; // target resource for quartermaster mode
     private int followRepath;
@@ -116,6 +117,7 @@ public class AiCompanionEntity extends PathfinderMob {
             EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD
     };
     private int bowCooldown = 0;
+    private int defenseAttackCooldown = 0;
     // Waypoints persisted with the companion and across respawns
     private final Map<String, BlockPos> waypoints = new LinkedHashMap<>();
     // Pathfinding progress / stuck detection
@@ -251,9 +253,10 @@ public class AiCompanionEntity extends PathfinderMob {
         this.homeX = pos.getX();
         this.homeY = pos.getY();
         this.homeZ = pos.getZ();
+        this.homeSet = true;
     }
     public BlockPos getHomePos() { return new BlockPos(this.homeX, this.homeY, this.homeZ); }
-    public boolean hasHome() { return !(this.homeX == 0 && this.homeY == 0 && this.homeZ == 0); }
+    public boolean hasHome() { return this.homeSet; }
 
     // ------------------------------------------------------------- waypoints
 
@@ -964,12 +967,14 @@ public class AiCompanionEntity extends PathfinderMob {
         net.minecraft.resources.Identifier key = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem());
         if (key == null) return 0.0F;
         String name = key.getPath();
+        if (name.contains("poisonous_potato")) return 0.0F;
         if (name.contains("golden_apple") || name.contains("enchanted_golden_apple")) return 8.0F;
+        if (name.contains("golden_carrot")) return 6.0F;
         if (name.contains("cooked_beef") || name.contains("steak") || name.contains("cooked_porkchop") || name.contains("pumpkin_pie")) return 8.0F;
         if (name.contains("cooked_mutton") || name.contains("cooked_salmon") || name.contains("cooked_chicken")) return 6.0F;
         if (name.contains("bread") || name.contains("baked_potato") || name.contains("cooked_cod") || name.contains("cooked_rabbit")) return 5.0F;
         if (name.contains("apple") || name.contains("carrot") || name.contains("beetroot")) return 3.0F;
-        if (name.contains("cookie") || name.contains("melon") || name.contains("sweet_berries") || name.contains("glow_berries")) return 2.0F;
+        if (name.contains("cookie") || name.contains("melon_slice") || name.contains("sweet_berries") || name.contains("glow_berries")) return 2.0F;
         if (name.contains("dried_kelp") || name.contains("potato")) return 1.0F;
         if (name.contains("rotten_flesh")) return 2.0F; // desperate
         return 0.0F;
@@ -1367,6 +1372,7 @@ public class AiCompanionEntity extends PathfinderMob {
         if (this.wanderCooldown > 0) this.wanderCooldown--;
         if (this.lookCooldown > 0) this.lookCooldown--;
         if (this.chatterTimer > 0) this.chatterTimer--;
+        if (this.defenseAttackCooldown > 0) this.defenseAttackCooldown--;
         // Wear the best armour available and keep it up to date (also after pickups).
         if (this.tickCount % 20 == 0) {
             this.equipBestArmor();
@@ -1403,8 +1409,11 @@ public class AiCompanionEntity extends PathfinderMob {
                         this.getNavigation().moveTo(attacker, 1.0D);
                     } else {
                         this.equipBestWeapon();
-                        this.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
-                        this.doHurtTarget(serverLevel, attacker);
+                        if (this.defenseAttackCooldown <= 0) {
+                            this.defenseAttackCooldown = 20;
+                            this.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+                            this.doHurtTarget(serverLevel, attacker);
+                        }
                     }
                 }
             }
@@ -1558,6 +1567,10 @@ public class AiCompanionEntity extends PathfinderMob {
 
     /** Runs the current occupation automatically while no manual/queued task exists. */
     private boolean tickAutonomy(ServerLevel level) {
+        if (this.staying) {
+            // /ai stay pauses automatic mode work until /ai follow or /ai come.
+            return false;
+        }
         if (this.autonomyCooldown > 0) {
             return false;
         }
@@ -1723,6 +1736,7 @@ public class AiCompanionEntity extends PathfinderMob {
     output.putInt("HomeX", this.homeX);
     output.putInt("HomeY", this.homeY);
     output.putInt("HomeZ", this.homeZ);
+    output.putBoolean("HasHome", this.homeSet);
     ValueOutput.TypedOutputList<String> waypointsOut = output.list("Waypoints", Codec.STRING);
     for (String waypoint : this.getEncodedWaypoints()) {
         waypointsOut.add(waypoint);
@@ -1779,6 +1793,8 @@ public class AiCompanionEntity extends PathfinderMob {
         this.homeX = input.getIntOr("HomeX", 0);
         this.homeY = input.getIntOr("HomeY", 0);
         this.homeZ = input.getIntOr("HomeZ", 0);
+        // Old saves had no HasHome flag; fall back to the non-zero coordinate check.
+        this.homeSet = input.getBooleanOr("HasHome", !(this.homeX == 0 && this.homeY == 0 && this.homeZ == 0));
         this.staying = input.getBooleanOr("Staying", false);
         this.waypoints.clear();
         for (String rawWaypoint : input.listOrEmpty("Waypoints", Codec.STRING)) {

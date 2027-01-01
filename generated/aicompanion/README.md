@@ -8,6 +8,12 @@ A fully offline, script-based companion for Minecraft 26.3 (Fabric). It walks, f
 gradle build
 ```
 
+GameTests:
+
+```
+gradle runGameTest -PnativeCreationGameTests=true
+```
+
 ## Install
 
 1. Install Fabric Loader 0.20.1+ and Fabric API for Minecraft 26.3.
@@ -48,7 +54,7 @@ Start typing `/ai ` in chat to see every command in the suggestion list; press T
 | `/ai config set <key> <value>` | Change one setting (singleplayer owner or moderator). |
 | `/ai config reload` | Reload `config/aicompanion.properties`. |
 
-Right-clicking the companion with an empty hand also prints its health, armour, mode, task, worn gear, arrows and inventory to chat.
+Right-clicking the companion also prints its health, armour, mode, task, worn gear, arrows and inventory to chat.
 
 ## Natural-language examples (`/ai ask ...`)
 
@@ -68,7 +74,7 @@ Right-clicking the companion with an empty hand also prints its health, armour, 
 
 ## Modes / occupations
 
-Set with `/ai mode <mode>` (or say `/ai ask set mode miner`). Modes run automatically whenever no manual task is active, and you can still give direct orders at any time.
+Set with `/ai mode <mode>` (or say `/ai ask set mode miner`). Modes run automatically whenever no manual task is active and the companion is not staying (`/ai stay` pauses them; `/ai follow` or `/ai come` resumes them). You can still give direct orders at any time.
 
 | Mode | What it does |
 | --- | --- |
